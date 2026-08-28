@@ -1,14 +1,14 @@
 {
   "name": "Echo — 살아있는 영어 쉐도잉",
   "short_name": "Echo",
-  "description": "뉴스 원문과 일상 회화를 문장 단위로 듣고 따라 말하는 영어 쉐도잉 앱",
+  "description": "오늘의 영어 레슨과 꾸준한 학습 리듬에 집중하는 영어 쉐도잉 앱",
   "lang": "ko",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f4f6f1",
-  "theme_color": "#27413b",
+  "background_color": "#f7f6fc",
+  "theme_color": "#7257e8",
   "categories": ["education", "productivity"],
   "icons": [
     {

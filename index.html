@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="뉴스 원문과 일상 회화를 문장 단위로 듣고 따라 말하는 영어 쉐도잉 앱" />
-  <meta name="theme-color" content="#f4f6f1" />
+  <meta name="description" content="오늘의 영어 레슨과 꾸준한 학습 리듬에 집중하는 영어 쉐도잉 앱" />
+  <meta name="theme-color" content="#7257e8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Echo" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Echo — 살아있는 영어 쉐도잉</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/echo-icon.svg" type="image/svg+xml" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23cbe56b'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='38' font-family='Arial' font-weight='700' fill='%2327413b'%3Ee%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%237257e8'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='38' font-family='Arial' font-weight='700' fill='white'%3Ee%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20260825-responsive-ux-1" />
+  <link rel="stylesheet" href="styles.css?v=20260828-focus-english-1" />
 </head>
 <body>
   <div class="app-shell">
@@ -26,19 +26,18 @@
       </a>
 
       <nav class="main-nav">
-        <a class="nav-item active" href="#learn"><span>◫</span>오늘 학습</a>
-        <a class="nav-item" href="#library"><span>⌘</span>내 라이브러리</a>
-        <a class="nav-item" href="#review"><span>↻</span>복습 노트</a>
+        <a class="nav-item active" href="#learn"><span>▣</span>오늘의 레슨</a>
+        <a class="nav-item" href="#progress"><span>↗</span>학습 리듬</a>
       </nav>
 
       <div class="sidebar-bottom">
         <div class="streak-card">
-          <div class="streak-icon">✦</div>
-          <div><strong>7일 연속</strong><span>오늘도 흐름을 이어가요</span></div>
+          <div class="streak-icon">🔥</div>
+          <div><strong><span id="sidebarStreak">0</span>일 연속</strong><span>오늘도 흐름을 이어가요</span></div>
         </div>
-        <button class="profile" type="button">
-          <span class="avatar">KH</span>
-          <span><strong>학습자</strong><small>Daily explorer</small></span>
+        <button class="profile" id="learnerProfile" type="button" aria-label="학습자 이름 변경">
+          <span class="avatar" id="learnerInitials">ME</span>
+          <span><strong id="learnerName">학습자</strong><small>English learner</small></span>
           <span class="more">•••</span>
         </button>
       </div>
@@ -47,8 +46,9 @@
     <main>
       <header class="topbar">
         <div>
-          <p class="eyebrow">SUNDAY · JUL 05</p>
-          <h1>오늘도, 진짜 영어에 귀를 열어요.</h1>
+          <p class="eyebrow" id="todayLabel">TODAY</p>
+          <h1>안녕하세요, <span id="learnerGreeting">학습자</span>님 👋</h1>
+          <p class="topbar-subtitle">오늘도 짧게 듣고 말하며 영어 감각을 이어가요.</p>
         </div>
         <div class="top-actions">
           <div class="daily-progress" aria-label="오늘 학습 진도">
@@ -56,7 +56,7 @@
             <strong><span id="completedCount">1</span> / 4</strong>
             <div class="progress-track"><i id="topProgress"></i></div>
           </div>
-          <button class="add-button" id="openImport" type="button">＋ 기사 추가</button>
+          <button class="add-button" id="continueLearning" type="button">이어서 학습 →</button>
         </div>
       </header>
 
@@ -110,7 +110,23 @@
           </div>
         </article>
 
-        <aside class="route-card">
+        <aside class="route-card" id="progress">
+          <section class="momentum-card" aria-labelledby="momentumTitle">
+            <div class="momentum-head">
+              <div>
+                <p class="kicker">MY LEARNING RHYTHM</p>
+                <h2 id="momentumTitle"><span id="streakCount">0</span>일 연속 학습 중 🔥</h2>
+              </div>
+              <span class="xp-pill"><b id="weeklyXp">0</b> XP</span>
+            </div>
+            <p class="motivation-copy" id="motivationCopy">첫 학습을 시작하면 나만의 리듬이 기록돼요.</p>
+            <div class="week-track" id="weekTrack" aria-label="이번 주 학습 기록"></div>
+            <div class="weekly-goal">
+              <span>이번 주 목표</span>
+              <strong><b id="weeklyCount">0</b> / 5일</strong>
+              <div><i id="weeklyProgress"></i></div>
+            </div>
+          </section>
           <div class="route-head">
             <p class="kicker">TODAY'S ROUTE</p>
             <span id="routePercent">25%</span>
@@ -276,6 +292,18 @@
               <div class="video-caption" id="generatedCaption">선택한 레벨의 모든 문장을 한 문장씩 끝까지 연습합니다.</div>
             </div>
             <div class="shadow-console">
+              <div class="shadow-source-controls" aria-label="쉐도잉 콘텐츠 설정">
+                <label for="shadowArticleSelect">
+                  <span>음성 콘텐츠</span>
+                  <select id="shadowArticleSelect" aria-label="쉐도잉 음성 콘텐츠"></select>
+                </label>
+                <div class="shadow-level-picker" id="shadowLevelPicker" role="group" aria-label="쉐도잉 레벨">
+                  <span>LEVEL</span>
+                  <button type="button" data-shadow-level="1" aria-pressed="false">1</button>
+                  <button type="button" data-shadow-level="2" aria-pressed="false">2</button>
+                  <button type="button" data-shadow-level="3" aria-pressed="false">3</button>
+                </div>
+              </div>
               <div class="shadow-top"><span>SHADOWING LINE</span><strong><span id="shadowIndex">1</span> / <span id="shadowTotal">5</span></strong></div>
               <p id="shadowText">The European Parliament wants to find better options.</p>
               <div class="rhythm-line" id="rhythmLine"></div>
@@ -300,7 +328,7 @@
 
   <dialog id="importDialog">
     <form method="dialog" id="importForm">
-      <button class="dialog-close" value="cancel" aria-label="닫기">×</button>
+      <button class="dialog-close" id="closeImportDialog" type="button" aria-label="닫기">×</button>
       <span class="comparison-badge">ADD A SOURCE</span>
       <h2>학습할 기사 링크를 넣어주세요.</h2>
       <p>News in Levels의 Level 1, 2, 3 링크를 인식해 하나의 학습 코스로 묶습니다.</p>
@@ -311,6 +339,6 @@
     </form>
   </dialog>
 
-  <script src="app.js?v=20260825-responsive-ux-1"></script>
+  <script src="app.js?v=20260828-focus-english-1"></script>
 </body>
 </html>

@@ -398,14 +398,102 @@ function dateKeyFromOffset(offsetDays = 0) {
   return new Date(now.getTime() - offset).toISOString().slice(0, 10);
 }
 
+const WEEKLY_STUDY_GOAL = 5;
+
+function localDateKey(date) {
+  const offset = date.getTimezoneOffset() * 60000;
+  return new Date(date.getTime() - offset).toISOString().slice(0, 10);
+}
+
+function loadStudyActivity() {
+  try {
+    const activity = JSON.parse(localStorage.getItem("echoStudyActivity") || "{}");
+    return activity && typeof activity === "object" ? activity : {};
+  } catch {
+    return {};
+  }
+}
+
+function weekDateKeys() {
+  const today = new Date();
+  const mondayOffset = (today.getDay() + 6) % 7;
+  const monday = new Date(today);
+  monday.setHours(0, 0, 0, 0);
+  monday.setDate(today.getDate() - mondayOffset);
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + index);
+    return localDateKey(date);
+  });
+}
+
+function calculateStudyStreak(activity) {
+  let cursor = new Date();
+  if (!activity[localDateKey(cursor)]) cursor.setDate(cursor.getDate() - 1);
+  let streak = 0;
+  while (streak < 366 && activity[localDateKey(cursor)]) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
+function learnerDisplayName() {
+  return (localStorage.getItem("echoLearnerName") || "학습자").trim().slice(0, 20) || "학습자";
+}
+
+function renderMotivation() {
+  const activity = loadStudyActivity();
+  const weekKeys = weekDateKeys();
+  const weekdayLabels = ["월", "화", "수", "목", "금", "토", "일"];
+  const weeklyCount = weekKeys.filter((date) => Boolean(activity[date])).length;
+  const weeklyXp = weekKeys.reduce((sum, date) => sum + Number(activity[date] || 0), 0);
+  const streak = calculateStudyStreak(activity);
+  const name = learnerDisplayName();
+
+  if ($("#todayLabel")) {
+    $("#todayLabel").textContent = new Intl.DateTimeFormat("ko-KR", {
+      month: "long", day: "numeric", weekday: "long"
+    }).format(new Date());
+  }
+  if ($("#learnerGreeting")) $("#learnerGreeting").textContent = name;
+  if ($("#learnerName")) $("#learnerName").textContent = name;
+  if ($("#learnerInitials")) $("#learnerInitials").textContent = name.slice(0, 2).toUpperCase();
+  if ($("#streakCount")) $("#streakCount").textContent = streak;
+  if ($("#sidebarStreak")) $("#sidebarStreak").textContent = streak;
+  if ($("#weeklyCount")) $("#weeklyCount").textContent = weeklyCount;
+  if ($("#weeklyXp")) $("#weeklyXp").textContent = weeklyXp;
+  if ($("#weeklyProgress")) $("#weeklyProgress").style.width = String(Math.min(100, (weeklyCount / WEEKLY_STUDY_GOAL) * 100)) + "%";
+  if ($("#motivationCopy")) {
+    $("#motivationCopy").textContent = weeklyCount >= WEEKLY_STUDY_GOAL
+      ? "이번 주 목표 달성! 지금의 리듬을 가볍게 이어가세요."
+      : streak > 0
+        ? name + "님, " + String(WEEKLY_STUDY_GOAL - weeklyCount) + "일만 더 학습하면 이번 주 목표를 달성해요."
+        : "오늘 5분의 영어가 새로운 연속 기록의 시작이에요.";
+  }
+  if ($("#weekTrack")) {
+    $("#weekTrack").innerHTML = weekKeys.map((date, index) => {
+      const active = Boolean(activity[date]);
+      const isToday = date === todayKey();
+      return '<span class="' + (active ? "active" : "") + " " + (isToday ? "today" : "") + '" title="' + date + '">' +
+        "<i>" + (active ? "✓" : "") + "</i><small>" + weekdayLabels[index] + "</small></span>";
+    }).join("");
+  }
+}
+
+function recordStudyActivity(points = 10) {
+  const activity = loadStudyActivity();
+  const date = todayKey();
+  activity[date] = Math.min(100, Number(activity[date] || 0) + points);
+  localStorage.setItem("echoStudyActivity", JSON.stringify(activity));
+  renderMotivation();
+}
+
 function recentDailyDates(count = DAILY_VISIBLE_DAYS) {
   return Array.from({ length: count }, (_, index) => dateKeyFromOffset(index));
 }
 
 function formatDailyDate(dateKey) {
-  const today = todayKey();
-  if (dateKey === today) return "오늘";
-  if (dateKey === dateKeyFromOffset(1)) return "어제";
   const date = new Date(`${dateKey}T00:00:00`);
   return `${date.getMonth() + 1}/${date.getDate()}`;
 }
@@ -529,9 +617,9 @@ function renderDailyDateList() {
     const selected = date === selectedDailyDate;
     const isToday = date === today;
     return `
-      <button type="button" data-date="${date}" class="${selected ? "active" : ""}">
+      <button type="button" data-date="${date}" class="${selected ? "active" : ""}" aria-label="${date}${isToday ? " 오늘" : ""}">
         <strong>${formatDailyDate(date)}</strong>
-        <span>${date.slice(5)} · ${formatDailyWeekday(date)}${isToday ? " · 최신" : ""}</span>
+        <span>${formatDailyWeekday(date)}요일</span>
       </button>
     `;
   }).join("");
@@ -1113,6 +1201,31 @@ async function readApiJson(response, fallbackMessage) {
   return payload;
 }
 
+function syncShadowLearningControls() {
+  const sourceSelect = $("#shadowArticleSelect");
+  const primarySelect = $("#articleSelect");
+  if (!sourceSelect || !primarySelect) return;
+
+  const optionSignature = JSON.stringify(
+    Array.from(primarySelect.options, (option) => [option.value, option.textContent])
+  );
+  if (sourceSelect.dataset.options !== optionSignature) {
+    sourceSelect.replaceChildren(...Array.from(primarySelect.options, (option) => option.cloneNode(true)));
+    sourceSelect.dataset.options = optionSignature;
+  }
+  sourceSelect.value = currentContentMode === "daily" ? selectedLocalPack : selectedArticleBase;
+  sourceSelect.disabled = primarySelect.disabled;
+
+  $$("#shadowLevelPicker button").forEach((button) => {
+    const level = Number(button.dataset.shadowLevel);
+    const primaryButton = $(`.level-picker button[data-level="${level}"]`);
+    const selected = level === currentLevel;
+    button.disabled = Boolean(primaryButton?.disabled);
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+}
+
 async function loadArticle(base, level = currentLevel) {
   if (currentContentMode === "daily") {
     applyLocalPack(base || selectedLocalPack, level);
@@ -1123,6 +1236,7 @@ async function loadArticle(base, level = currentLevel) {
   const requestId = ++articleRequestId;
   setCatalogStatus(`Level ${level} 원문·음성·전체 문장을 맞추는 중…`);
   $("#articleSelect").disabled = true;
+  syncShadowLearningControls();
   try {
     const response = await fetch(`/api/article?base=${encodeURIComponent(base)}&level=${level}`);
     const payload = await readApiJson(response, "기사를 불러오지 못했습니다.");
@@ -1149,7 +1263,10 @@ async function loadArticle(base, level = currentLevel) {
     if (requestId === articleRequestId) setCatalogStatus(friendlyApiMessage(error), "error");
     return false;
   } finally {
-    if (requestId === articleRequestId) $("#articleSelect").disabled = false;
+    if (requestId === articleRequestId) {
+      $("#articleSelect").disabled = false;
+      syncShadowLearningControls();
+    }
   }
 }
 
@@ -1166,6 +1283,7 @@ async function loadCatalog({ chooseFirst = false } = {}) {
     $("#categorySelect").disabled = false;
     $("#articleSelect").disabled = false;
     $("#refreshCatalog").classList.remove("loading");
+    syncShadowLearningControls();
     applyLocalPack(selectedLocalPack, currentLevel);
     setCatalogStatus(`${packs.length}개의 일상 회화 팩 중 하나를 선택하세요.`, "success");
     return;
@@ -1176,6 +1294,7 @@ async function loadCatalog({ chooseFirst = false } = {}) {
     $("#articleSelect").innerHTML = '<option value="">start-app.cmd 실행이 필요합니다</option>';
     $("#categorySelect").disabled = true;
     $("#articleSelect").disabled = true;
+    syncShadowLearningControls();
     setCatalogStatus("콘텐츠 목록과 전체 문장을 불러오려면 start-app.cmd로 앱을 열어주세요.", "error");
     renderLevel(true);
     return;
@@ -1185,6 +1304,7 @@ async function loadCatalog({ chooseFirst = false } = {}) {
   const category = $("#categorySelect").value;
   $("#refreshCatalog").classList.add("loading");
   $("#articleSelect").disabled = true;
+  syncShadowLearningControls();
   setCatalogStatus("News in Levels 콘텐츠 목록을 불러오는 중…");
   try {
     const response = await fetch(`/api/articles?category=${encodeURIComponent(category)}&level=${currentLevel}`);
@@ -1197,6 +1317,7 @@ async function loadCatalog({ chooseFirst = false } = {}) {
     const savedExists = payload.articles.some((article) => article.base === selectedArticleBase);
     if (chooseFirst || !savedExists) selectedArticleBase = payload.articles[0].base;
     select.value = selectedArticleBase;
+    syncShadowLearningControls();
     setCatalogStatus(`${payload.articles.length}개의 콘텐츠 중 하나를 선택하세요.`);
     await loadArticle(selectedArticleBase, currentLevel);
   } catch (error) {
@@ -1205,6 +1326,7 @@ async function loadCatalog({ chooseFirst = false } = {}) {
     if (requestId === catalogRequestId) {
       $("#refreshCatalog").classList.remove("loading");
       $("#articleSelect").disabled = false;
+      syncShadowLearningControls();
     }
   }
 }
@@ -1239,6 +1361,7 @@ function renderLevel(resetSentence = false) {
     button.classList.toggle("active", selected);
     button.setAttribute("aria-pressed", String(selected));
   });
+  syncShadowLearningControls();
   $("#levelDuration").textContent = level.duration;
   $("#sourceLink").href = level.url;
   $("#sourceLink").textContent = level.local ? "출처 보기 ↗" : `Level ${currentLevel} 원문 ↗`;
@@ -1689,8 +1812,8 @@ function registerServiceWorker() {
   });
 }
 
-$$(".level-picker button").forEach((button) => button.addEventListener("click", async () => {
-  currentLevel = Number(button.dataset.level);
+async function chooseLearningLevel(level) {
+  currentLevel = Number(level);
   if (currentContentMode === "daily") {
     applyLocalPack(selectedLocalPack, currentLevel);
     renderDailyPage();
@@ -1699,7 +1822,26 @@ $$(".level-picker button").forEach((button) => button.addEventListener("click", 
     if (selectedArticleBase) await loadArticle(selectedArticleBase, currentLevel);
     else await loadCatalog();
   }
-}));
+}
+
+async function chooseLearningContent(value) {
+  if (currentContentMode === "daily") {
+    selectedLocalPack = value;
+    $("#articleSelect").value = value;
+    applyLocalPack(selectedLocalPack, currentLevel);
+    renderDailyPage();
+    syncShadowLearningControls();
+    setCatalogStatus("선택한 일상 회화 팩으로 바꿨습니다.", "success");
+    return;
+  }
+  selectedArticleBase = value;
+  $("#articleSelect").value = value;
+  syncShadowLearningControls();
+  if (selectedArticleBase) await loadArticle(selectedArticleBase, currentLevel);
+}
+
+$$(".level-picker button").forEach((button) => button.addEventListener("click", () => chooseLearningLevel(button.dataset.level)));
+$$("#shadowLevelPicker button").forEach((button) => button.addEventListener("click", () => chooseLearningLevel(button.dataset.shadowLevel)));
 $("#prevSentence").addEventListener("click", () => { currentSentence = (currentSentence - 1 + lessons().length) % lessons().length; renderSentence(); });
 $("#nextSentence").addEventListener("click", () => { currentSentence = (currentSentence + 1) % lessons().length; renderSentence(); });
 $("#speakButton").addEventListener("click", (event) => speak(lessons()[currentSentence].sentence, event.currentTarget));
@@ -1727,20 +1869,26 @@ $("#categorySelect").addEventListener("change", async (event) => {
   await loadCatalog({ chooseFirst: true });
   if (currentContentMode === "daily") renderDailyPage();
 });
-$("#articleSelect").addEventListener("change", async (event) => {
-  if (currentContentMode === "daily") {
-    selectedLocalPack = event.currentTarget.value;
-    applyLocalPack(selectedLocalPack, currentLevel);
-    renderDailyPage();
-    setCatalogStatus("선택한 일상 회화 팩으로 바꿨습니다.", "success");
-    return;
-  }
-  selectedArticleBase = event.currentTarget.value;
-  if (selectedArticleBase) await loadArticle(selectedArticleBase, currentLevel);
-});
+$("#articleSelect").addEventListener("change", (event) => chooseLearningContent(event.currentTarget.value));
+$("#shadowArticleSelect").addEventListener("change", (event) => chooseLearningContent(event.currentTarget.value));
 $("#refreshCatalog").addEventListener("click", () => loadCatalog());
 $("#copyRunCommand").addEventListener("click", async (event) => { try { await navigator.clipboard.writeText("start-app.cmd"); event.currentTarget.textContent = "복사됨 ✓"; } catch { event.currentTarget.textContent = "폴더에서 start-app.cmd 실행"; } });
-$("#openImport").addEventListener("click", () => $("#importDialog").showModal());
+function closeImportDialog() {
+  $("#importDialog").close("cancel");
+}
+
+$("#openImport")?.addEventListener("click", () => {
+  $("#dialogStatus").textContent = "";
+  $("#importDialog").showModal();
+});
+$("#closeImportDialog").addEventListener("click", closeImportDialog);
+$("#importDialog").addEventListener("click", (event) => {
+  if (event.target === event.currentTarget) closeImportDialog();
+});
+$("#importDialog").addEventListener("close", () => {
+  $("#importForm").reset();
+  $("#dialogStatus").textContent = "";
+});
 $("#importForm").addEventListener("submit", (event) => {
   event.preventDefault();
   const url = $("#articleUrl").value.trim();
@@ -1752,9 +1900,46 @@ $("#importForm").addEventListener("submit", (event) => {
   setTimeout(() => $("#importDialog").close(), 1100);
 });
 
+$("#continueLearning")?.addEventListener("click", () => {
+  recordStudyActivity(10);
+  $(".workspace-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+$("#learnerProfile")?.addEventListener("click", () => {
+  const nextName = window.prompt("학습 화면에 표시할 이름을 입력해 주세요.", learnerDisplayName());
+  if (nextName === null) return;
+  const normalized = nextName.trim().slice(0, 20);
+  if (normalized) localStorage.setItem("echoLearnerName", normalized);
+  else localStorage.removeItem("echoLearnerName");
+  renderMotivation();
+});
+
+$$(".main-nav .nav-item").forEach((item) => item.addEventListener("click", () => {
+  $$(".main-nav .nav-item").forEach((navItem) => navItem.classList.toggle("active", navItem === item));
+}));
+
+document.addEventListener("click", (event) => {
+  const learningControl = event.target.closest([
+    ".route-list button",
+    ".view-switch button",
+    "#speakButton",
+    "#chunkSpeakButton",
+    "#nextSentence",
+    "#soundAutoButton",
+    ".sound-actions button",
+    "#shadowPlay",
+    "#shadowMainAction",
+    "#dailyPlaySentence",
+    "#dailyShadowSentence",
+    "#dailyNextSentence"
+  ].join(","));
+  if (learningControl) recordStudyActivity(10);
+});
+
 window.addEventListener("pagehide", () => microphoneStream?.getTracks().forEach((track) => track.stop()));
 setupRuntime();
 registerServiceWorker();
+renderMotivation();
 renderLevel();
 updateStep(currentStep);
 initContentBrowser();

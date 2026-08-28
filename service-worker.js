@@ -1,9 +1,10 @@
-const CACHE_NAME = "echo-pwa-v20260728-media-url-1";
+const ASSET_VERSION = "20260828-focus-english-1";
+const CACHE_NAME = `echo-pwa-v${ASSET_VERSION}`;
 const APP_SHELL = [
   "/",
   "/index.html",
-  "/styles.css?v=20260728-media-url-1",
-  "/app.js?v=20260728-media-url-1",
+  "/styles.css?v=20260828-focus-english-1",
+  "/app.js?v=20260828-focus-english-1",
   "/manifest.webmanifest",
   "/icons/echo-icon.svg"
 ];
@@ -12,9 +13,8 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => cache.addAll(APP_SHELL))
-      .catch(() => undefined)
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
