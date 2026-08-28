@@ -1803,6 +1803,16 @@ main,
   --focus-ring: 0 0 0 4px rgba(121, 91, 226, .2);
 }
 
+.app-shell {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+main {
+  width: min(1740px, 100%);
+  margin-inline: auto;
+  padding-inline: clamp(22px, 3vw, 52px);
+}
+
 body {
   background:
     radial-gradient(circle at 85% 4%, rgba(145, 115, 241, .11), transparent 28rem),
@@ -1895,6 +1905,88 @@ body {
 .primary {
   background: linear-gradient(135deg, #795be4, #6545d7);
   box-shadow: 0 10px 24px rgba(101, 69, 215, .22);
+}
+
+.auth-button {
+  min-height: 44px;
+  padding: 5px 11px 5px 6px;
+  border: 1px solid #e3dff0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .88);
+  color: #716c7b;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(71, 54, 127, .08);
+}
+
+.auth-button:hover,
+.auth-button.signed-in {
+  border-color: #cfc3f5;
+  color: var(--green);
+}
+
+.auth-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #eee9ff;
+  color: var(--green);
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.auth-button.signed-in .auth-avatar {
+  background: linear-gradient(145deg, #8d6df0, #6747d5);
+  color: white;
+}
+
+.auth-dialog form {
+  padding-bottom: 24px;
+}
+
+.auth-dialog label {
+  margin-top: 16px;
+}
+
+.auth-dialog label + label {
+  margin-top: 12px;
+}
+
+.auth-actions {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+}
+
+.auth-actions .primary,
+.auth-signout {
+  min-height: 46px;
+  border-radius: 11px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.auth-actions .primary {
+  width: 100%;
+}
+
+.auth-signout {
+  padding-inline: 14px;
+  border: 1px solid #eadedb;
+  background: #fff7f5;
+  color: #a25b51;
+}
+
+.auth-signout[hidden] {
+  display: none;
 }
 
 .daily-progress .progress-track,
@@ -2116,27 +2208,14 @@ body {
 }
 
 @media (max-width: 760px) {
-  .sidebar {
-    background: rgba(255, 255, 255, .94);
-    border-top: 1px solid var(--line);
-    box-shadow: 0 -12px 36px rgba(73, 56, 130, .1);
-  }
-
-  .main-nav {
-    width: min(260px, 100%);
-    margin-inline: auto;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .nav-item,
-  .nav-item:not(.active),
-  .nav-item.active {
-    width: auto;
-    font-size: 10px;
+  main {
+    padding: 0 12px 28px;
   }
 
   .topbar {
     min-height: 132px;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
   }
 
   .topbar-subtitle {
@@ -2148,12 +2227,42 @@ body {
     min-width: 102px;
   }
 
+  .top-actions {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .daily-progress {
+    display: none;
+  }
+
+  .auth-button {
+    min-width: 42px;
+    padding: 5px;
+  }
+
+  .auth-button > span:last-child {
+    display: none;
+  }
+
+  .auth-actions {
+    grid-template-columns: 1fr;
+  }
+
   .momentum-card {
     margin: -5px -5px 18px;
   }
 
   .route-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 390px) {
+  .topbar {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

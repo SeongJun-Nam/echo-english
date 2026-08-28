@@ -407,7 +407,7 @@ function localDateKey(date) {
 
 function loadStudyActivity() {
   try {
-    const activity = JSON.parse(localStorage.getItem("echoStudyActivity") || "{}");
+    const activity = JSON.parse(localStorage.getItem(studyActivityStorageKey()) || "{}");
     return activity && typeof activity === "object" ? activity : {};
   } catch {
     return {};
@@ -438,8 +438,25 @@ function calculateStudyStreak(activity) {
   return streak;
 }
 
+function loadUserProfile() {
+  try {
+    const profile = JSON.parse(localStorage.getItem("echoUserProfile") || "null");
+    if (!profile || typeof profile !== "object") return null;
+    const name = String(profile.name || "").trim().slice(0, 20);
+    const email = String(profile.email || "").trim().toLowerCase().slice(0, 120);
+    return name && email ? { name, email } : null;
+  } catch {
+    return null;
+  }
+}
+
+function studyActivityStorageKey() {
+  const profile = loadUserProfile();
+  return profile ? "echoStudyActivity:" + encodeURIComponent(profile.email) : "echoStudyActivity:guest";
+}
+
 function learnerDisplayName() {
-  return (localStorage.getItem("echoLearnerName") || "학습자").trim().slice(0, 20) || "학습자";
+  return loadUserProfile()?.name || "학습자";
 }
 
 function renderMotivation() {
@@ -449,6 +466,7 @@ function renderMotivation() {
   const weeklyCount = weekKeys.filter((date) => Boolean(activity[date])).length;
   const weeklyXp = weekKeys.reduce((sum, date) => sum + Number(activity[date] || 0), 0);
   const streak = calculateStudyStreak(activity);
+  const profile = loadUserProfile();
   const name = learnerDisplayName();
 
   if ($("#todayLabel")) {
@@ -459,6 +477,9 @@ function renderMotivation() {
   if ($("#learnerGreeting")) $("#learnerGreeting").textContent = name;
   if ($("#learnerName")) $("#learnerName").textContent = name;
   if ($("#learnerInitials")) $("#learnerInitials").textContent = name.slice(0, 2).toUpperCase();
+  if ($("#authAvatar")) $("#authAvatar").textContent = profile ? name.slice(0, 2).toUpperCase() : "ME";
+  if ($("#authLabel")) $("#authLabel").textContent = profile ? name : "로그인";
+  $("#authButton")?.classList.toggle("signed-in", Boolean(profile));
   if ($("#streakCount")) $("#streakCount").textContent = streak;
   if ($("#sidebarStreak")) $("#sidebarStreak").textContent = streak;
   if ($("#weeklyCount")) $("#weeklyCount").textContent = weeklyCount;
@@ -485,7 +506,7 @@ function recordStudyActivity(points = 10) {
   const activity = loadStudyActivity();
   const date = todayKey();
   activity[date] = Math.min(100, Number(activity[date] || 0) + points);
-  localStorage.setItem("echoStudyActivity", JSON.stringify(activity));
+  localStorage.setItem(studyActivityStorageKey(), JSON.stringify(activity));
   renderMotivation();
 }
 
@@ -1905,18 +1926,42 @@ $("#continueLearning")?.addEventListener("click", () => {
   $(".workspace-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
-$("#learnerProfile")?.addEventListener("click", () => {
-  const nextName = window.prompt("학습 화면에 표시할 이름을 입력해 주세요.", learnerDisplayName());
-  if (nextName === null) return;
-  const normalized = nextName.trim().slice(0, 20);
-  if (normalized) localStorage.setItem("echoLearnerName", normalized);
-  else localStorage.removeItem("echoLearnerName");
-  renderMotivation();
-});
+function openAuthDialog() {
+  const profile = loadUserProfile();
+  $("#authName").value = profile?.name || "";
+  $("#authEmail").value = profile?.email || "";
+  $("#authStatus").textContent = "";
+  $("#signOutButton").hidden = !profile;
+  $("#authDialog").showModal();
+  setTimeout(() => $("#authName").focus(), 0);
+}
 
-$$(".main-nav .nav-item").forEach((item) => item.addEventListener("click", () => {
-  $$(".main-nav .nav-item").forEach((navItem) => navItem.classList.toggle("active", navItem === item));
-}));
+$("#authButton")?.addEventListener("click", openAuthDialog);
+$("#closeAuthDialog")?.addEventListener("click", () => $("#authDialog").close("cancel"));
+$("#authDialog")?.addEventListener("click", (event) => {
+  if (event.target === event.currentTarget) $("#authDialog").close("cancel");
+});
+$("#authDialog")?.addEventListener("close", () => {
+  $("#authStatus").textContent = "";
+});
+$("#authForm")?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const name = $("#authName").value.trim().slice(0, 20);
+  const email = $("#authEmail").value.trim().toLowerCase().slice(0, 120);
+  if (!name || !email || !$("#authEmail").checkValidity()) {
+    $("#authStatus").textContent = "이름과 올바른 이메일 주소를 확인해 주세요.";
+    return;
+  }
+  localStorage.setItem("echoUserProfile", JSON.stringify({ name, email }));
+  localStorage.removeItem("echoLearnerName");
+  renderMotivation();
+  $("#authDialog").close("login");
+});
+$("#signOutButton")?.addEventListener("click", () => {
+  localStorage.removeItem("echoUserProfile");
+  renderMotivation();
+  $("#authDialog").close("logout");
+});
 
 document.addEventListener("click", (event) => {
   const learningControl = event.target.closest([
