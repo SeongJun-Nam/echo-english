@@ -299,12 +299,60 @@ let beatTimer;
 let selectedArticleBase = localStorage.getItem("echoArticleBase") || "https://www.newsinlevels.com/products/biodegradable-tampons";
 let catalogRequestId = 0;
 let articleRequestId = 0;
+let serverApiAvailable = null;
+const BUNDLED_ARTICLE_BASE = "bundled:biodegradable-tampons";
 const DEFAULT_TTS_VOICE_NAME = "Google US English 5 (Natural)";
 const DEFAULT_TTS_LANG = "en-US";
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const lessons = () => levels[currentLevel].lessons;
+
+async function detectServerApi() {
+  if (location.protocol === "file:") {
+    serverApiAvailable = false;
+    return false;
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 2500);
+  try {
+    const response = await fetch("/api/health", {
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+      signal: controller.signal
+    });
+    const contentType = response.headers.get("content-type") || "";
+    if (!response.ok || !contentType.toLowerCase().includes("application/json")) {
+      serverApiAvailable = false;
+      return false;
+    }
+    const payload = await response.json();
+    serverApiAvailable = payload?.ok === true;
+    return serverApiAvailable;
+  } catch {
+    serverApiAvailable = false;
+    return false;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function loadBundledNewsCatalog() {
+  restoreNewsLevels(3);
+  setNewsLevelAvailability(3);
+  selectedArticleBase = BUNDLED_ARTICLE_BASE;
+  const select = $("#articleSelect");
+  select.innerHTML = "";
+  select.add(new Option("Starter English · Biodegradable alternatives", BUNDLED_ARTICLE_BASE));
+  select.value = BUNDLED_ARTICLE_BASE;
+  select.disabled = true;
+  $("#categorySelect").disabled = true;
+  $("#refreshCatalog").classList.remove("loading");
+  syncShadowLearningControls();
+  renderLevel(true);
+  setCatalogStatus("서버 없이 사용할 수 있는 내장 영어 레슨을 불러왔어요. Level 1·2·3을 모두 연습할 수 있습니다.", "success");
+}
 
 function optionMarkup(options) {
   return options.map(([value, label]) => `<option value="${value}">${label}</option>`).join("");
@@ -664,7 +712,7 @@ async function refreshDailyConversation({ force = false, date = selectedDailyDat
     setDailyRefreshStatus(`${dateLabel} 일상 회화가 적용되어 있어요 · ${targetDate}`, "success");
     return true;
   }
-  if (location.protocol === "file:") {
+  if (serverApiAvailable === false) {
     const restored = restoreCachedDailyPacks(targetDate);
     if (!restored) mergeDailyPacks(buildLocalDailyPayload(targetDate));
     renderDailyDateList();
@@ -1253,7 +1301,13 @@ async function loadArticle(base, level = currentLevel) {
     setCatalogStatus("일상 회화 팩을 불러왔습니다. News in Levels 접속 없이 바로 연습할 수 있어요.", "success");
     return true;
   }
-  if (!base || location.protocol === "file:") return false;
+  if (!base) return false;
+  if (serverApiAvailable === false || base === BUNDLED_ARTICLE_BASE) {
+    restoreNewsLevels(3);
+    renderLevel(true);
+    setCatalogStatus(`내장 영어 레슨 Level ${level}을 준비했어요.`, "success");
+    return true;
+  }
   const requestId = ++articleRequestId;
   setCatalogStatus(`Level ${level} 원문·음성·전체 문장을 맞추는 중…`);
   $("#articleSelect").disabled = true;
@@ -1309,15 +1363,8 @@ async function loadCatalog({ chooseFirst = false } = {}) {
     setCatalogStatus(`${packs.length}개의 일상 회화 팩 중 하나를 선택하세요.`, "success");
     return;
   }
-  if (location.protocol === "file:") {
-    restoreNewsLevels(2);
-    setNewsLevelAvailability(2);
-    $("#articleSelect").innerHTML = '<option value="">start-app.cmd 실행이 필요합니다</option>';
-    $("#categorySelect").disabled = true;
-    $("#articleSelect").disabled = true;
-    syncShadowLearningControls();
-    setCatalogStatus("콘텐츠 목록과 전체 문장을 불러오려면 start-app.cmd로 앱을 열어주세요.", "error");
-    renderLevel(true);
+  if (serverApiAvailable === false) {
+    loadBundledNewsCatalog();
     return;
   }
   setNewsLevelAvailability(3);
@@ -1357,6 +1404,7 @@ async function initContentBrowser() {
   setupTtsVoices();
   injectContentModeSwitcher();
   ensureDailyPage();
+  await detectServerApi();
   restoreCachedDailyPacks();
   await refreshDailyConversation();
   setCategoryOptions(currentContentMode);
