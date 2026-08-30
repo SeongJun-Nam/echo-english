@@ -301,7 +301,7 @@ let catalogRequestId = 0;
 let articleRequestId = 0;
 let serverApiAvailable = null;
 const BUNDLED_ARTICLE_BASE = "bundled:biodegradable-tampons";
-const DEFAULT_TTS_VOICE_NAME = "Google US English 5 (Natural)";
+const DEFAULT_TTS_VOICE_NAME = "Samantha";
 const DEFAULT_TTS_LANG = "en-US";
 
 const $ = (selector) => document.querySelector(selector);
@@ -1320,7 +1320,7 @@ function voiceScore(voice) {
 }
 
 function isDefaultTtsVoice(voice) {
-  return voice?.name === DEFAULT_TTS_VOICE_NAME && voice?.lang?.toLowerCase() === DEFAULT_TTS_LANG.toLowerCase();
+  return /^samantha(?:\s|$)/i.test(voice?.name || "") && voice?.lang?.toLowerCase() === DEFAULT_TTS_LANG.toLowerCase();
 }
 
 function isHumanVoice(voice) {
@@ -1342,8 +1342,8 @@ function preferredVoice() {
     const selected = englishVoices.find((voice) => voice.voiceURI === selectedVoiceURI);
     if (selected) return selected;
   }
-  const googleNaturalDefault = englishVoices.find(isDefaultTtsVoice);
-  if (googleNaturalDefault) return googleNaturalDefault;
+  const samantha = englishVoices.find(isDefaultTtsVoice);
+  if (samantha) return samantha;
   return englishVoices[0] || ttsVoices[0] || null;
 }
 
@@ -1353,6 +1353,9 @@ function renderTtsVoicePanel() {
   if (!select) return;
   const englishVoices = sortedEnglishVoices();
   const currentValue = selectedVoiceURI;
+  // Keep the Auto label aligned with the human-voice default on mobile.
+  const autoOption = select.querySelector('option[value="auto"]');
+  if (autoOption) autoOption.textContent = "Auto · Samantha (US English)";
   select.innerHTML = '<option value="auto">Auto · Google US English 5 (Natural)</option>';
   englishVoices.forEach((voice) => {
     const option = new Option(`${voice.name} · ${voice.lang}${voice.localService ? "" : " · online"}`, voice.voiceURI);
