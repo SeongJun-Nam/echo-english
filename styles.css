@@ -2065,6 +2065,16 @@ body {
 .dictionary-actions .secondary { border: 1px solid var(--line); background: white; color: var(--green); }
 .dictionary-dialog .dialog-status { margin: 12px 0 0; font-size: 9px; }
 @media (max-width: 520px) { .dictionary-dialog form { padding: 23px 20px; }.dictionary-dialog h2 { font-size: 25px; }.dictionary-actions { grid-template-columns: 1fr; } }
+.review-open-button { width: 100%; margin-top: 10px; border: 0; background: transparent; color: #7257e8; font-size: 10px; font-weight: 700; cursor: pointer; }
+.review-dialog { width: min(520px, calc(100% - 28px)); border: 0; border-radius: 20px; padding: 0; box-shadow: 0 25px 70px rgba(20,31,28,.25); }
+.review-dialog form { padding: 28px; position: relative; }
+.review-dialog h2 { margin: 14px 0 4px; font-size: 25px; }
+.review-count { margin: 0 0 14px; color: var(--muted); font-size: 11px; }
+.review-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.review-item strong, .review-item small { display: block; }.review-item strong { color: #7257e8; font-size: 14px; }.review-item small { margin-top: 3px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+.review-item-actions { display: flex; gap: 5px; flex: 0 0 auto; }.review-item-actions button { border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--green); padding: 8px 9px; font-size: 9px; font-weight: 700; cursor: pointer; }.review-item-actions button:last-child { border-color: #7257e8; background: #7257e8; color: white; }
+.review-empty { padding: 18px 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+@media (max-width: 520px) { .review-dialog form { padding: 23px 20px; }.review-item { align-items: flex-start; flex-direction: column; }.review-item-actions { width: 100%; }.review-item-actions button { flex: 1; } }
 
 .route-card {
   background: #fff;

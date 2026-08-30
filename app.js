@@ -518,34 +518,65 @@ function loadVocabulary() {
 }
 
 let activeDictionaryEntry = null;
+const LOCAL_DICTIONARY = {
+  "rank as": { phonetic: "/ræŋk æz/", meaning: "~로 평가되다, ~로 꼽히다", kind: "phrase" },
+  "looking into": { phonetic: "/ˈlʊkɪŋ ˈɪntuː/", meaning: "자세히 알아보다, 검토하다", kind: "phrase" },
+  "depends on": { phonetic: "/dɪˈpendz ɑːn/", meaning: "~에 달려 있다", kind: "phrase" },
+  "working on": { phonetic: "/ˈwɜːrkɪŋ ɑːn/", meaning: "~을 작업하다, 개선하다", kind: "phrase" },
+  biodegradable: { phonetic: "/ˌbaɪoʊdɪˈɡreɪdəbəl/", meaning: "생분해성의", kind: "word" },
+  products: { phonetic: "/ˈprɑːdʌkts/", meaning: "제품, 상품; 생산물", kind: "word" },
+  plastic: { phonetic: "/ˈplæstɪk/", meaning: "플라스틱의; 플라스틱", kind: "word" },
+  alternative: { phonetic: "/ɔːlˈtɜːrnətɪv/", meaning: "대안, 선택지; 대체 가능한", kind: "word" }
+};
 
-async function openDictionary(word) {
+async function openDictionary(word, { phrase = false } = {}) {
   const dialog = $("#dictionaryDialog");
   if (!dialog || !word) return;
   const normalized = cleanToken(word);
   if (!normalized) return;
-  activeDictionaryEntry = { word: normalized };
+  const localEntry = LOCAL_DICTIONARY[normalized];
+  activeDictionaryEntry = { word: normalized, kind: phrase || localEntry?.kind === "phrase" ? "phrase" : "word" };
   $("#dictionaryWord").textContent = normalized;
   $("#dictionaryPronunciation").textContent = "발음과 뜻을 불러오는 중…";
   $("#dictionaryDefinition").textContent = "잠시만 기다려 주세요.";
-  $("#saveWordButton").textContent = "모르는 단어로 저장";
+  $("#saveWordButton").textContent = activeDictionaryEntry.kind === "phrase" ? "숙어로 저장" : "모르는 단어로 저장";
   $("#dictionaryStatus").textContent = "Free Dictionary API · Wiktionary 기반";
   dialog.showModal();
+  if (localEntry) {
+    activeDictionaryEntry = { ...activeDictionaryEntry, ...localEntry };
+    $("#dictionaryPronunciation").textContent = localEntry.phonetic;
+    $("#dictionaryDefinition").textContent = localEntry.meaning;
+    $("#dictionaryStatus").textContent = "내장 베타 사전 · 오프라인에서도 확인 가능";
+    return;
+  }
   try {
-    const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(normalized)}`);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4000);
+    const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(normalized)}`, { signal: controller.signal, cache: "force-cache" });
+    clearTimeout(timeout);
     if (!response.ok) throw new Error("definition unavailable");
     const entries = await response.json();
     const entry = entries[0] || {};
     const phonetic = entry.phonetic || entry.phonetics?.find((item) => item.text)?.text || "발음 표기 없음";
     const meaning = entry.meanings?.flatMap((item) => item.definitions || []).find((item) => item.definition)?.definition || "뜻을 찾지 못했어요.";
-    activeDictionaryEntry = { word: normalized, phonetic, meaning };
+    activeDictionaryEntry = { ...activeDictionaryEntry, phonetic, meaning };
     $("#dictionaryPronunciation").textContent = phonetic;
     $("#dictionaryDefinition").textContent = meaning;
     if (loadVocabulary()[normalized]) $("#saveWordButton").textContent = "저장됨 · 복습 대기 중";
   } catch {
     $("#dictionaryPronunciation").textContent = "온라인 사전 연결 실패";
     $("#dictionaryDefinition").textContent = "단어를 저장한 뒤 브라우저 음성으로 발음만 먼저 연습할 수 있어요.";
-    $("#dictionaryStatus").textContent = "연결이 복구되면 뜻을 다시 불러올 수 있어요.";
+    const fallback = LOCAL_DICTIONARY[normalized];
+    if (fallback) {
+      activeDictionaryEntry = { ...activeDictionaryEntry, ...fallback };
+      $("#dictionaryPronunciation").textContent = fallback.phonetic;
+      $("#dictionaryDefinition").textContent = fallback.meaning;
+      $("#dictionaryStatus").textContent = "내장 베타 사전으로 뜻을 표시했어요.";
+    } else {
+      activeDictionaryEntry = { ...activeDictionaryEntry, meaning: phrase ? "여러 단어가 함께 쓰여 하나의 의미를 만드는 표현입니다." : "뜻을 찾지 못했어요." };
+      $("#dictionaryDefinition").textContent = activeDictionaryEntry.meaning;
+      $("#dictionaryStatus").textContent = phrase ? "표현을 저장해 두고 문맥 속 의미를 복습해 보세요." : "연결이 복구되면 뜻을 다시 불러올 수 있어요.";
+    }
   }
 }
 
@@ -565,6 +596,45 @@ function saveDictionaryWord() {
   localStorage.setItem(vocabularyStorageKey(), JSON.stringify(vocabulary));
   $("#saveWordButton").textContent = "저장됨 · 복습 대기 중";
   $("#dictionaryStatus").textContent = `${Object.keys(vocabulary).length}개 단어가 이 기기에 저장되어 있어요.`;
+  renderReviewQueue();
+}
+
+function vocabularyDueEntries() {
+  const today = todayKey();
+  return Object.values(loadVocabulary()).filter((entry) => !entry.due || entry.due <= today).sort((a, b) => a.word.localeCompare(b.word));
+}
+
+function renderReviewQueue() {
+  const vocabulary = loadVocabulary();
+  const due = vocabularyDueEntries();
+  const list = $("#reviewQueueList");
+  if (!list) return;
+  $("#reviewQueueCount").textContent = `${due.length}개 복습 대기`;
+  $("#vocabCount").textContent = String(Object.keys(vocabulary).length);
+  list.innerHTML = due.length ? due.map((entry) => `
+    <article class="review-item" data-review-word="${escapeHtml(entry.word)}">
+      <div><strong>${escapeHtml(entry.word)}</strong><small>${escapeHtml(entry.meaning || "뜻을 다시 확인해 보세요.")}</small></div>
+      <div class="review-item-actions"><button type="button" data-review-action="again">다시</button><button type="button" data-review-action="known">알았어요</button></div>
+    </article>`).join("") : '<p class="review-empty">오늘 복습할 단어가 없어요. 문장에서 새로운 단어를 저장해 보세요.</p>';
+}
+
+function openReviewQueue() {
+  renderReviewQueue();
+  $("#reviewDialog")?.showModal();
+}
+
+function reviewVocabularyWord(word, action) {
+  const vocabulary = loadVocabulary();
+  const entry = vocabulary[word];
+  if (!entry) return;
+  const interval = action === "known" ? Math.min(30, Math.max(2, Number(entry.interval || 1) * 2)) : 1;
+  entry.interval = interval;
+  entry.repetitions = Number(entry.repetitions || 0) + (action === "known" ? 1 : 0);
+  entry.due = dateKeyFromOffset(-interval);
+  entry.updatedAt = new Date().toISOString();
+  vocabulary[word] = entry;
+  localStorage.setItem(vocabularyStorageKey(), JSON.stringify(vocabulary));
+  renderReviewQueue();
 }
 
 function learnerDisplayName() {
@@ -2111,8 +2181,24 @@ $("#speakWordButton")?.addEventListener("click", () => {
   if (activeDictionaryEntry?.word) speak(activeDictionaryEntry.word, $("#speakWordButton"), 0.78);
 });
 $("#saveWordButton")?.addEventListener("click", saveDictionaryWord);
+$("#openReviewButton")?.addEventListener("click", openReviewQueue);
 $("#dictionaryDialog")?.addEventListener("click", (event) => {
   if (event.target === event.currentTarget) event.currentTarget.close("cancel");
+});
+$("#reviewDialog")?.addEventListener("click", (event) => {
+  if (event.target === event.currentTarget) event.currentTarget.close("cancel");
+  const actionButton = event.target.closest("[data-review-action]");
+  const item = event.target.closest("[data-review-word]");
+  if (actionButton && item) reviewVocabularyWord(item.dataset.reviewWord, actionButton.dataset.reviewAction);
+});
+
+document.addEventListener("mouseup", () => {
+  const selection = window.getSelection();
+  const anchor = selection?.anchorNode?.parentElement?.closest(".sentence-en, .daily-sentence");
+  const selectedText = selection?.toString().trim().replace(/\s+/g, " ") || "";
+  if (!anchor || selectedText.split(" ").filter(Boolean).length < 2 || selectedText.length > 80) return;
+  selection.removeAllRanges();
+  openDictionary(selectedText, { phrase: true });
 });
 
 document.addEventListener("click", (event) => {

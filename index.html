@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20260830-beta-comprehension-1" />
+  <link rel="stylesheet" href="styles.css?v=20260830-beta-comprehension-2" />
 </head>
 <body>
   <div class="app-shell">
@@ -330,7 +330,18 @@
         <button class="secondary" id="speakWordButton" type="button">🔊 발음 듣기</button>
         <button class="primary" id="saveWordButton" type="button">모르는 단어로 저장</button>
       </div>
+      <button class="review-open-button" id="openReviewButton" type="button">복습 큐 보기 · <span id="vocabCount">0</span></button>
       <p class="dialog-status" id="dictionaryStatus"></p>
+    </form>
+  </dialog>
+
+  <dialog class="review-dialog" id="reviewDialog">
+    <form method="dialog">
+      <button class="dialog-close" type="submit" aria-label="닫기">×</button>
+      <span class="comparison-badge">WORD LAB · REVIEW</span>
+      <h2>오늘의 복습 큐</h2>
+      <p class="review-count" id="reviewQueueCount">0개 복습 대기</p>
+      <div id="reviewQueueList"></div>
     </form>
   </dialog>
 
@@ -355,6 +366,6 @@
     </form>
   </dialog>
 
-  <script src="app.js?v=20260830-beta-comprehension-1"></script>
+  <script src="app.js?v=20260830-beta-comprehension-2"></script>
 </body>
 </html>
