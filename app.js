@@ -306,6 +306,8 @@ const DEFAULT_TTS_LANG = "en-US";
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
+const touchMobile = window.matchMedia?.("(hover: none) and (pointer: coarse)")?.matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+document.documentElement.classList.toggle("touch-mobile", Boolean(touchMobile));
 // The legacy placeholder is kept for backwards-compatible markup, but must not
 // shadow the live Word Lab controls that follow the workspace.
 document.querySelector("#vocabularySectionLegacy")?.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));

@@ -2372,3 +2372,32 @@ body {
     transition-duration: .01ms !important;
   }
 }
+
+/* Mobile browsers that request a desktop site can report a wide viewport.
+   Use the touch-device class as a second, reliable responsive signal. */
+.touch-mobile .app-shell { display: block; }
+.touch-mobile .sidebar { position: fixed; inset: auto 0 0; width: 100%; height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom)); z-index: 30; }
+.touch-mobile main { width: 100%; max-width: none; padding: 0 14px calc(var(--mobile-nav-height) + env(safe-area-inset-bottom) + 22px); }
+.touch-mobile .hero-grid,
+.touch-mobile .daily-page-grid,
+.touch-mobile .daily-hero-panel { grid-template-columns: 1fr !important; }
+.touch-mobile .route-card { display: block; }
+.touch-mobile .content-mode-switch { grid-template-columns: max-content max-content; justify-content: start; overflow-x: auto; }
+.touch-mobile .content-mode-switch p { grid-column: 1 / -1; }
+.touch-mobile .content-mode-switch button,
+.touch-mobile .global-mode-tabs button,
+.touch-mobile .daily-category-tabs button { min-width: max-content; white-space: nowrap; word-break: keep-all; }
+.touch-mobile .content-browser { grid-template-columns: 1fr; }
+.touch-mobile .content-browser-title,
+.touch-mobile .article-select-label,
+.touch-mobile .content-browser button { grid-column: 1; }
+.touch-mobile .tts-voice-panel { grid-template-columns: 1fr; align-items: stretch; }
+.touch-mobile .tts-voice-panel button { width: 100%; }
+.touch-mobile .workspace-header { align-items: start; flex-direction: column; }
+.touch-mobile .view-switch { width: 100%; overflow-x: auto; }
+.touch-mobile .view-switch button { flex: 1 0 max-content; white-space: nowrap; }
+.touch-mobile .source-heading h2 { font-size: clamp(30px, 8vw, 44px); line-height: 1.08; }
+.touch-mobile .sentence-en, .touch-mobile .daily-sentence { font-size: clamp(26px, 6.5vw, 42px); line-height: 1.25; }
+.touch-mobile .daily-sentence .sentence-line { white-space: normal; }
+.touch-mobile .shadow-layout, .touch-mobile #sentencesView, .touch-mobile .view-panel.active#sentencesView { grid-template-columns: 1fr; }
+.touch-mobile .level-grid, .touch-mobile .learning-coach, .touch-mobile .daily-coach-grid { grid-template-columns: 1fr; }
