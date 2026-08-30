@@ -173,3 +173,14 @@
 
 - 실제 모바일 기기에서 날짜 선택과 카드 탭의 최종 촉감 검증이 필요하다.
 - 기존 저장 데이터는 저장 시점 이전 날짜가 없어 새 저장부터 날짜별 분류가 정확히 누적된다.
+## 2026-08-30 · Medium · Word Lab 최종 단계 및 재복습 복구
+
+- Word Lab 리뷰 화면을 학습 workspace 뒤, footer 직전의 마지막 학습 블록으로 배치했습니다. 기존 레거시 마크업은 숨김 placeholder로 남기고 내부 ID를 제거해 중복 선택자 충돌을 방지했습니다.
+- 4단계 원음 쉐도잉을 마친 뒤 `오늘 학습 완료 · 단어 복습 열기` 버튼으로만 Word Lab을 열 수 있도록 `echoVocabularyUnlocked` 게이트를 추가했습니다. 잠금 상태에서는 상단 단어 복습 버튼도 비활성화됩니다.
+- 마지막 카드까지 평가한 뒤에도 `다시 복습하기` 버튼으로 인덱스를 0으로 되돌릴 수 있도록 완료 상태 렌더링을 추가했습니다. 기존 `다시 보기`/`알았어요`는 카드가 있을 때만 활성화됩니다.
+- `app.js`, `service-worker.js`, 정적 자산 캐시 버전을 `20260830-beta-comprehension-9`로 갱신했습니다.
+- 검증: `node --check app.js`, `node --check service-worker.js`, `git diff --check`, Pages 번들 생성 성공.
+- 배포: Cloudflare Pages 프로젝트 `echo-english`; preview `https://1cc330cc.echo-english-db6.pages.dev`; production `https://echo-english-db6.pages.dev/`에서 HTML/캐시 버전과 재복습 버튼 반영 확인.
+
+### 남은 리스크
+- 실제 모바일 브라우저에서 쉐도잉 완료 버튼과 재복습 터치 흐름을 한 번 더 확인해야 합니다. 

@@ -306,6 +306,9 @@ const DEFAULT_TTS_LANG = "en-US";
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
+// The legacy placeholder is kept for backwards-compatible markup, but must not
+// shadow the live Word Lab controls that follow the workspace.
+document.querySelector("#vocabularySectionLegacy")?.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
 const lessons = () => levels[currentLevel].lessons;
 
 async function detectServerApi() {
@@ -521,6 +524,7 @@ let activeDictionaryEntry = null;
 let selectedVocabularyDate = todayKey();
 let vocabularyGameIndex = 0;
 let vocabularyGameRevealed = false;
+let vocabularyUnlocked = localStorage.getItem("echoVocabularyUnlocked") === "true";
 const LOCAL_DICTIONARY = {
   "rank as": { phonetic: "/ræŋk æz/", meaning: "~로 평가되다, ~로 꼽히다", kind: "phrase" },
   "looking into": { phonetic: "/ˈlʊkɪŋ ˈɪntuː/", meaning: "자세히 알아보다, 검토하다", kind: "phrase" },
@@ -714,6 +718,37 @@ function openVocabularySection() {
 function vocabularyDueEntries() {
   const today = todayKey();
   return Object.values(loadVocabulary()).filter((entry) => !entry.due || entry.due <= today).sort((a, b) => a.word.localeCompare(b.word));
+}
+
+// Final-state rendering override: keep a working restart action after the last card.
+function renderVocabularySection() {
+  const select = $("#vocabularyDateSelect");
+  if (!select) return;
+  const dates = vocabularySavedDates();
+  if (!dates.includes(selectedVocabularyDate)) selectedVocabularyDate = dates[0];
+  select.innerHTML = dates.map((date) => `<option value="${date}">${date === todayKey() ? "오늘" : date}</option>`).join("");
+  select.value = selectedVocabularyDate;
+  const entries = vocabularyEntriesForDate(selectedVocabularyDate);
+  const complete = entries.length > 0 && vocabularyGameIndex >= entries.length;
+  const current = complete ? null : entries[vocabularyGameIndex];
+  $("#vocabularyGameCount").textContent = entries.length ? `${Math.min(vocabularyGameIndex + 1, entries.length)} / ${entries.length}` : "0 / 0";
+  $("#vocabularyGameStatus").textContent = complete ? `${selectedVocabularyDate} · 복습 완료` : `${selectedVocabularyDate} 저장 단어 · ${entries.length}개`;
+  $("#flashcardWord").textContent = complete ? "오늘 복습 완료" : (current?.word || "복습할 단어가 없어요");
+  $("#flashcardPart").textContent = complete ? "🎉" : (current?.partOfSpeech || "품사 정보 없음");
+  $("#flashcardMeaning").textContent = complete ? "모든 단어를 확인했어요. 다시 복습할 수 있습니다." : (vocabularyGameRevealed && current ? (current.meaning || "뜻 정보 없음") : "카드를 눌러 뜻 확인");
+  $("#flashcardButton").classList.toggle("revealed", complete || vocabularyGameRevealed);
+  $("#flashcardAgain").disabled = !current || !vocabularyGameRevealed;
+  $("#flashcardKnown").disabled = !current || !vocabularyGameRevealed;
+  const restart = $("#flashcardRestart");
+  if (restart) restart.hidden = !complete;
+}
+
+function openVocabularySection() {
+  const section = $("#vocabularySection");
+  if (!section || !vocabularyUnlocked) return;
+  section.hidden = false;
+  renderVocabularySection();
+  section.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function renderReviewQueue() {
@@ -1799,6 +1834,35 @@ function updateStep(step) {
   $("#workspaceTitle").textContent = titles[currentStep];
   localStorage.setItem("echoStep", currentStep);
   switchView(["sentences", "sentences", "sound", "shadow"][currentStep]);
+  syncVocabularyAccess();
+}
+
+function syncVocabularyAccess() {
+  const button = $("#vocabReviewButton");
+  if (button) {
+    button.disabled = !vocabularyUnlocked;
+    button.setAttribute("aria-disabled", String(!vocabularyUnlocked));
+    button.title = vocabularyUnlocked ? "오늘 학습의 단어 복습 열기" : "4단계 원음 쉐도잉을 완료하면 열립니다";
+  }
+  const completeButton = $("#completeLessonButton");
+  if (completeButton) completeButton.hidden = vocabularyUnlocked;
+}
+
+function ensureLessonCompleteButton() {
+  const consolePanel = $(".shadow-console");
+  if (!consolePanel || $("#completeLessonButton")) return;
+  const button = document.createElement("button");
+  button.id = "completeLessonButton";
+  button.type = "button";
+  button.className = "primary complete-lesson-button";
+  button.textContent = "오늘 학습 완료 · 단어 복습 열기";
+  button.addEventListener("click", () => {
+    vocabularyUnlocked = true;
+    localStorage.setItem("echoVocabularyUnlocked", "true");
+    syncVocabularyAccess();
+    openVocabularySection();
+  });
+  consolePanel.appendChild(button);
 }
 
 function switchView(view) {
@@ -2299,6 +2363,7 @@ $("#vocabularyDateSelect")?.addEventListener("change", (event) => { selectedVoca
 $("#flashcardButton")?.addEventListener("click", () => { if ($("#flashcardWord").textContent !== "복습할 단어가 없어요") { vocabularyGameRevealed = !vocabularyGameRevealed; renderVocabularySection(); } });
 $("#flashcardAgain")?.addEventListener("click", () => { const entry = vocabularyEntriesForDate(selectedVocabularyDate)[vocabularyGameIndex]; if (entry) reviewVocabularyWord(entry.word, "again"); vocabularyGameIndex += 1; vocabularyGameRevealed = false; renderVocabularySection(); });
 $("#flashcardKnown")?.addEventListener("click", () => { const entry = vocabularyEntriesForDate(selectedVocabularyDate)[vocabularyGameIndex]; if (entry) reviewVocabularyWord(entry.word, "known"); vocabularyGameIndex += 1; vocabularyGameRevealed = false; renderVocabularySection(); });
+$("#flashcardRestart")?.addEventListener("click", () => { vocabularyGameIndex = 0; vocabularyGameRevealed = false; renderVocabularySection(); });
 $("#dictionaryDialog")?.addEventListener("click", (event) => {
   if (event.target === event.currentTarget) event.currentTarget.close("cancel");
 });
@@ -2370,5 +2435,7 @@ setupRuntime();
 registerServiceWorker();
 renderMotivation();
 renderLevel();
+ensureLessonCompleteButton();
 updateStep(currentStep);
+syncVocabularyAccess();
 initContentBrowser();
