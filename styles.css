@@ -2060,6 +2060,9 @@ body {
 .dictionary-dialog h2 { margin: 14px 0 4px; font-size: 29px; letter-spacing: -.7px; }
 .dictionary-pronunciation { margin: 0 0 18px; color: var(--green); font-size: 12px; font-weight: 700; }
 .dictionary-definition { min-height: 64px; padding: 14px; border-radius: 11px; background: #f2f6ef; color: #53625c; font-size: 13px; line-height: 1.55; }
+.dictionary-breakdown { display: grid; gap: 6px; margin-top: 8px; }
+.dictionary-breakdown span { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 10px; border-radius: 8px; background: #faf8ff; }
+.dictionary-breakdown strong { color: #7257e8; font-size: 11px; }.dictionary-breakdown small { color: var(--muted); font-size: 10px; text-align: right; }
 .dictionary-actions { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; margin-top: 15px; }
 .dictionary-actions button { min-height: 42px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
 .dictionary-actions .secondary { border: 1px solid var(--line); background: white; color: var(--green); }

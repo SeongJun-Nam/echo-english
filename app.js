@@ -545,20 +545,32 @@ async function openDictionary(word, { phrase = false } = {}) {
   const normalized = cleanToken(word);
   if (!normalized) return;
   const localEntry = LOCAL_DICTIONARY[normalized];
-  activeDictionaryEntry = { word: normalized, kind: phrase || localEntry?.kind === "phrase" ? "phrase" : "word" };
+  const isKnownPhrase = phrase && localEntry?.kind === "phrase";
+  activeDictionaryEntry = { word: normalized, kind: isKnownPhrase ? "phrase" : phrase ? "selection" : "word" };
   $("#dictionaryWord").textContent = normalized;
   $("#dictionaryPronunciation").textContent = "발음과 뜻을 불러오는 중…";
   $("#dictionaryDefinition").textContent = "잠시만 기다려 주세요.";
-  $("#saveWordButton").textContent = activeDictionaryEntry.kind === "phrase" ? "숙어로 저장" : "모르는 단어로 저장";
+  $("#saveWordButton").textContent = activeDictionaryEntry.kind === "phrase" ? "숙어로 저장" : activeDictionaryEntry.kind === "selection" ? "단어 묶음 저장" : "모르는 단어로 저장";
   $("#dictionaryStatus").textContent = activeDictionaryEntry.kind === "phrase"
     ? "드래그한 표현은 단어 경계까지 자동 보정했어요."
     : "Free Dictionary API · Wiktionary 기반";
   dialog.showModal();
+  $("#dictionaryBreakdown").hidden = true;
   if (localEntry) {
     activeDictionaryEntry = { ...activeDictionaryEntry, ...localEntry };
     $("#dictionaryPronunciation").textContent = localEntry.phonetic;
     $("#dictionaryDefinition").textContent = localEntry.meaning;
     $("#dictionaryStatus").textContent = "내장 베타 사전 · 오프라인에서도 확인 가능";
+    return;
+  }
+  if (activeDictionaryEntry.kind === "selection") {
+    const parts = normalized.split(/\s+/).filter(Boolean);
+    $("#dictionaryPronunciation").textContent = "일반 단어 묶음 · 단어별 뜻 확인";
+    $("#dictionaryDefinition").textContent = "등록된 숙어가 아니어서 선택한 범위를 단어별로 나눠 보여드려요.";
+    $("#dictionaryBreakdown").innerHTML = parts.map((part) => ({ word: part, entry: LOCAL_DICTIONARY[part] })).map(({ word, entry }) => `<span><strong>${escapeHtml(word)}</strong><small>${escapeHtml(entry?.meaning || "개별 단어 뜻은 온라인 사전에서 확인")}</small></span>`).join("");
+    $("#dictionaryBreakdown").hidden = false;
+    $("#dictionaryStatus").textContent = "숙어로 확인되지 않아 단어별 의미를 표시했어요.";
+    activeDictionaryEntry = { ...activeDictionaryEntry, meaning: parts.map((part) => LOCAL_DICTIONARY[part]?.meaning || part).join(" + ") };
     return;
   }
   try {
