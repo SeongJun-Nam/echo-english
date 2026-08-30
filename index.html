@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20260830-beta-comprehension-7" />
+  <link rel="stylesheet" href="styles.css?v=20260830-beta-comprehension-8" />
 </head>
 <body>
   <div class="app-shell">
@@ -33,6 +33,7 @@
             <div class="progress-track"><i id="topProgress"></i></div>
           </div>
           <button class="add-button" id="continueLearning" type="button">이어서 학습 →</button>
+          <button class="vocab-review-button" id="vocabReviewButton" type="button">단어 복습</button>
           <button class="auth-button" id="authButton" type="button" aria-haspopup="dialog" aria-controls="authDialog">
             <span class="auth-avatar" id="authAvatar">ME</span>
             <span id="authLabel">로그인</span>
@@ -119,6 +120,18 @@
             <li data-step="3"><button type="button"><span>4</span><div><strong>원음 쉐도잉</strong><small>듣고 바로 따라 말하기</small></div><em>5분</em></button></li>
           </ol>
         </aside>
+      </section>
+
+      <section class="vocabulary-section" id="vocabularySection" hidden>
+        <div class="vocabulary-head">
+          <div><p class="kicker">WORD LAB · REVIEW</p><h2>오늘 모른 단어를 다시 떠올려요.</h2><p>뜻을 바로 보지 말고 먼저 맞혀 보세요. 기억나면 카드를 뒤집어 다음 단어로 넘어갑니다.</p></div>
+          <label>저장 날짜<select id="vocabularyDateSelect"></select></label>
+        </div>
+        <div class="vocabulary-game" id="vocabularyGame">
+          <div class="vocabulary-progress"><span id="vocabularyGameCount">0 / 0</span><span id="vocabularyGameStatus">오늘 저장한 단어</span></div>
+          <button class="flashcard" id="flashcardButton" type="button"><span class="flashcard-label">영어 단어</span><strong id="flashcardWord">복습할 단어가 없어요</strong><span class="flashcard-pos" id="flashcardPart">—</span><small id="flashcardMeaning">카드를 눌러 뜻 확인</small></button>
+          <div class="vocabulary-game-actions"><button id="flashcardAgain" type="button" disabled>다시 보기</button><button class="primary" id="flashcardKnown" type="button" disabled>알았어요 →</button></div>
+        </div>
       </section>
 
       <section class="workspace-card">
@@ -368,6 +381,6 @@
     </form>
   </dialog>
 
-  <script src="app.js?v=20260830-beta-comprehension-7"></script>
+  <script src="app.js?v=20260830-beta-comprehension-8"></script>
 </body>
 </html>

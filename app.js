@@ -518,6 +518,9 @@ function loadVocabulary() {
 }
 
 let activeDictionaryEntry = null;
+let selectedVocabularyDate = todayKey();
+let vocabularyGameIndex = 0;
+let vocabularyGameRevealed = false;
 const LOCAL_DICTIONARY = {
   "rank as": { phonetic: "/ræŋk æz/", meaning: "~로 평가되다, ~로 꼽히다", kind: "phrase" },
   "looking into": { phonetic: "/ˈlʊkɪŋ ˈɪntuː/", meaning: "자세히 알아보다, 검토하다", kind: "phrase" },
@@ -655,12 +658,57 @@ function saveDictionaryWord() {
     repetitions: Number(existing.repetitions || 0),
     interval: Number(existing.interval || 1),
     due: existing.due || todayKey(),
+    savedDates: [...new Set([...(Array.isArray(existing.savedDates) ? existing.savedDates : []), todayKey()])],
+    savedAt: existing.savedAt || new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };
   localStorage.setItem(vocabularyStorageKey(), JSON.stringify(vocabulary));
   $("#saveWordButton").textContent = "저장됨 · 복습 대기 중";
   $("#dictionaryStatus").textContent = `${Object.keys(vocabulary).length}개 단어가 이 기기에 저장되어 있어요.`;
   renderReviewQueue();
+  if (!$("#vocabularySection")?.hidden) renderVocabularySection();
+}
+
+function vocabularySavedDates() {
+  const dates = new Set();
+  Object.values(loadVocabulary()).forEach((entry) => {
+    (entry.savedDates || []).forEach((date) => dates.add(date));
+    if (entry.savedAt) dates.add(entry.savedAt.slice(0, 10));
+    if (entry.updatedAt) dates.add(entry.updatedAt.slice(0, 10));
+  });
+  if (!dates.size) dates.add(todayKey());
+  return [...dates].sort().reverse();
+}
+
+function vocabularyEntriesForDate(date) {
+  return Object.values(loadVocabulary()).filter((entry) => (entry.savedDates || []).includes(date) || (!entry.savedDates?.length && (entry.savedAt || entry.updatedAt || "").startsWith(date)));
+}
+
+function renderVocabularySection() {
+  const select = $("#vocabularyDateSelect");
+  if (!select) return;
+  const dates = vocabularySavedDates();
+  if (!dates.includes(selectedVocabularyDate)) selectedVocabularyDate = dates[0];
+  select.innerHTML = dates.map((date) => `<option value="${date}">${date === todayKey() ? "오늘" : date}</option>`).join("");
+  select.value = selectedVocabularyDate;
+  const entries = vocabularyEntriesForDate(selectedVocabularyDate);
+  const current = entries[vocabularyGameIndex];
+  $("#vocabularyGameCount").textContent = entries.length ? `${vocabularyGameIndex + 1} / ${entries.length}` : "0 / 0";
+  $("#vocabularyGameStatus").textContent = `${selectedVocabularyDate} 저장 단어 · ${entries.length}개`;
+  $("#flashcardWord").textContent = current?.word || "복습할 단어가 없어요";
+  $("#flashcardPart").textContent = current?.partOfSpeech || "품사 정보 없음";
+  $("#flashcardMeaning").textContent = vocabularyGameRevealed && current ? (current.meaning || "뜻 정보 없음") : "카드를 눌러 뜻 확인";
+  $("#flashcardButton").classList.toggle("revealed", vocabularyGameRevealed);
+  $("#flashcardAgain").disabled = !current || !vocabularyGameRevealed;
+  $("#flashcardKnown").disabled = !current || !vocabularyGameRevealed;
+}
+
+function openVocabularySection() {
+  const section = $("#vocabularySection");
+  if (!section) return;
+  section.hidden = false;
+  renderVocabularySection();
+  section.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function vocabularyDueEntries() {
@@ -2246,6 +2294,11 @@ $("#speakWordButton")?.addEventListener("click", () => {
 });
 $("#saveWordButton")?.addEventListener("click", saveDictionaryWord);
 $("#openReviewButton")?.addEventListener("click", openReviewQueue);
+$("#vocabReviewButton")?.addEventListener("click", openVocabularySection);
+$("#vocabularyDateSelect")?.addEventListener("change", (event) => { selectedVocabularyDate = event.target.value; vocabularyGameIndex = 0; vocabularyGameRevealed = false; renderVocabularySection(); });
+$("#flashcardButton")?.addEventListener("click", () => { if ($("#flashcardWord").textContent !== "복습할 단어가 없어요") { vocabularyGameRevealed = !vocabularyGameRevealed; renderVocabularySection(); } });
+$("#flashcardAgain")?.addEventListener("click", () => { const entry = vocabularyEntriesForDate(selectedVocabularyDate)[vocabularyGameIndex]; if (entry) reviewVocabularyWord(entry.word, "again"); vocabularyGameIndex += 1; vocabularyGameRevealed = false; renderVocabularySection(); });
+$("#flashcardKnown")?.addEventListener("click", () => { const entry = vocabularyEntriesForDate(selectedVocabularyDate)[vocabularyGameIndex]; if (entry) reviewVocabularyWord(entry.word, "known"); vocabularyGameIndex += 1; vocabularyGameRevealed = false; renderVocabularySection(); });
 $("#dictionaryDialog")?.addEventListener("click", (event) => {
   if (event.target === event.currentTarget) event.currentTarget.close("cancel");
 });
