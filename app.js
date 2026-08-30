@@ -537,7 +537,45 @@ const LOCAL_DICTIONARY = {
   chemicals: { phonetic: "/ˈkemɪkəlz/", meaning: "화학 물질들", kind: "word" },
   sustainable: { phonetic: "/səˈsteɪnəbəl/", meaning: "지속 가능한", kind: "word" },
   cultivation: { phonetic: "/ˌkʌltɪˈveɪʃən/", meaning: "재배, 경작", kind: "word" }
+  ,efforts: { phonetic: "/ˈefərts/", meaning: "노력, 활동", kind: "word" },
+  to: { phonetic: "/tə/", meaning: "~로, ~하기 위해; (부정사 표지)", kind: "word" },
+  issue: { phonetic: "/ˈɪʃuː/", meaning: "문제, 쟁점; 발행하다", kind: "word" },
+  tackle: { phonetic: "/ˈtækəl/", meaning: "문제를 다루다, 해결하려고 하다", kind: "word" },
+  this: { phonetic: "/ðɪs/", meaning: "이것, 이; 지금 언급한", kind: "word" }
 };
+
+async function fetchDictionaryDefinition(word) {
+  const sources = [
+    async () => {
+      const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`, { cache: "force-cache" });
+      if (!response.ok) throw new Error("dictionaryapi unavailable");
+      const entries = await response.json();
+      const entry = entries[0] || {};
+      return {
+        phonetic: entry.phonetic || entry.phonetics?.find((item) => item.text)?.text || "발음 표기 없음",
+        meaning: entry.meanings?.flatMap((item) => item.definitions || []).find((item) => item.definition)?.definition
+      };
+    },
+    async () => {
+      const response = await fetch(`https://api.datamuse.com/words?sp=${encodeURIComponent(word)}&md=d&max=1`, { cache: "force-cache" });
+      if (!response.ok) throw new Error("datamuse unavailable");
+      const entry = (await response.json())[0];
+      const definition = entry?.defs?.[0]?.replace(/^[a-z]\s+/i, "");
+      if (!definition) throw new Error("definition unavailable");
+      return { phonetic: "발음 표기 없음", meaning: definition };
+    }
+  ];
+  for (const source of sources) {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 3500);
+      const result = await Promise.race([source(), new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 3500))]);
+      clearTimeout(timeout);
+      if (result?.meaning) return result;
+    } catch {}
+  }
+  throw new Error("all dictionary sources unavailable");
+}
 
 async function openDictionary(word, { phrase = false } = {}) {
   const dialog = $("#dictionaryDialog");
@@ -574,15 +612,7 @@ async function openDictionary(word, { phrase = false } = {}) {
     return;
   }
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4000);
-    const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(normalized)}`, { signal: controller.signal, cache: "force-cache" });
-    clearTimeout(timeout);
-    if (!response.ok) throw new Error("definition unavailable");
-    const entries = await response.json();
-    const entry = entries[0] || {};
-    const phonetic = entry.phonetic || entry.phonetics?.find((item) => item.text)?.text || "발음 표기 없음";
-    const meaning = entry.meanings?.flatMap((item) => item.definitions || []).find((item) => item.definition)?.definition || "뜻을 찾지 못했어요.";
+    const { phonetic, meaning } = await fetchDictionaryDefinition(normalized);
     activeDictionaryEntry = { ...activeDictionaryEntry, phonetic, meaning };
     $("#dictionaryPronunciation").textContent = phonetic;
     $("#dictionaryDefinition").textContent = meaning;
