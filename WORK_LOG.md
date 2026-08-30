@@ -63,3 +63,30 @@
 
 - 상세 원칙을 `MEDIA_STRATEGY.md`에 기록했다.
 - 실제 영상 도입에는 출처·라이선스·썸네일·모바일 데이터 사용량 검증이 추가로 필요하다.
+
+## 2026-08-30 · Medium · 이해력 베타 초안 P0-1
+
+### 목표
+
+- 쉐도잉 화면에 어휘 이해 루프를 추가해 문장 단위 학습을 클릭 사전·복습으로 확장한다.
+
+### 수정
+
+- News와 Daily 문장의 영어 토큰을 클릭 가능한 Word Lab 버튼으로 렌더링했다.
+- 클릭 시 Free Dictionary API에서 발음·정의를 지연 조회하고, 연결 실패 시 브라우저 TTS로 발음 연습이 가능하도록 안내한다.
+- `모르는 단어로 저장`을 추가하고 프로필별 localStorage에 단어·반복 횟수·다음 복습일을 저장한다.
+- 모바일 폭에서 읽기 쉬운 단어 버튼·사전 dialog 스타일을 추가했다.
+- 캐시 버전을 `20260830-beta-comprehension-1`로 갱신했다.
+
+### 검증
+
+- `node --check app.js`, `node --check service-worker.js`, `git diff --check` 통과.
+- Free Dictionary API의 `alternative` 응답을 확인했다.
+- Pages 정적 묶음과 운영 주소에서 Word Lab·SRS 저장 코드, 모바일 viewport, service worker 헤더를 확인했다.
+- Cloudflare Pages production 배포 ID: `beb20615`.
+
+### 남은 리스크
+
+- 현재 SRS는 최소 저장 구조이며, 실제 복습 큐 화면과 SM-2/FSRS 간격 계산은 다음 베타 검토 항목이다.
+- 외부 사전 API 호출은 온라인 상태에서만 뜻을 채우며, 사전 데이터 라이선스 표시는 후속 검토가 필요하다.
+- VOA 자동 수급과 긴 글 읽기·듣기 모드는 아직 구현하지 않았다.

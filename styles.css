@@ -2051,6 +2051,21 @@ body {
   background: #f3f0fc;
 }
 
+/* Beta vocabulary layer */
+.word-token { border: 0; margin: 0; padding: 1px 2px; border-radius: 5px; background: transparent; color: inherit; font: inherit; cursor: pointer; transition: background .16s ease, color .16s ease; }
+.word-token:hover, .word-token:focus-visible { background: var(--lime); color: var(--green); outline: none; }
+.sentence-en mark .word-token { color: inherit; }
+.dictionary-dialog { width: min(430px, calc(100% - 28px)); border: 0; border-radius: 20px; padding: 0; box-shadow: 0 25px 70px rgba(20,31,28,.25); }
+.dictionary-dialog form { padding: 28px; position: relative; }
+.dictionary-dialog h2 { margin: 14px 0 4px; font-size: 29px; letter-spacing: -.7px; }
+.dictionary-pronunciation { margin: 0 0 18px; color: var(--green); font-size: 12px; font-weight: 700; }
+.dictionary-definition { min-height: 64px; padding: 14px; border-radius: 11px; background: #f2f6ef; color: #53625c; font-size: 13px; line-height: 1.55; }
+.dictionary-actions { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; margin-top: 15px; }
+.dictionary-actions button { min-height: 42px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+.dictionary-actions .secondary { border: 1px solid var(--line); background: white; color: var(--green); }
+.dictionary-dialog .dialog-status { margin: 12px 0 0; font-size: 9px; }
+@media (max-width: 520px) { .dictionary-dialog form { padding: 23px 20px; }.dictionary-dialog h2 { font-size: 25px; }.dictionary-actions { grid-template-columns: 1fr; } }
+
 .route-card {
   background: #fff;
 }

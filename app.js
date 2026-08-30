@@ -503,6 +503,70 @@ function studyActivityStorageKey() {
   return profile ? "echoStudyActivity:" + encodeURIComponent(profile.email) : "echoStudyActivity:guest";
 }
 
+function vocabularyStorageKey() {
+  const profile = loadUserProfile();
+  return profile ? "echoVocabulary:" + encodeURIComponent(profile.email) : "echoVocabulary:guest";
+}
+
+function loadVocabulary() {
+  try {
+    const value = JSON.parse(localStorage.getItem(vocabularyStorageKey()) || "{}");
+    return value && typeof value === "object" ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+let activeDictionaryEntry = null;
+
+async function openDictionary(word) {
+  const dialog = $("#dictionaryDialog");
+  if (!dialog || !word) return;
+  const normalized = cleanToken(word);
+  if (!normalized) return;
+  activeDictionaryEntry = { word: normalized };
+  $("#dictionaryWord").textContent = normalized;
+  $("#dictionaryPronunciation").textContent = "발음과 뜻을 불러오는 중…";
+  $("#dictionaryDefinition").textContent = "잠시만 기다려 주세요.";
+  $("#saveWordButton").textContent = "모르는 단어로 저장";
+  $("#dictionaryStatus").textContent = "Free Dictionary API · Wiktionary 기반";
+  dialog.showModal();
+  try {
+    const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(normalized)}`);
+    if (!response.ok) throw new Error("definition unavailable");
+    const entries = await response.json();
+    const entry = entries[0] || {};
+    const phonetic = entry.phonetic || entry.phonetics?.find((item) => item.text)?.text || "발음 표기 없음";
+    const meaning = entry.meanings?.flatMap((item) => item.definitions || []).find((item) => item.definition)?.definition || "뜻을 찾지 못했어요.";
+    activeDictionaryEntry = { word: normalized, phonetic, meaning };
+    $("#dictionaryPronunciation").textContent = phonetic;
+    $("#dictionaryDefinition").textContent = meaning;
+    if (loadVocabulary()[normalized]) $("#saveWordButton").textContent = "저장됨 · 복습 대기 중";
+  } catch {
+    $("#dictionaryPronunciation").textContent = "온라인 사전 연결 실패";
+    $("#dictionaryDefinition").textContent = "단어를 저장한 뒤 브라우저 음성으로 발음만 먼저 연습할 수 있어요.";
+    $("#dictionaryStatus").textContent = "연결이 복구되면 뜻을 다시 불러올 수 있어요.";
+  }
+}
+
+function saveDictionaryWord() {
+  if (!activeDictionaryEntry?.word) return;
+  const vocabulary = loadVocabulary();
+  const existing = vocabulary[activeDictionaryEntry.word] || {};
+  vocabulary[activeDictionaryEntry.word] = {
+    ...existing,
+    ...activeDictionaryEntry,
+    status: "learning",
+    repetitions: Number(existing.repetitions || 0),
+    interval: Number(existing.interval || 1),
+    due: existing.due || todayKey(),
+    updatedAt: new Date().toISOString()
+  };
+  localStorage.setItem(vocabularyStorageKey(), JSON.stringify(vocabulary));
+  $("#saveWordButton").textContent = "저장됨 · 복습 대기 중";
+  $("#dictionaryStatus").textContent = `${Object.keys(vocabulary).length}개 단어가 이 기기에 저장되어 있어요.`;
+}
+
 function learnerDisplayName() {
   return loadUserProfile()?.name || "학습자";
 }
@@ -940,7 +1004,7 @@ function renderDailyPage() {
   $("#dailyPackDescription").textContent = `${pack.description}${pack.dailyDate ? ` · 현재 선택 날짜: ${pack.dailyDate}` : ""}`;
   $("#dailySentenceCounter").textContent = `${currentSentence + 1} / ${lessonList.length}`;
   $("#dailySourceBadge").textContent = `${source.license} · Level ${currentLevel}${pack.dailyDate ? ` · ${pack.dailyDate}` : ""}`;
-  $("#dailySentenceText").innerHTML = highlightedBalanced(lesson.sentence, lesson.phrase);
+  $("#dailySentenceText").innerHTML = interactiveSentenceMarkup(lesson.sentence, lesson.phrase, true);
   $("#dailySentenceKo").textContent = lesson.korean;
   $("#dailyRhythmLine").textContent = normalizeWords(lesson.sentence).slice(0, 5).map((word) => `• ${word}`).join("  ");
   $("#dailyPhraseFocus").textContent = lesson.phrase;
@@ -1108,6 +1172,38 @@ function escaped(text) { return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 function highlighted(sentence, phrase) { return sentence.replace(new RegExp(`(${escaped(phrase)})`, "i"), "<mark>$1</mark>"); }
 function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+}
+
+function interactiveWords(text) {
+  return String(text).split(/(\s+)/).map((part) => {
+    if (/^\s+$/.test(part)) return part;
+    const word = cleanToken(part);
+    return word ? `<button type="button" class="word-token" data-word="${escapeHtml(word)}">${escapeHtml(part)}</button>` : escapeHtml(part);
+  }).join("");
+}
+
+function interactiveSentenceMarkup(sentence, phrase, balanced = false) {
+  const units = sentenceUnits(sentence, phrase);
+  if (!balanced) {
+    return units.map((unit) => unit.highlight ? `<mark>${interactiveWords(unit.text)}</mark>` : interactiveWords(unit.text)).join(" ");
+  }
+  const sentenceLength = sentence.length;
+  const maxLineLength = sentenceLength <= 38 ? 999 : sentenceLength <= 62 ? 30 : 38;
+  const lines = [];
+  let current = [];
+  let currentLength = 0;
+  units.forEach((unit) => {
+    const nextLength = unit.text.length + (currentLength ? 1 : 0);
+    if (current.length && currentLength + nextLength > maxLineLength) {
+      lines.push(current);
+      current = [];
+      currentLength = 0;
+    }
+    current.push(unit);
+    currentLength += unit.text.length + (currentLength ? 1 : 0);
+  });
+  if (current.length) lines.push(current);
+  return lines.map((line) => `<span class="sentence-line">${line.map((unit) => unit.highlight ? `<mark>${interactiveWords(unit.text)}</mark>` : interactiveWords(unit.text)).join(" ")}</span>`).join("");
 }
 
 function cleanToken(token) {
@@ -1457,7 +1553,7 @@ function renderSentence() {
   const lesson = lessons()[currentSentence];
   $("#sentenceIndex").textContent = currentSentence + 1;
   $("#sentenceTotal").textContent = lessons().length;
-  $("#sentenceEnglish").innerHTML = highlighted(lesson.sentence, lesson.phrase);
+  $("#sentenceEnglish").innerHTML = interactiveSentenceMarkup(lesson.sentence, lesson.phrase);
   $("#sentenceKorean").textContent = lesson.korean;
   $("#chunkPhrase").textContent = lesson.phrase;
   $("#chunkMeaning").textContent = lesson.meaning;
@@ -2011,7 +2107,21 @@ $("#signOutButton")?.addEventListener("click", () => {
   $("#authDialog").close("logout");
 });
 
+$("#speakWordButton")?.addEventListener("click", () => {
+  if (activeDictionaryEntry?.word) speak(activeDictionaryEntry.word, $("#speakWordButton"), 0.78);
+});
+$("#saveWordButton")?.addEventListener("click", saveDictionaryWord);
+$("#dictionaryDialog")?.addEventListener("click", (event) => {
+  if (event.target === event.currentTarget) event.currentTarget.close("cancel");
+});
+
 document.addEventListener("click", (event) => {
+  const wordButton = event.target.closest(".word-token");
+  if (wordButton) {
+    event.preventDefault();
+    openDictionary(wordButton.dataset.word);
+    return;
+  }
   const learningControl = event.target.closest([
     ".route-list button",
     ".view-switch button",
