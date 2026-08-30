@@ -1323,9 +1323,16 @@ function isDefaultTtsVoice(voice) {
   return voice?.name === DEFAULT_TTS_VOICE_NAME && voice?.lang?.toLowerCase() === DEFAULT_TTS_LANG.toLowerCase();
 }
 
+function isHumanVoice(voice) {
+  const name = String(voice?.name || "").toLowerCase();
+  // Hide novelty/effect voices (Bubble, Boing, Bells, Zarvox, etc.) that sound
+  // synthetic and are confusing for ordinary shadowing practice.
+  return !/(bubble|boing|bells?|cellos?|trinoids?|zarvox|deranged|bad news|good news|organ|pipe|whisper|novelty|jester|superstar|wobble|bahh)/i.test(name);
+}
+
 function sortedEnglishVoices() {
   return ttsVoices
-    .filter((voice) => /^en(-|_)?/i.test(voice.lang))
+    .filter((voice) => /^en(-|_)?/i.test(voice.lang) && isHumanVoice(voice))
     .sort((a, b) => voiceScore(b) - voiceScore(a) || a.name.localeCompare(b.name));
 }
 

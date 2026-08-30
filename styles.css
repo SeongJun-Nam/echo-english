@@ -593,6 +593,15 @@ dialog { width: min(520px, calc(100% - 30px)); border: 0; border-radius: 20px; p
   .daily-flow i { display: none; }
 }
 
+/* Tablet/phone-sized viewports: stack the upper learning cards before text
+   becomes a narrow vertical column. */
+@media (max-width: 1200px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .content-mode-switch { grid-template-columns: 1fr 1fr; }
+  .content-mode-switch p { grid-column: 1 / -1; }
+  .daily-page-grid { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 760px) {
   .global-mode-tabs { margin-top: -10px; }
   .global-mode-tabs button { min-height: 46px; font-size: 11px; }
