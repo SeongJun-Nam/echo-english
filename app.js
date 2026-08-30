@@ -543,6 +543,9 @@ const LOCAL_DICTIONARY = {
   tackle: { phonetic: "/ˈtækəl/", meaning: "문제를 다루다, 해결하려고 하다", kind: "word" },
   this: { phonetic: "/ðɪs/", meaning: "이것, 이; 지금 언급한", kind: "word" }
 };
+const LOCAL_PARTS_OF_SPEECH = { biodegradable: "형용사", products: "명사", plastic: "명사·형용사", alternative: "명사·형용사", "single-use": "형용사", period: "명사", common: "형용사", item: "명사", researchers: "명사", materials: "명사", necessary: "형용사", chemicals: "명사", sustainable: "형용사", cultivation: "명사", efforts: "명사", to: "전치사·부정사 표지", issue: "명사·동사", tackle: "동사", this: "한정사·대명사" };
+Object.entries(LOCAL_PARTS_OF_SPEECH).forEach(([word, partOfSpeech]) => { if (LOCAL_DICTIONARY[word]) LOCAL_DICTIONARY[word].partOfSpeech = partOfSpeech; });
+function partOfSpeechLabel(value) { const labels = { noun: "명사", verb: "동사", adjective: "형용사", adverb: "부사", pronoun: "대명사", preposition: "전치사", conjunction: "접속사", interjection: "감탄사", determiner: "한정사" }; return labels[String(value || "").toLowerCase()] || value || "품사 정보 없음"; }
 
 async function fetchDictionaryDefinition(word) {
   const sources = [
@@ -553,16 +556,19 @@ async function fetchDictionaryDefinition(word) {
       const entry = entries[0] || {};
       return {
         phonetic: entry.phonetic || entry.phonetics?.find((item) => item.text)?.text || "발음 표기 없음",
-        meaning: entry.meanings?.flatMap((item) => item.definitions || []).find((item) => item.definition)?.definition
+        meaning: entry.meanings?.flatMap((item) => item.definitions || []).find((item) => item.definition)?.definition,
+        partOfSpeech: partOfSpeechLabel(entry.meanings?.find((item) => item.partOfSpeech)?.partOfSpeech)
       };
     },
     async () => {
       const response = await fetch(`https://api.datamuse.com/words?sp=${encodeURIComponent(word)}&md=d&max=1`, { cache: "force-cache" });
       if (!response.ok) throw new Error("datamuse unavailable");
       const entry = (await response.json())[0];
-      const definition = entry?.defs?.[0]?.replace(/^[a-z]\s+/i, "");
+      const rawDefinition = entry?.defs?.[0] || "";
+      const part = rawDefinition.match(/^([a-z]+)\s+/i)?.[1] || "";
+      const definition = rawDefinition.replace(/^[a-z]\s+/i, "");
       if (!definition) throw new Error("definition unavailable");
-      return { phonetic: "발음 표기 없음", meaning: definition };
+      return { phonetic: "발음 표기 없음", meaning: definition, partOfSpeech: partOfSpeechLabel(part) };
     }
   ];
   for (const source of sources) {
@@ -586,6 +592,7 @@ async function openDictionary(word, { phrase = false } = {}) {
   const isKnownPhrase = phrase && localEntry?.kind === "phrase";
   activeDictionaryEntry = { word: normalized, kind: isKnownPhrase ? "phrase" : phrase ? "selection" : "word" };
   $("#dictionaryWord").textContent = normalized;
+  $("#dictionaryPartOfSpeech").textContent = localEntry?.partOfSpeech || (phrase ? "표현" : "품사 확인 중");
   $("#dictionaryPronunciation").textContent = "발음과 뜻을 불러오는 중…";
   $("#dictionaryDefinition").textContent = "잠시만 기다려 주세요.";
   $("#saveWordButton").textContent = activeDictionaryEntry.kind === "phrase" ? "숙어로 저장" : activeDictionaryEntry.kind === "selection" ? "단어 묶음 저장" : "모르는 단어로 저장";
@@ -596,6 +603,7 @@ async function openDictionary(word, { phrase = false } = {}) {
   $("#dictionaryBreakdown").hidden = true;
   if (localEntry) {
     activeDictionaryEntry = { ...activeDictionaryEntry, ...localEntry };
+    $("#dictionaryPartOfSpeech").textContent = localEntry.partOfSpeech || (phrase ? "숙어" : "품사 정보 없음");
     $("#dictionaryPronunciation").textContent = localEntry.phonetic;
     $("#dictionaryDefinition").textContent = localEntry.meaning;
     $("#dictionaryStatus").textContent = "내장 베타 사전 · 오프라인에서도 확인 가능";
@@ -605,17 +613,18 @@ async function openDictionary(word, { phrase = false } = {}) {
     const parts = normalized.split(/\s+/).filter(Boolean);
     $("#dictionaryPronunciation").textContent = "일반 단어 묶음 · 단어별 뜻 확인";
     $("#dictionaryDefinition").textContent = "등록된 숙어가 아니어서 선택한 범위를 단어별로 나눠 보여드려요.";
-    $("#dictionaryBreakdown").innerHTML = parts.map((part) => ({ word: part, entry: LOCAL_DICTIONARY[part] })).map(({ word, entry }) => `<span><strong>${escapeHtml(word)}</strong><small>${escapeHtml(entry?.meaning || "개별 단어 뜻은 온라인 사전에서 확인")}</small></span>`).join("");
+    $("#dictionaryBreakdown").innerHTML = parts.map((part) => ({ word: part, entry: LOCAL_DICTIONARY[part] })).map(({ word, entry }) => `<span><strong>${escapeHtml(word)}</strong><small>${escapeHtml(entry?.partOfSpeech || "품사 확인 필요")} · ${escapeHtml(entry?.meaning || "개별 단어 뜻은 온라인 사전에서 확인")}</small></span>`).join("");
     $("#dictionaryBreakdown").hidden = false;
     $("#dictionaryStatus").textContent = "숙어로 확인되지 않아 단어별 의미를 표시했어요.";
     activeDictionaryEntry = { ...activeDictionaryEntry, meaning: parts.map((part) => LOCAL_DICTIONARY[part]?.meaning || part).join(" + ") };
     return;
   }
   try {
-    const { phonetic, meaning } = await fetchDictionaryDefinition(normalized);
-    activeDictionaryEntry = { ...activeDictionaryEntry, phonetic, meaning };
+    const { phonetic, meaning, partOfSpeech } = await fetchDictionaryDefinition(normalized);
+    activeDictionaryEntry = { ...activeDictionaryEntry, phonetic, meaning, partOfSpeech };
     $("#dictionaryPronunciation").textContent = phonetic;
     $("#dictionaryDefinition").textContent = meaning;
+    $("#dictionaryPartOfSpeech").textContent = activeDictionaryEntry.partOfSpeech || "품사 정보 없음";
     if (loadVocabulary()[normalized]) $("#saveWordButton").textContent = "저장됨 · 복습 대기 중";
   } catch {
     $("#dictionaryPronunciation").textContent = phrase ? "표현 발음 · 브라우저 음성 사용 가능" : "오프라인 베타 사전 안내";
@@ -625,6 +634,7 @@ async function openDictionary(word, { phrase = false } = {}) {
       activeDictionaryEntry = { ...activeDictionaryEntry, ...fallback };
       $("#dictionaryPronunciation").textContent = fallback.phonetic;
       $("#dictionaryDefinition").textContent = fallback.meaning;
+      $("#dictionaryPartOfSpeech").textContent = fallback.partOfSpeech || "품사 정보 없음";
       $("#dictionaryStatus").textContent = "내장 베타 사전으로 뜻을 표시했어요.";
     } else {
       activeDictionaryEntry = { ...activeDictionaryEntry, meaning: phrase ? "여러 단어가 함께 쓰여 하나의 의미를 만드는 표현입니다." : "뜻을 찾지 못했어요." };
@@ -667,7 +677,7 @@ function renderReviewQueue() {
   $("#vocabCount").textContent = String(Object.keys(vocabulary).length);
   list.innerHTML = due.length ? due.map((entry) => `
     <article class="review-item" data-review-word="${escapeHtml(entry.word)}">
-      <div><strong>${escapeHtml(entry.word)}</strong><small>${escapeHtml(entry.meaning || "뜻을 다시 확인해 보세요.")}</small></div>
+      <div><strong>${escapeHtml(entry.word)}</strong><small>${escapeHtml(entry.partOfSpeech || "품사 정보 없음")} · ${escapeHtml(entry.meaning || "뜻을 다시 확인해 보세요.")}</small></div>
       <div class="review-item-actions"><button type="button" data-review-action="again">다시</button><button type="button" data-review-action="known">알았어요</button></div>
     </article>`).join("") : '<p class="review-empty">오늘 복습할 단어가 없어요. 문장에서 새로운 단어를 저장해 보세요.</p>';
 }
