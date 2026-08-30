@@ -203,3 +203,12 @@
 
 ### 남은 리스크
 - iOS에서 데스크톱 사이트 요청이 켜진 경우 CSS viewport가 넓게 잡힐 수 있으므로 모바일 사이트 보기로 전환해야 합니다.
+## 2026-08-31 · Medium · 2회 Loop 잔여 보완
+
+- Loop 1: 저장된 비자연 음성 URI가 남아 있을 경우 Auto로 안전하게 되돌리고, 모바일 한국어 레이블의 세로 분리를 방지하는 최종 가독성 규칙을 추가했습니다.
+- Loop 2: TTS 안내 문구도 Samantha 기준으로 정리하고 캐시 버전 `20260831-beta-mobile-12`로 갱신했습니다.
+- 검증: `node --check app.js`, `node --check service-worker.js`, `git diff --check`, Pages 빌드·배포 성공.
+- 배포: production `https://echo-english-db6.pages.dev/` 반영 확인.
+
+### 남은 리스크
+- 기기별 음성 엔진 이름과 제공 여부는 OS가 결정하므로 Samantha 미지원 기기에서는 필터링된 자연스러운 영어 음성으로 대체됩니다.

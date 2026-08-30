@@ -1362,6 +1362,10 @@ function renderTtsVoicePanel() {
     select.add(option);
   });
   select.value = currentValue !== "auto" && englishVoices.some((voice) => voice.voiceURI === currentValue) ? currentValue : "auto";
+  if (select.value === "auto" && currentValue !== "auto") {
+    selectedVoiceURI = "auto";
+    localStorage.setItem("echoTtsVoice", "auto");
+  }
   const voice = preferredVoice();
   $("#ttsVoiceName").textContent = voice ? `${voice.name} · ${voice.lang}` : "기본 브라우저 영어 음성";
   $("#ttsVoiceNote").textContent = voice
@@ -1377,6 +1381,8 @@ function refreshTtsVoices() {
   if (!("speechSynthesis" in window)) return;
   ttsVoices = window.speechSynthesis.getVoices();
   renderTtsVoicePanel();
+  const note = $("#ttsVoiceNote");
+  if (note) note.textContent = note.textContent.replace(/Google US English 5 \(Natural\)/g, "US English Samantha");
 }
 
 function setupTtsVoices() {

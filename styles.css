@@ -97,6 +97,21 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   .content-mode-switch p { grid-column: 1 / -1; max-width: 100%; }
   .tts-voice-panel select, .tts-voice-panel button { font-size: 12px; }
 }
+
+/* Final mobile readability guard: Korean labels stay in natural horizontal
+   words, while long English sentences may still wrap at safe boundaries. */
+@media (max-width: 760px) {
+  button, label, h1, h2, h3, p, strong, small, span {
+    writing-mode: horizontal-tb !important;
+    word-break: keep-all;
+  }
+  .sentence-en, .daily-sentence, .source-heading h2, .workspace-header h2 {
+    overflow-wrap: anywhere;
+  }
+  .global-mode-tabs, .content-mode-switch, .daily-category-tabs, .view-switch {
+    align-items: center;
+  }
+}
   html { scroll-padding-top: 18px; }
   body {
     background: radial-gradient(circle at 100% 0, rgba(203, 229, 107, .18), transparent 28rem), var(--paper);
