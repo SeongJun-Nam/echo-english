@@ -2052,7 +2052,7 @@ body {
 }
 
 /* Beta vocabulary layer */
-.word-token { border: 0; margin: 0; padding: 1px 2px; border-radius: 5px; background: transparent; color: inherit; font: inherit; cursor: pointer; transition: background .16s ease, color .16s ease; }
+.word-token { border: 0; margin: 0; padding: 1px 2px; border-radius: 5px; background: transparent; color: inherit; font: inherit; cursor: pointer; user-select: text; transition: background .16s ease, color .16s ease; }
 .word-token:hover, .word-token:focus-visible { background: var(--lime); color: var(--green); outline: none; }
 .sentence-en mark .word-token { color: inherit; }
 .dictionary-dialog { width: min(430px, calc(100% - 28px)); border: 0; border-radius: 20px; padding: 0; box-shadow: 0 25px 70px rgba(20,31,28,.25); }

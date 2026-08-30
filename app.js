@@ -526,7 +526,17 @@ const LOCAL_DICTIONARY = {
   biodegradable: { phonetic: "/ˌbaɪoʊdɪˈɡreɪdəbəl/", meaning: "생분해성의", kind: "word" },
   products: { phonetic: "/ˈprɑːdʌkts/", meaning: "제품, 상품; 생산물", kind: "word" },
   plastic: { phonetic: "/ˈplæstɪk/", meaning: "플라스틱의; 플라스틱", kind: "word" },
-  alternative: { phonetic: "/ɔːlˈtɜːrnətɪv/", meaning: "대안, 선택지; 대체 가능한", kind: "word" }
+  alternative: { phonetic: "/ɔːlˈtɜːrnətɪv/", meaning: "대안, 선택지; 대체 가능한", kind: "word" },
+  "single-use": { phonetic: "/ˌsɪŋɡəl ˈjuːs/", meaning: "일회용의", kind: "word" },
+  period: { phonetic: "/ˈpɪəriəd/", meaning: "기간; 생리 기간", kind: "word" },
+  common: { phonetic: "/ˈkɑːmən/", meaning: "흔한, 일반적인", kind: "word" },
+  item: { phonetic: "/ˈaɪtəm/", meaning: "항목, 품목", kind: "word" },
+  researchers: { phonetic: "/rɪˈsɜːrtʃərz/", meaning: "연구자들, 연구진", kind: "word" },
+  materials: { phonetic: "/məˈtɪəriəlz/", meaning: "재료, 소재", kind: "word" },
+  necessary: { phonetic: "/ˈnesəseri/", meaning: "필요한, 필수적인", kind: "word" },
+  chemicals: { phonetic: "/ˈkemɪkəlz/", meaning: "화학 물질들", kind: "word" },
+  sustainable: { phonetic: "/səˈsteɪnəbəl/", meaning: "지속 가능한", kind: "word" },
+  cultivation: { phonetic: "/ˌkʌltɪˈveɪʃən/", meaning: "재배, 경작", kind: "word" }
 };
 
 async function openDictionary(word, { phrase = false } = {}) {
@@ -540,7 +550,9 @@ async function openDictionary(word, { phrase = false } = {}) {
   $("#dictionaryPronunciation").textContent = "발음과 뜻을 불러오는 중…";
   $("#dictionaryDefinition").textContent = "잠시만 기다려 주세요.";
   $("#saveWordButton").textContent = activeDictionaryEntry.kind === "phrase" ? "숙어로 저장" : "모르는 단어로 저장";
-  $("#dictionaryStatus").textContent = "Free Dictionary API · Wiktionary 기반";
+  $("#dictionaryStatus").textContent = activeDictionaryEntry.kind === "phrase"
+    ? "드래그한 표현은 단어 경계까지 자동 보정했어요."
+    : "Free Dictionary API · Wiktionary 기반";
   dialog.showModal();
   if (localEntry) {
     activeDictionaryEntry = { ...activeDictionaryEntry, ...localEntry };
@@ -564,8 +576,8 @@ async function openDictionary(word, { phrase = false } = {}) {
     $("#dictionaryDefinition").textContent = meaning;
     if (loadVocabulary()[normalized]) $("#saveWordButton").textContent = "저장됨 · 복습 대기 중";
   } catch {
-    $("#dictionaryPronunciation").textContent = "온라인 사전 연결 실패";
-    $("#dictionaryDefinition").textContent = "단어를 저장한 뒤 브라우저 음성으로 발음만 먼저 연습할 수 있어요.";
+    $("#dictionaryPronunciation").textContent = phrase ? "표현 발음 · 브라우저 음성 사용 가능" : "오프라인 베타 사전 안내";
+    $("#dictionaryDefinition").textContent = phrase ? "선택한 여러 단어를 하나의 표현으로 저장했어요. 문장 속 의미를 기준으로 복습해 보세요." : "이 단어의 뜻을 지금 표시하지 못했지만, 저장 후 발음 듣기와 복습은 계속할 수 있어요.";
     const fallback = LOCAL_DICTIONARY[normalized];
     if (fallback) {
       activeDictionaryEntry = { ...activeDictionaryEntry, ...fallback };
@@ -2192,10 +2204,27 @@ $("#reviewDialog")?.addEventListener("click", (event) => {
   if (actionButton && item) reviewVocabularyWord(item.dataset.reviewWord, actionButton.dataset.reviewAction);
 });
 
+function expandSelectionToWordBoundaries(selection, anchor) {
+  if (!selection?.rangeCount || !anchor) return "";
+  const range = selection.getRangeAt(0);
+  const before = document.createRange();
+  before.selectNodeContents(anchor);
+  before.setEnd(range.startContainer, range.startOffset);
+  const after = document.createRange();
+  after.selectNodeContents(anchor);
+  after.setEnd(range.endContainer, range.endOffset);
+  const fullText = anchor.textContent || "";
+  let start = before.toString().length;
+  let end = after.toString().length;
+  while (start > 0 && /[A-Za-z0-9'-]/.test(fullText[start - 1])) start -= 1;
+  while (end < fullText.length && /[A-Za-z0-9'-]/.test(fullText[end])) end += 1;
+  return fullText.slice(start, end).trim().replace(/\s+/g, " ");
+}
+
 function handlePhraseSelection() {
   const selection = window.getSelection();
   const anchor = selection?.anchorNode?.parentElement?.closest(".sentence-en, .daily-sentence");
-  const selectedText = selection?.toString().trim().replace(/\s+/g, " ") || "";
+  const selectedText = expandSelectionToWordBoundaries(selection, anchor);
   if (!anchor || selectedText.split(" ").filter(Boolean).length < 2 || selectedText.length > 80) return;
   selection.removeAllRanges();
   openDictionary(selectedText, { phrase: true });
