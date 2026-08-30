@@ -2192,13 +2192,19 @@ $("#reviewDialog")?.addEventListener("click", (event) => {
   if (actionButton && item) reviewVocabularyWord(item.dataset.reviewWord, actionButton.dataset.reviewAction);
 });
 
-document.addEventListener("mouseup", () => {
+function handlePhraseSelection() {
   const selection = window.getSelection();
   const anchor = selection?.anchorNode?.parentElement?.closest(".sentence-en, .daily-sentence");
   const selectedText = selection?.toString().trim().replace(/\s+/g, " ") || "";
   if (!anchor || selectedText.split(" ").filter(Boolean).length < 2 || selectedText.length > 80) return;
   selection.removeAllRanges();
   openDictionary(selectedText, { phrase: true });
+}
+document.addEventListener("mouseup", handlePhraseSelection);
+let phraseSelectionTimer;
+document.addEventListener("selectionchange", () => {
+  clearTimeout(phraseSelectionTimer);
+  phraseSelectionTimer = setTimeout(handlePhraseSelection, 220);
 });
 
 document.addEventListener("click", (event) => {
