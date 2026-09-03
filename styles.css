@@ -2378,6 +2378,11 @@ body {
 .touch-mobile .app-shell { display: block; }
 .touch-mobile .sidebar { position: fixed; inset: auto 0 0; width: 100%; height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom)); z-index: 30; }
 .touch-mobile main { width: 100%; max-width: none; padding: 0 14px calc(var(--mobile-nav-height) + env(safe-area-inset-bottom) + 22px); }
+.touch-mobile .topbar { min-height: 132px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+.touch-mobile .topbar h1 { max-width: 100%; font-size: clamp(24px, 7vw, 36px); line-height: 1.15; }
+.touch-mobile .top-actions { width: 100%; display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.touch-mobile .daily-progress { display: none; }
+.touch-mobile .add-button { min-height: 46px; }
 .touch-mobile .hero-grid,
 .touch-mobile .daily-page-grid,
 .touch-mobile .daily-hero-panel { grid-template-columns: 1fr !important; }
