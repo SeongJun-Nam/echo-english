@@ -2406,3 +2406,67 @@ body {
 .touch-mobile .daily-sentence .sentence-line { white-space: normal; }
 .touch-mobile .shadow-layout, .touch-mobile #sentencesView, .touch-mobile .view-panel.active#sentencesView { grid-template-columns: 1fr; }
 .touch-mobile .level-grid, .touch-mobile .learning-coach, .touch-mobile .daily-coach-grid { grid-template-columns: 1fr; }
+
+/* Mobile-first focus mode inspired by guided lesson paths: keep one primary
+   action visible and move secondary configuration behind a disclosure. */
+.mobile-lesson-options { display: none; }
+.touch-mobile .content-mode-switch { display: none; }
+.touch-mobile .mobile-lesson-options {
+  width: 100%;
+  min-height: 58px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid #ded7f4;
+  border-radius: 15px;
+  background: #f7f4ff;
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  cursor: pointer;
+}
+.touch-mobile .mobile-lesson-options span,
+.touch-mobile .mobile-lesson-options strong { display: block; }
+.touch-mobile .mobile-lesson-options span { color: var(--green); font-size: 10px; font-weight: 800; }
+.touch-mobile .mobile-lesson-options strong { margin-top: 3px; font-size: 14px; }
+.touch-mobile .mobile-lesson-options i { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 20px; font-style: normal; }
+.touch-mobile .source-card .content-browser { display: none; }
+.touch-mobile .source-card.mobile-options-open .content-browser { display: grid; }
+.touch-mobile .source-card .catalog-status { margin-top: 0; }
+.touch-mobile .tts-voice-panel > div p { display: none; }
+.touch-mobile .tts-voice-panel { padding: 14px; gap: 10px; }
+.touch-mobile .tts-voice-panel strong { font-size: 15px; }
+.touch-mobile .momentum-card { margin: 0 0 14px; padding: 16px; }
+.touch-mobile .momentum-card > p,
+.touch-mobile .week-track { display: none; }
+.touch-mobile .weekly-goal { margin-top: 10px; }
+.touch-mobile .route-card { padding: 16px; }
+.touch-mobile .route-list { grid-template-columns: 1fr; gap: 4px; }
+.touch-mobile .route-list button { min-height: 58px; padding: 9px 10px; }
+.touch-mobile .route-list em { display: block; }
+.touch-mobile .source-heading { margin-block: 18px; }
+.touch-mobile .source-heading h2 { font-size: clamp(28px, 7vw, 38px); }
+.touch-mobile .audio-panel iframe { height: 74px; }
+.touch-mobile .global-mode-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 18;
+  margin-bottom: 12px;
+  background: rgba(255, 255, 255, .94);
+  backdrop-filter: blur(16px);
+}
+.touch-mobile .daily-hero-panel { padding: 18px; }
+.touch-mobile .daily-hero-panel .daily-flow { display: none; }
+.touch-mobile .daily-page-grid { display: flex; flex-direction: column; }
+.touch-mobile .daily-studio { order: 1; }
+.touch-mobile .daily-control-panel { order: 2; padding: 16px; }
+.touch-mobile .daily-control-panel::before {
+  content: "다른 레슨 찾아보기";
+  display: block;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 900;
+}
+.touch-mobile .daily-license-card { display: none; }
+.touch-mobile .daily-shadow-player { margin: 14px; min-height: 360px; padding: 22px 16px; }
+.touch-mobile .daily-studio-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }

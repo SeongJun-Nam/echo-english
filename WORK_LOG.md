@@ -227,3 +227,26 @@
 - 모바일 학습 콘텐츠는 카드 구조를 유지하면서도 탭, 제목, 본문이 읽기 가능한 크기와 가로 흐름을 유지합니다.
 - 캐시 버전 `20260903-ui-loop-14`로 Cloudflare Pages 배포했습니다.
 - 검증: Node 구문 검사, diff 검사, Pages 빌드 및 production 반영 확인.
+## 2026-09-05 · Large · 모바일 UX 벤치마크 및 2회 개선 Loop
+
+- 벤치마크: Duolingo의 선형 학습 경로/내장 복습, Babbel의 Learn·Practice·Progress 분리와 짧은 레슨 구조를 확인했습니다.
+- Loop 1: 모바일 뉴스 화면에서 중복 콘텐츠 탭을 숨기고 `레슨 설정` disclosure 버튼을 추가했습니다. 카테고리·콘텐츠 선택은 필요할 때만 열립니다.
+- Loop 1: 학습 리듬 카드는 주간 원형 트랙과 설명을 축약하고, Today’s Route는 한 줄씩 읽히는 1열 경로로 정리했습니다.
+- Loop 2: 일상 회화 모바일 화면에서 실제 쉐도잉 스튜디오를 먼저 보여주고 날짜·카테고리 탐색 패널은 아래로 이동했습니다.
+- Loop 2: 글로벌 학습 모드 탭을 모바일 상단에 고정하고, TTS 설명·라이선스 보조 정보는 모바일에서 축약했습니다.
+- TTS Auto 초기 라벨을 Samantha로 바로잡았습니다.
+- 캐시 버전: `20260905-ux-loop-15`.
+- 검증: Node 구문 검사, diff 검사, Pages 번들 및 배포 화면 확인 예정.
+
+### 남은 리스크
+- OS별 TTS 음성 제공 차이와 실제 iPhone Safari의 안전영역은 실기기에서 최종 확인이 필요합니다.
+
+### 재검증 및 복구
+- 첫 배포 화면에서 Auto TTS 라벨이 목록 재생성 순서 때문에 Google 문구로 되돌아가는 결함을 발견했습니다.
+- 렌더링 원본 옵션 자체를 Samantha로 수정하고 캐시 버전을 `20260905-ux-loop-16`으로 올렸습니다.
+
+### 최종 검증
+- `node --check app.js`, `node --check service-worker.js`, `git diff --check`, `build-pages.ps1`을 다시 실행해 모두 통과했습니다.
+- Cloudflare Pages 최종 preview `https://50f0aa74.echo-english-db6.pages.dev/`에서 TTS 기본 선택값이 `Auto · Samantha (US English)`로 표시되고, Samantha 미지원 환경에서는 Microsoft David 등 필터링된 일반 영어 음성으로만 대체되는 것을 확인했습니다.
+- 모바일은 한 화면에 모든 설정을 축소하지 않고, 학습 모드 → 현재 레슨 → 필요 시 레슨 설정 → 실제 연습 순서로 정보 밀도를 단계적으로 낮췄습니다.
+- 실제 iPhone Safari의 주소창·안전영역 조합은 기기별 차이가 있으므로 production에서 최종 터치 확인이 필요합니다.

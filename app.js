@@ -1270,6 +1270,24 @@ function injectContentModeSwitcher() {
   syncModeSwitcher();
 }
 
+function ensureMobileLessonOptions() {
+  const browser = $(".content-browser");
+  const sourceCard = $(".source-card");
+  if (!browser || !sourceCard || $("#mobileLessonOptionsToggle")) return;
+  const button = document.createElement("button");
+  button.id = "mobileLessonOptionsToggle";
+  button.type = "button";
+  button.className = "mobile-lesson-options";
+  button.setAttribute("aria-expanded", "false");
+  button.innerHTML = '<span>레슨 설정</span><strong>콘텐츠·난이도 바꾸기</strong><i>⌄</i>';
+  button.addEventListener("click", () => {
+    const open = sourceCard.classList.toggle("mobile-options-open");
+    button.setAttribute("aria-expanded", String(open));
+    button.querySelector("i").textContent = open ? "⌃" : "⌄";
+  });
+  browser.before(button);
+}
+
 function syncModeSwitcher() {
   $$("#contentModeSwitcher button, #globalModeTabs button").forEach((button) => button.classList.toggle("active", button.dataset.mode === currentContentMode));
   const pill = $(".source-pill");
@@ -1287,7 +1305,7 @@ function ensureTtsVoicePanel() {
       </div>
       <label>Voice
         <select id="ttsVoiceSelect">
-          <option value="auto">Auto · Google US English 5 (Natural)</option>
+          <option value="auto">Auto · Samantha (US English)</option>
         </select>
       </label>
       <button id="ttsPreviewButton" type="button">미리듣기</button>
@@ -1355,10 +1373,7 @@ function renderTtsVoicePanel() {
   if (!select) return;
   const englishVoices = sortedEnglishVoices();
   const currentValue = selectedVoiceURI;
-  // Keep the Auto label aligned with the human-voice default on mobile.
-  const autoOption = select.querySelector('option[value="auto"]');
-  if (autoOption) autoOption.textContent = "Auto · Samantha (US English)";
-  select.innerHTML = '<option value="auto">Auto · Google US English 5 (Natural)</option>';
+  select.innerHTML = '<option value="auto">Auto · Samantha (US English)</option>';
   englishVoices.forEach((voice) => {
     const option = new Option(`${voice.name} · ${voice.lang}${voice.localService ? "" : " · online"}`, voice.voiceURI);
     select.add(option);
@@ -1734,6 +1749,7 @@ async function initContentBrowser() {
   ensureGlobalModeTabs();
   setupTtsVoices();
   injectContentModeSwitcher();
+  ensureMobileLessonOptions();
   ensureDailyPage();
   await detectServerApi();
   restoreCachedDailyPacks();
