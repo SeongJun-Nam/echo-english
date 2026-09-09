@@ -259,3 +259,13 @@
 
 ### 남은 리스크
 - 실기기 Safari에서 safe-area와 음성 엔진 제공 여부는 에뮬레이터만으로 확정할 수 없으므로 운영 주소의 iPhone 터치 검수 1회가 남아 있습니다.
+
+## 2026-09-09 · Large · 상태 표시 개선 및 배포 검수 Loop
+
+- 모바일 `레슨 설정` disclosure 버튼이 현재 학습 모드와 레벨을 `뉴스 원문 · Level 1 설정`처럼 표시하도록 개선했습니다. 모드 전환과 레벨 변경 시 라벨도 즉시 동기화됩니다.
+- 캐시 버전을 `20260909-ux-loop-17`로 갱신했습니다.
+- 검증: 정적 검사와 Pages 번들 생성 통과. Cloudflare Pages preview `https://fd12fb5b.echo-english-db6.pages.dev/?v=20260909-ux-loop-17`에서 HTTP 200 및 최신 캐시 버전을 확인했습니다. 원격 `app.js`에서도 상태 동기화 함수와 Samantha 기본값 문자열을 각각 확인했습니다.
+- 배포 명령: `npx.cmd wrangler pages deploy pages-dist --project-name echo-english --branch main`
+
+### 남은 리스크
+- 현재 CUA 브라우저 surface가 제공되지 않아 새 preview의 실기기와 동일한 터치 제스처 검증은 수행하지 못했습니다. iPhone Safari에서 disclosure 열기와 레벨 전환을 한 번 더 확인해야 합니다.

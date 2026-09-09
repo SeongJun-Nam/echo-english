@@ -1168,6 +1168,7 @@ function ensureDailyPage() {
   $$("#dailyLevelPicker button").forEach((button) => button.addEventListener("click", () => {
     currentLevel = Number(button.dataset.level);
     applyLocalPack(selectedLocalPack, currentLevel);
+    syncMobileLessonOptionsLabel();
     renderDailyPage();
   }));
   $("#dailyPrevSentence").addEventListener("click", () => { currentSentence = (currentSentence - 1 + lessons().length) % lessons().length; renderSentence(); renderDailyPage(); });
@@ -1292,6 +1293,17 @@ function syncModeSwitcher() {
   $$("#contentModeSwitcher button, #globalModeTabs button").forEach((button) => button.classList.toggle("active", button.dataset.mode === currentContentMode));
   const pill = $(".source-pill");
   if (pill) pill.textContent = currentContentMode === "daily" ? "DAILY ENGLISH" : "NEWS IN LEVELS";
+  syncMobileLessonOptionsLabel();
+}
+
+function syncMobileLessonOptionsLabel() {
+  const toggle = $("#mobileLessonOptionsToggle");
+  if (!toggle) return;
+  const modeLabel = currentContentMode === "daily" ? "일상 회화" : "뉴스 원문";
+  const levelLabel = `Level ${currentLevel}`;
+  const strong = toggle.querySelector("strong");
+  if (strong) strong.textContent = `${modeLabel} · ${levelLabel} 설정`;
+  toggle.setAttribute("aria-label", `${modeLabel} ${levelLabel} 설정 열기`);
 }
 
 function ensureTtsVoicePanel() {
@@ -2259,6 +2271,7 @@ function registerServiceWorker() {
 
 async function chooseLearningLevel(level) {
   currentLevel = Number(level);
+  syncMobileLessonOptionsLabel();
   if (currentContentMode === "daily") {
     applyLocalPack(selectedLocalPack, currentLevel);
     renderDailyPage();
