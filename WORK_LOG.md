@@ -250,3 +250,12 @@
 - Cloudflare Pages 최종 preview `https://50f0aa74.echo-english-db6.pages.dev/`에서 TTS 기본 선택값이 `Auto · Samantha (US English)`로 표시되고, Samantha 미지원 환경에서는 Microsoft David 등 필터링된 일반 영어 음성으로만 대체되는 것을 확인했습니다.
 - 모바일은 한 화면에 모든 설정을 축소하지 않고, 학습 모드 → 현재 레슨 → 필요 시 레슨 설정 → 실제 연습 순서로 정보 밀도를 단계적으로 낮췄습니다.
 - 실제 iPhone Safari의 주소창·안전영역 조합은 기기별 차이가 있으므로 production에서 최종 터치 확인이 필요합니다.
+
+## 2026-09-09 · Large · 지속 검수 Loop
+
+- TODO/리스크 감사: 모바일 터치 레이아웃, 글로벌 모드 전환, 레슨 설정 disclosure, TTS 기본값, Pages 캐시 버전 연결을 재점검했습니다.
+- 수정 판단: 현재 코드에서 즉시 재현되는 추가 회귀는 발견되지 않아 기존 동작을 보존했습니다. 모바일은 글로벌 탭에서 뉴스 원문/일상 회화를 전환하고, 뉴스 설정은 disclosure로 열며, 일상 회화는 로컬 콘텐츠 선택을 계속 사용할 수 있습니다.
+- 검증: `node --check app.js`, `node --check service-worker.js`, `git diff --check`, `build-pages.ps1` 통과. 작업 트리 및 캐시 버전(`20260905-ux-loop-16`) 일치 확인.
+
+### 남은 리스크
+- 실기기 Safari에서 safe-area와 음성 엔진 제공 여부는 에뮬레이터만으로 확정할 수 없으므로 운영 주소의 iPhone 터치 검수 1회가 남아 있습니다.
