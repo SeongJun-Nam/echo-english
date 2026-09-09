@@ -306,8 +306,14 @@ const DEFAULT_TTS_LANG = "en-US";
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
-const touchMobile = window.matchMedia?.("(hover: none) and (pointer: coarse)")?.matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-document.documentElement.classList.toggle("touch-mobile", Boolean(touchMobile));
+const touchMediaQuery = window.matchMedia?.("(hover: none) and (pointer: coarse)");
+const touchUserAgent = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+function syncTouchMobileClass() {
+  const isTouchMobile = Boolean(touchMediaQuery?.matches || touchUserAgent);
+  document.documentElement.classList.toggle("touch-mobile", isTouchMobile);
+}
+syncTouchMobileClass();
+touchMediaQuery?.addEventListener?.("change", syncTouchMobileClass);
 // The legacy placeholder is kept for backwards-compatible markup, but must not
 // shadow the live Word Lab controls that follow the workspace.
 document.querySelector("#vocabularySectionLegacy")?.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
@@ -1290,7 +1296,11 @@ function ensureMobileLessonOptions() {
 }
 
 function syncModeSwitcher() {
-  $$("#contentModeSwitcher button, #globalModeTabs button").forEach((button) => button.classList.toggle("active", button.dataset.mode === currentContentMode));
+  $$("#contentModeSwitcher button, #globalModeTabs button").forEach((button) => {
+    const active = button.dataset.mode === currentContentMode;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
   const pill = $(".source-pill");
   if (pill) pill.textContent = currentContentMode === "daily" ? "DAILY ENGLISH" : "NEWS IN LEVELS";
   syncMobileLessonOptionsLabel();

@@ -269,3 +269,18 @@
 
 ### 남은 리스크
 - 현재 CUA 브라우저 surface가 제공되지 않아 새 preview의 실기기와 동일한 터치 제스처 검증은 수행하지 못했습니다. iPhone Safari에서 disclosure 열기와 레벨 전환을 한 번 더 확인해야 합니다.
+
+## 2026-09-10 · Large · 추가 2회 검수 Loop
+
+### Loop 1
+- 터치 모바일 판별을 초기 1회 계산에서 `matchMedia` 변경 이벤트 기반 동기화로 개선했습니다. 화면/입력 환경이 바뀌어도 모바일 레이아웃 클래스가 stale 상태로 남지 않습니다.
+- 검증: `node --check app.js`, `node --check service-worker.js`, `git diff --check` 통과.
+
+### Loop 2
+- News Lab/Conversation Studio 모드 탭에 `aria-pressed` 상태를 동기화해 현재 선택 상태를 시각·보조기기에서 함께 확인할 수 있게 했습니다.
+- 캐시 버전을 `20260910-ux-loop-18`로 갱신하고 Cloudflare Pages에 배포했습니다.
+- 배포: `https://d00de9b6.echo-english-db6.pages.dev/?v=20260910-ux-loop-18`
+- 원격 검증: HTTP 200, 최신 캐시 버전, `syncTouchMobileClass`, `aria-pressed` 반영 확인.
+
+### 남은 리스크
+- 실제 iPhone Safari의 safe-area와 TTS 엔진 차이는 실기기 확인이 필요합니다. CUA surface 미제공으로 이번 Loop에서도 자동화된 실기기 제스처 검증은 수행할 수 없었습니다.

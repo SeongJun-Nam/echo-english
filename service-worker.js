@@ -1,10 +1,10 @@
-const ASSET_VERSION = "20260909-ux-loop-17";
+const ASSET_VERSION = "20260910-ux-loop-18";
 const CACHE_NAME = `echo-pwa-v${ASSET_VERSION}`;
 const APP_SHELL = [
   "/",
   "/index.html",
-  "/styles.css?v=20260909-ux-loop-17",
-  "/app.js?v=20260909-ux-loop-17",
+  "/styles.css?v=20260910-ux-loop-18",
+  "/app.js?v=20260910-ux-loop-18",
   "/manifest.webmanifest",
   "/icons/echo-icon.svg"
 ];
