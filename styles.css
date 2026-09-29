@@ -2499,3 +2499,31 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 #authButton > span { white-space: nowrap; }
 .topbar h1 .greeting-name { color: inherit; }
 .topbar h1 .greeting-name > span { color: var(--green); }
+
+/* Phase 2: narrow non-touch layout and view-switch reachability.
+   The max-width:1280px block above re-declares .hero-grid with two columns and
+   beat the earlier <=1200px one-column rule, so at <=760px the left column
+   collapsed to 20-85px. Same result as .touch-mobile, without needing touch. */
+@media (max-width: 760px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .route-card { display: block; }
+  .route-list { grid-template-columns: 1fr; gap: 4px; }
+  .route-list button { min-height: 58px; padding: 9px 10px; }
+  .content-mode-switch { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); overflow: visible; }
+  .content-mode-switch p { grid-column: 1 / -1; }
+  .content-mode-switch button { white-space: nowrap; }
+
+  /* Tabs wrap instead of hiding a scroller; labels stay on one line. */
+  .view-switch { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; margin-inline: 0; overflow: visible; }
+  .view-switch button { flex: 1 1 auto; min-width: 0; padding: 8px 6px; white-space: nowrap; word-break: keep-all; scroll-snap-align: none; }
+}
+
+/* Touch keeps the swipe row but tightened so the five short tabs fit at 390px;
+   a right-edge fade shows when narrower widths still overflow. */
+.touch-mobile .view-switch { flex-wrap: nowrap; gap: 2px; overflow-x: auto; }
+.touch-mobile .view-switch button { flex: 1 0 auto; padding: 8px 5px; font-size: 10px; }
+@media (max-width: 374px) {
+  .touch-mobile .view-switch { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+}
+
+#recordButton { white-space: nowrap; }
