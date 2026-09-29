@@ -360,3 +360,14 @@
 - 배포: `npx.cmd wrangler pages deploy pages-dist --project-name echo-english --branch main --commit-hash 2dc28e9` (wrangler 4.143.0). Preview `https://1fea49a8.echo-english-db6.pages.dev`, 운영 `https://echo-english-db6.pages.dev`.
 - 원격 검증: 두 주소 모두 HTTP 200, `index.html`에 `data-view="dictation"`과 캐시 버전 `20260929-dictation-3`, 원격 `app.js`에 `gradeDictationText`·`openDictation` 확인.
 - 남은 리스크: 실기기 iPhone Safari에서 받아쓰기 TTS·가상 키보드 동작 확인 필요. 기존 사용자는 서비스워커가 새 버전으로 교체된 뒤(재방문 1회) 탭이 보일 수 있음.
+
+## 2026-09-30 · Medium · 한글 줄바꿈·한 줄 표기 검수 — 1단계
+
+- 목표: 인사말 `안녕하세요, 학/습자님`처럼 한글 단어가 음절 중간에서 끊기는 줄바꿈을 웹·모바일 전 화면에서 찾아 가능한 한 한 줄(최소한 단어 단위)로 표기.
+- 역할 분담(사용자 요청): 검수는 Opus 5.5(본 세션), 코드 작성은 Sonnet 5.5 서브에이전트, 결과 검증은 다시 본 세션.
+- TODO: [진행 중] 폭별 줄바꿈 측정·원인 분석 → [대기] Sonnet 구현 → [대기] 재측정·회귀 검증 → [대기] 기록(배포·커밋은 사용자 확인 후).
+- 범위 확장(사용자 추가 요청): 전반적 완성도, 회원가입·계정 설정, 스크롤 문제까지 같은 방식(Opus 검수·계획 → Sonnet 구현 → Opus 검증)으로 진행. 사용량 95% 시점 예약 요청은 사용량을 볼 수 없어, 세션 안에서 매시간 이어서 실행하는 예약(CronCreate, 세션 종료 시 사라짐·최대 7일)으로 대체.
+- 검수 결과·단계 계획: `QUALITY_PLAN.md` 신규. 핵심 원인: `main`이 content-box라 모든 폭에서 12~96px 가로 넘침(`html` overflow-x hidden으로 잘리고 스크롤 불가), `.topbar h1 { max-width: 250px }`로 1440·1600px에서 `학/습자님` 음절 끊김, 전역 keep-all 부재, 768px 상단 버튼 음절 끊김, 좁은 비터치 폭에서 hero-grid 두 열 찌그러짐, 학습 탭 줄 스크롤바 숨김, 로그인이 실제로는 기기 전용 프로필인데 문구가 계정처럼 보이고 게스트 기록 이전·로그아웃 확인 없음, 8~10px 글자 다수, 쓰이지 않는 기사 추가 저장.
+- 세로 스크롤은 정상(대화상자 4종 모두 1440×700/390×664/360×560에서 overflow-y auto). 측정 스크립트는 세션 scratchpad `layout-audit.js`.
+- 실패·복구: 첫 측정 탭에서 서비스워커 해제 스크립트가 응답 없이 멈추고 iframe 하위 리소스가 로드되지 않음 → 탭을 닫고 새 탭에서 onload 대신 준비 상태를 폴링하는 방식으로 재측정. 백그라운드 탭 타이머 지연으로 측정이 느려 비동기 실행 후 결과를 폴링.
+- 진행 방식: 단계마다 검증 통과 후 로컬 커밋(원격 push·배포는 하지 않음).
