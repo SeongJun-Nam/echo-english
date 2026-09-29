@@ -412,3 +412,19 @@
 - 구현(Sonnet): importDialog 마크업·JS·전용 CSS(`.wide`) 제거, `#vocabularySectionLegacy` 자리표시와 id 제거 스크립트 삭제, 존재하지 않는 id 참조 3곳(`#learnerName`, `#learnerInitials`, `#sidebarStreak`, 모두 가드되어 오류는 없던 코드) 삭제. 문구: `WORD LAB · BETA`→`WORD LAB`, "베타 사전"→"사전", `AI SPEAKING COACH`→`SPEAKING CHECK`(Opus 확인: 채점은 브라우저 SpeechRecognition+단어 비교, AI 호출 없음). Chrome 경고 해소용 `mobile-web-app-capable` meta 추가.
 - 검증(Opus): `smoke.mjs`(1280 마우스·390 터치에서 5개 탭, 일상 회화 전환, 레벨 1→3, 프로필·사전·복습 대화상자, 레슨 완료·단어 복습·플래시카드) 예외 0, 남은 콘솔 메시지는 정적 서버의 `/api/health` 404(앱이 서버 없는 모드로 정상 전환). `profile-flow.mjs` 38/38, 레이아웃 15조합 over 0·mid 0·tiny 0.
 - 남은 리스크: Cloudflare Pages에도 `/api/health`가 없어 운영에서도 로드 시 콘솔에 404 1건이 남음(기능 영향 없음). 오디오 재생·마이크 권한 경로는 자동 테스트하지 않음.
+
+### 6단계 · 전체 회귀 검수와 마무리 (완료)
+
+- 캐시 버전 `20260930-quality-3`(index.html 2곳, service-worker.js 3곳), `build-pages.ps1`로 `pages-dist` 생성(측정 스크립트 등 불필요 파일 없음 확인). 버전 변경만 있어 Opus가 직접 수행.
+- 최종 검증(헤드리스 Chrome, scratchpad 스크립트):
+  - 레이아웃 15조합(`headless-audit.mjs`): 가로 넘침 0, 한글 음절 중간 줄바꿈 0, 11px 미만 글자 0, 숨은 가로 스크롤 0.
+  - 받아쓰기 흐름(`dictation-flow.mjs`) 8/8: 탭 진입·제목, 정답 100점, 80점 미만 재출제, 다시 쓰기 미집계, 기록이 프로필별 키(`echoDictationLog:guest`)에 저장, 예외 없음.
+  - 프로필 흐름(`profile-flow.mjs`) 38/38.
+  - 스모크(`smoke.mjs`) 1280 마우스·390 터치: 예외 0, 콘솔은 정적 서버의 `/api/health` 404 1건(앱의 서버 없는 모드 전환, 정상).
+  - 스크린샷 1600px: 사용자 스크린샷 지점의 인사말 한 줄, 오른쪽 컨트롤 모두 화면 안.
+- 배포·원격 push는 하지 않음(사용자 확인 대기). 매시간 이어서 실행 예약(CronCreate)은 모든 단계 완료로 삭제.
+
+### 남은 리스크 (전체)
+- 실기기 iPhone Safari·Android에서의 터치·safe-area·TTS는 미검증(touch-mobile은 클래스 흉내).
+- 실제 회원가입(비밀번호·인증·기기 간 동기화)은 백엔드 선택이 필요한 사용자 결정 사항.
+- `.hero-grid` 등 중복 미디어 쿼리는 뒤쪽 규칙으로 덮었을 뿐 통합하지 않음. 운영에서도 `/api/health` 404 콘솔 1건. 문장 북마크는 전역 키. 이메일 검증은 브라우저 기본 수준.
