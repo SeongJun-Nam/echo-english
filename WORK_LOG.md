@@ -371,3 +371,10 @@
 - 세로 스크롤은 정상(대화상자 4종 모두 1440×700/390×664/360×560에서 overflow-y auto). 측정 스크립트는 세션 scratchpad `layout-audit.js`.
 - 실패·복구: 첫 측정 탭에서 서비스워커 해제 스크립트가 응답 없이 멈추고 iframe 하위 리소스가 로드되지 않음 → 탭을 닫고 새 탭에서 onload 대신 준비 상태를 폴링하는 방식으로 재측정. 백그라운드 탭 타이머 지연으로 측정이 느려 비동기 실행 후 결과를 폴링.
 - 진행 방식: 단계마다 검증 통과 후 로컬 커밋(원격 push·배포는 하지 않음).
+
+### 1단계 · 가로 넘침 + 한글 줄바꿈 (완료)
+
+- 구현(Sonnet): `index.html` 인사말 이름+님을 `.greeting-name`으로 묶음(`#learnerGreeting` 유지). `styles.css` `.topbar h1 { max-width: 250px }` 2곳 제거, 파일 끝에 Phase 1 블록 추가(body keep-all/break-word, `html body main` border-box, topbar·top-actions 줄 단위 감싸기, 짧은 컨트롤 nowrap, h1 clamp 크기).
+- Sonnet 발견·Opus 확인: `styles.css` 103~114행 모바일 미디어 쿼리가 114행에서 닫혀 115~217행 모바일 규칙이 전 폭에 적용되고, 218행 짝 없는 `}` 때문에 220행 `* { box-sizing: border-box; }`가 무효. 가로 넘침의 근본 원인. 영향이 커서 `QUALITY_PLAN.md`에 1b단계로 분리.
+- 검증(Opus, Chrome 같은 출처 iframe 15개 조합): 가로 넘침 0건(전 폭), 768~1600px·터치 390px·일상 회화·받아쓰기·소리 훈련·쉐도잉에서 한글 음절 중간 줄바꿈 0건. 430px 이하 비터치의 남은 끊김 8~13건은 두 열로 찌그러진 칸 내부라 2단계 대상. `#authButton`·`.script-toggle` 두 줄 판정은 아바타·체크박스 높이 차이로 인한 오탐(텍스트 줄 1개 확인). 1600/768px 화면에서 인사말 한 줄 확인.
+- 테스트를 위해 캐시 버전을 `20260930-quality-1`로 올림(6단계에서 최종 버전으로 다시 올림). 측정 스크립트를 로컬 서버로 불러오려 `icons/`에 잠시 두었다가 바로 삭제.

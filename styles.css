@@ -132,7 +132,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   }
   .topbar .eyebrow { margin-bottom: 5px; color: var(--coral); font-size: 9px; }
   .topbar h1 {
-    max-width: 250px;
     font-size: clamp(21px, 6vw, 27px);
     line-height: 1.18;
     letter-spacing: -.75px;
@@ -1409,7 +1408,6 @@ main,
   }
   .topbar .eyebrow { margin-bottom: 5px; color: var(--coral); font-size: 9px; }
   .topbar h1 {
-    max-width: 250px;
     font-size: clamp(21px, 6vw, 27px);
     line-height: 1.18;
     letter-spacing: -.75px;
@@ -2567,3 +2565,17 @@ body {
 .touch-mobile .dictation-tip { display: none; }
 .touch-mobile .dictation-stage { padding: 18px 14px; }
 @media (prefers-reduced-motion: reduce) { .dictation-play.speaking { animation: none; } .dictation-progress i { transition: none; } }
+
+/* Phase 1 layout fixes: keep main inside the viewport, wrap Korean at spaces only, and keep short controls on one line. */
+body { word-break: keep-all; overflow-wrap: break-word; }
+html body main { box-sizing: border-box; }
+.topbar { flex-wrap: wrap; gap: 14px 22px; }
+.topbar > div:first-child { flex: 1 1 320px; min-width: 0; }
+.topbar h1 { max-width: none; font-size: clamp(22px, 1.6vw + 14px, 40px); }
+.greeting-name { white-space: nowrap; }
+.top-actions { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: 10px 14px; min-width: 0; margin-left: auto; }
+#authButton, #continueLearning, #vocabReviewButton, .script-toggle, .source-pill, .kicker { white-space: nowrap; }
+#authButton, #continueLearning, #vocabReviewButton { flex: 0 0 auto; }
+#authButton > span { white-space: nowrap; }
+.topbar h1 .greeting-name { color: inherit; }
+.topbar h1 .greeting-name > span { color: var(--green); }
