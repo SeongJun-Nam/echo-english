@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20260910-ux-loop-18" />
+  <link rel="stylesheet" href="styles.css?v=20260929-dictation-3" />
 </head>
 <body>
   <div class="app-shell">
@@ -146,6 +146,7 @@
             <button data-view="sound" type="button">소리 훈련</button>
             <button data-view="compare" type="button">레벨 비교</button>
             <button data-view="shadow" type="button">쉐도잉</button>
+            <button data-view="dictation" type="button">받아쓰기</button>
           </div>
         </div>
 
@@ -311,6 +312,86 @@
             </div>
           </div>
         </div>
+
+        <div class="view-panel" id="dictationView">
+          <div class="dictation-layout">
+            <div class="dictation-stage">
+              <div class="dictation-top">
+                <span>받아쓰기 <strong id="dictationRound">1</strong> / <span id="dictationTotal">5</span></span>
+                <span id="dictationLevelLabel">Level 1</span>
+              </div>
+              <div class="dictation-progress" aria-hidden="true"><i id="dictationBar"></i></div>
+              <div class="dictation-modes" role="group" aria-label="받아쓰기 방식">
+                <button type="button" data-dictation-mode="bank" aria-pressed="false">단어 배열</button>
+                <button type="button" data-dictation-mode="blank" aria-pressed="false">빈칸 채우기</button>
+                <button type="button" data-dictation-mode="full" aria-pressed="true">전체 쓰기</button>
+              </div>
+
+              <div class="dictation-listen">
+                <button class="dictation-play" id="dictationPlay" type="button" aria-label="문장 듣기">▶</button>
+                <div class="dictation-listen-row">
+                  <button class="dictation-chip" id="dictationSlow" type="button">느리게 듣기</button>
+                  <button class="dictation-chip" id="dictationSkip" type="button">다른 문장 ↻</button>
+                </div>
+                <p class="dictation-plays">재생 <b id="dictationPlayCount">0</b>회 · 3회까지는 점수에 영향 없음</p>
+              </div>
+
+              <div class="dictation-write" id="dictationWrite">
+                <div id="dictationFullWrap" class="dictation-field">
+                  <label for="dictationInput">들은 문장을 그대로 입력하세요</label>
+                  <textarea id="dictationInput" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type what you hear…"></textarea>
+                </div>
+                <div id="dictationBlankWrap" class="dictation-field" hidden>
+                  <label for="dictationBlankInput">빈칸에 들어갈 표현을 쓰세요</label>
+                  <p class="dictation-blank-line" id="dictationBlankLine"></p>
+                </div>
+                <div id="dictationBankWrap" class="dictation-field" hidden>
+                  <div class="dictation-built" id="dictationBuilt" aria-label="만든 문장" data-empty="아래 단어를 들은 순서대로 누르세요"></div>
+                  <div class="dictation-bank" id="dictationBank"></div>
+                </div>
+                <div class="dictation-hints">
+                  <button class="dictation-chip" id="dictationHintCount" type="button">단어 수 보기</button>
+                  <button class="dictation-chip" id="dictationHintFirst" type="button">첫 글자 힌트</button>
+                  <button class="dictation-chip" id="dictationReveal" type="button" hidden>원문 보기</button>
+                </div>
+                <p class="dictation-hint-out" id="dictationHintOut" aria-live="polite"></p>
+                <button class="primary dictation-check" id="dictationCheck" type="button">채점하기</button>
+              </div>
+
+              <div class="dictation-result" id="dictationResult" hidden aria-live="polite">
+                <div class="dictation-score"><strong id="dictationScore">0</strong><span>/ 100</span><em id="dictationVerdict"></em></div>
+                <div class="dictation-diff" id="dictationDiff"></div>
+                <div class="dictation-legend">
+                  <span><i class="lg-bad"></i>틀림</span>
+                  <span><i class="lg-spell"></i>철자 실수</span>
+                  <span><i class="lg-miss"></i>빠짐</span>
+                  <span><i class="lg-extra"></i>추가됨</span>
+                </div>
+                <p class="dictation-korean" id="dictationKorean"></p>
+                <div class="dictation-tags" id="dictationTags"></div>
+                <div class="dictation-actions">
+                  <button id="dictationRetry" type="button">틀린 곳 다시 쓰기</button>
+                  <button class="primary" id="dictationNext" type="button">다음 문장 →</button>
+                </div>
+                <button class="dictation-chip" id="dictationMissPlay" type="button">틀린 부분만 다시 듣기</button>
+              </div>
+            </div>
+
+            <aside class="dictation-side">
+              <p class="kicker">THIS SESSION</p>
+              <h3>이번 세션 기록</h3>
+              <div class="dictation-stats">
+                <div><strong id="dictationAvg">—</strong><span>평균 점수</span></div>
+                <div><strong id="dictationDone">0</strong><span>채점한 문장</span></div>
+              </div>
+              <div class="dictation-mistakes">
+                <span>자주 놓친 것</span>
+                <ul id="dictationMistakeList"><li class="empty">아직 기록이 없어요</li></ul>
+              </div>
+              <p class="dictation-tip">원문과 번역은 채점 후에 보여요. 틀린 문장은 세션 끝에 한 번 더 나옵니다. <kbd>Enter</kbd> 채점 · <kbd>Shift</kbd>+<kbd>Enter</kbd> 다음 문장</p>
+            </aside>
+          </div>
+        </div>
       </section>
 
       <section class="vocabulary-section" id="vocabularySection" hidden>
@@ -394,6 +475,6 @@
     </form>
   </dialog>
 
-  <script src="app.js?v=20260910-ux-loop-18"></script>
+  <script src="app.js?v=20260929-dictation-3"></script>
 </body>
 </html>

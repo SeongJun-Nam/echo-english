@@ -1819,6 +1819,7 @@ function renderLevel(resetSentence = false) {
   localStorage.setItem("echoLevel", currentLevel);
   renderSentence();
   renderShadow();
+  syncDictationSession();
 }
 
 function renderSentence() {
@@ -2312,6 +2313,363 @@ $$(".level-picker button").forEach((button) => button.addEventListener("click", 
 $$("#shadowLevelPicker button").forEach((button) => button.addEventListener("click", () => chooseLearningLevel(button.dataset.shadowLevel)));
 $("#prevSentence").addEventListener("click", () => { currentSentence = (currentSentence - 1 + lessons().length) % lessons().length; renderSentence(); });
 $("#nextSentence").addEventListener("click", () => { currentSentence = (currentSentence + 1) % lessons().length; renderSentence(); });
+// Dictation: the app reads a random sentence from the current lesson, the learner
+// types it, and we grade word by word. Sentences stay hidden until grading.
+var dictationState = null;
+const DICTATION_CONTRACTIONS = { "i'm": "i am", "don't": "do not", "can't": "can not", "cannot": "can not", "it's": "it is", "you're": "you are", "we're": "we are", "they're": "they are", "isn't": "is not", "aren't": "are not", "won't": "will not", "i'll": "i will", "i've": "i have", "i'd": "i would", "that's": "that is", "there's": "there is", "what's": "what is", "let's": "let us", "didn't": "did not", "doesn't": "does not", "wasn't": "was not", "weren't": "were not", "haven't": "have not", "hasn't": "has not", "couldn't": "could not", "wouldn't": "would not", "shouldn't": "should not", "he's": "he is", "she's": "she is", "we'll": "we will", "you'll": "you will", "they'll": "they will" };
+const DICTATION_ARTICLES = new Set(["a", "an", "the"]);
+const DICTATION_LOG_KEY = "echoDictationLog";
+
+function dictationSessionKey() {
+  return `${currentContentMode}|${currentLevel}|${lessons().map((lesson) => lesson.sentence).join("|")}`;
+}
+
+function defaultDictationMode() {
+  const saved = localStorage.getItem("echoDictationMode");
+  if (["bank", "blank", "full"].includes(saved)) return saved;
+  return currentLevel === 1 ? "bank" : currentLevel === 2 ? "blank" : "full";
+}
+
+function shuffledIndexes(count) {
+  const order = [...Array(count).keys()];
+  for (let i = order.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+function resetDictationSession() {
+  const count = lessons().length;
+  dictationState = {
+    key: dictationSessionKey(),
+    mode: dictationState?.mode || defaultDictationMode(),
+    queue: shuffledIndexes(count),
+    requeued: new Set(),
+    position: 0,
+    plays: 0,
+    wrongWords: [],
+    scores: [],
+    mistakes: {},
+    graded: false
+  };
+  renderDictation();
+}
+
+function syncDictationSession() {
+  if (!dictationState) return;
+  if (dictationState.key !== dictationSessionKey()) resetDictationSession();
+}
+
+function openDictation() {
+  if (!dictationState || dictationState.key !== dictationSessionKey()) resetDictationSession();
+  switchView("dictation");
+  $("#stepLabel").textContent = "받아쓰기";
+  $("#workspaceTitle").textContent = "들은 그대로 적고, 틀린 소리만 다시 들어요.";
+}
+
+function currentDictationLesson() {
+  const { queue, position } = dictationState;
+  return lessons()[queue[position % queue.length]] || lessons()[0];
+}
+
+function dictationWords(text) { return String(text).split(/\s+/).filter(Boolean); }
+
+function dictationNorm(word) {
+  return word.toLowerCase().replace(/[’‘]/g, "'").replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, "").replace(/^'+|'+$/g, "");
+}
+
+function dictationTokens(text) {
+  return dictationWords(text).flatMap((word) => {
+    const clean = dictationNorm(word);
+    return (DICTATION_CONTRACTIONS[clean] || clean).split(" ").filter(Boolean);
+  });
+}
+
+function dictationDistance(a, b) {
+  const row = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i += 1) {
+    let previous = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      const saved = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, previous + (a[i - 1] === b[j - 1] ? 0 : 1));
+      previous = saved;
+    }
+  }
+  return row[b.length];
+}
+
+function dictationBlankRange(lesson) {
+  const words = dictationWords(lesson.sentence);
+  const phrase = dictationWords(lesson.phrase || "").map(dictationNorm).filter(Boolean);
+  if (phrase.length && phrase.length < words.length) {
+    for (let i = 0; i <= words.length - phrase.length; i += 1) {
+      if (phrase.every((part, k) => dictationNorm(words[i + k]) === part)) return [i, i + phrase.length];
+    }
+  }
+  // Fall back to the longest word when the lesson phrase is not a literal part of the sentence.
+  let longest = 0;
+  words.forEach((word, index) => { if (dictationNorm(word).length > dictationNorm(words[longest]).length) longest = index; });
+  return [longest, longest + 1];
+}
+
+function renderDictation() {
+  if (!dictationState || !$("#dictationView")) return;
+  const lesson = currentDictationLesson();
+  const { mode, queue, position } = dictationState;
+  dictationState.plays = 0;
+  dictationState.wrongWords = [];
+  dictationState.graded = false;
+  dictationState.retrying = false;
+  $("#dictationReveal").dataset.used = "false";
+  $("#dictationRound").textContent = Math.min(position + 1, queue.length);
+  $("#dictationTotal").textContent = queue.length;
+  $("#dictationLevelLabel").textContent = `${currentContentMode === "daily" ? "일상 회화" : "뉴스 원문"} · Level ${currentLevel}`;
+  $("#dictationBar").style.width = `${Math.min(100, ((position + 1) / queue.length) * 100)}%`;
+  $("#dictationPlayCount").textContent = "0";
+  $("#dictationHintOut").textContent = "";
+  $("#dictationInput").value = "";
+  $("#dictationResult").hidden = true;
+  $("#dictationWrite").hidden = false;
+  $("#dictationReveal").hidden = "speechSynthesis" in window;
+  $$("[data-dictation-mode]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.dictationMode === mode)));
+  $("#dictationFullWrap").hidden = mode !== "full";
+  $("#dictationBlankWrap").hidden = mode !== "blank";
+  $("#dictationBankWrap").hidden = mode !== "bank";
+  if (mode === "blank") {
+    const words = dictationWords(lesson.sentence);
+    const [start, end] = dictationBlankRange(lesson);
+    const trailing = words[end - 1].match(/[^a-z0-9']+$/i)?.[0] || "";
+    const width = Math.max(4, Math.min(16, words.slice(start, end).join(" ").length * 0.62));
+    $("#dictationBlankLine").innerHTML = `${escapeHtml(words.slice(0, start).join(" "))} <input id="dictationBlankInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="빈칸" style="width:${width}em" />${escapeHtml(trailing)} ${escapeHtml(words.slice(end).join(" "))}`;
+  }
+  if (mode === "bank") {
+    $("#dictationBuilt").innerHTML = "";
+    const bank = $("#dictationBank");
+    bank.innerHTML = "";
+    const words = dictationWords(lesson.sentence).map((word) => word.replace(/[.,!?;:]+$/, ""));
+    shuffledIndexes(words.length).forEach((index) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "dictation-word";
+      chip.textContent = words[index];
+      chip.addEventListener("click", () => {
+        chip.classList.add("used");
+        chip.disabled = true;
+        const placed = document.createElement("button");
+        placed.type = "button";
+        placed.className = "dictation-word";
+        placed.textContent = chip.textContent;
+        placed.setAttribute("aria-label", `${chip.textContent} 빼기`);
+        placed.addEventListener("click", () => { placed.remove(); chip.classList.remove("used"); chip.disabled = false; });
+        $("#dictationBuilt").append(placed);
+      });
+      bank.append(chip);
+    });
+  }
+}
+
+function dictationAnswer() {
+  const { mode } = dictationState;
+  const lesson = currentDictationLesson();
+  if (mode === "full") return $("#dictationInput").value;
+  if (mode === "bank") return $$("#dictationBuilt .dictation-word").map((chip) => chip.textContent).join(" ");
+  const words = dictationWords(lesson.sentence);
+  const [start, end] = dictationBlankRange(lesson);
+  return [...words.slice(0, start), $("#dictationBlankInput")?.value || "", ...words.slice(end)].join(" ");
+}
+
+function gradeDictationText(sentence, answer) {
+  const target = dictationTokens(sentence);
+  const typed = dictationTokens(answer);
+  const n = target.length;
+  const m = typed.length;
+  const lcs = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i -= 1) {
+    for (let j = m - 1; j >= 0; j -= 1) lcs[i][j] = target[i] === typed[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+  }
+  const ops = [];
+  let i = 0;
+  let j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && target[i] === typed[j]) { ops.push({ type: "ok", word: target[i] }); i += 1; j += 1; }
+    else if (i < n && j < m && lcs[i + 1][j + 1] >= Math.max(lcs[i + 1][j], lcs[i][j + 1])) { ops.push({ type: "sub", word: target[i], typed: typed[j] }); i += 1; j += 1; }
+    else if (j < m && (i >= n || lcs[i][j + 1] >= lcs[i + 1][j])) { ops.push({ type: "extra", typed: typed[j] }); j += 1; }
+    else { ops.push({ type: "miss", word: target[i] }); i += 1; }
+  }
+  let points = 0;
+  let extras = 0;
+  const tags = new Set();
+  const wrongWords = [];
+  ops.forEach((op) => {
+    if (op.type === "ok") points += 1;
+    else if (op.type === "sub") {
+      wrongWords.push(op.word);
+      const stem = (word) => word.replace(/(ing|ed|es|s|d)$/, "");
+      if (op.word.replace(/s$/, "") === op.typed.replace(/s$/, "")) tags.add("복수형 -s");
+      else if ((/(ed|ing)$/.test(op.word) || /(ed|ing)$/.test(op.typed)) && stem(op.word) === stem(op.typed)) tags.add("동사 어미");
+      else if (op.word.length >= 4 && dictationDistance(op.word, op.typed) <= 2) { op.type = "spell"; points += 0.5; tags.add("철자"); }
+      else if (DICTATION_ARTICLES.has(op.word) || DICTATION_ARTICLES.has(op.typed)) tags.add("관사");
+      else tags.add("다른 단어로 들음");
+    } else if (op.type === "miss") {
+      wrongWords.push(op.word);
+      tags.add(DICTATION_ARTICLES.has(op.word) ? "관사 빠짐" : op.word.length <= 3 ? "약하게 발음된 기능어" : "단어 빠짐");
+    } else {
+      extras += 1;
+      tags.add("없는 단어 추가");
+    }
+  });
+  const score = n ? Math.round(Math.max(0, (points - extras * 0.5) / n) * 100) : 0;
+  return { ops, score, tags: [...tags], wrongWords };
+}
+
+function dictationDiffMarkup(ops) {
+  return ops.map((op) => {
+    if (op.type === "ok") return `<span class="tok ok">${escapeHtml(op.word)}</span>`;
+    if (op.type === "sub" || op.type === "spell") return `<span class="tok ${op.type === "spell" ? "spell" : "bad"}"><s>${escapeHtml(op.typed)}</s><ins>${escapeHtml(op.word)}</ins></span>`;
+    if (op.type === "miss") return `<span class="tok miss">${escapeHtml(op.word)}</span>`;
+    return `<span class="tok extra"><s>${escapeHtml(op.typed)}</s></span>`;
+  }).join(" ");
+}
+
+function saveDictationLog(sentence, score, tags) {
+  try {
+    const log = JSON.parse(localStorage.getItem(DICTATION_LOG_KEY) || "{}");
+    const entry = log[sentence] || { best: 0, attempts: 0, tags: {} };
+    entry.best = Math.max(entry.best, score);
+    entry.attempts += 1;
+    entry.last = todayKey();
+    tags.forEach((tag) => { entry.tags[tag] = (entry.tags[tag] || 0) + 1; });
+    log[sentence] = entry;
+    const keys = Object.keys(log);
+    if (keys.length > 300) keys.sort((a, b) => String(log[a].last).localeCompare(String(log[b].last))).slice(0, keys.length - 300).forEach((key) => delete log[key]);
+    localStorage.setItem(DICTATION_LOG_KEY, JSON.stringify(log));
+  } catch { /* 기록 저장 실패는 학습 흐름을 막지 않는다 */ }
+}
+
+function checkDictation() {
+  if (!dictationState || dictationState.graded) return;
+  const answer = dictationAnswer();
+  const lesson = currentDictationLesson();
+  const blankEmpty = dictationState.mode === "blank" && !($("#dictationBlankInput")?.value || "").trim();
+  if (blankEmpty || !dictationTokens(answer).length) {
+    $("#dictationHintOut").textContent = dictationState.mode === "blank" ? "빈칸을 먼저 채워 주세요." : dictationState.mode === "bank" ? "단어를 먼저 골라 주세요." : "먼저 들은 문장을 입력해 주세요.";
+    return;
+  }
+  const result = gradeDictationText(lesson.sentence, answer);
+  const penalty = Math.min(10, Math.max(0, dictationState.plays - 3) * 2);
+  const score = Math.max(0, result.score - penalty);
+  const revealed = $("#dictationReveal").dataset.used === "true";
+  const counted = !revealed && !dictationState.retrying;
+  dictationState.graded = true;
+  dictationState.wrongWords = result.wrongWords;
+  $("#dictationScore").textContent = revealed ? "—" : score;
+  const verdict = revealed ? "원문을 보고 풀어 기록하지 않았어요" : score === 100 ? "완벽해요" : score >= 80 ? "거의 다 맞았어요" : score >= 50 ? "절반 이상 들었어요" : "한 번 더 들어 봐요";
+  $("#dictationVerdict").textContent = penalty && !revealed ? `${verdict} · 재생 감점 ${penalty}` : verdict;
+  $("#dictationVerdict").className = revealed ? "" : score >= 80 ? "good" : score >= 50 ? "fair" : "low";
+  $("#dictationDiff").innerHTML = dictationDiffMarkup(result.ops);
+  $("#dictationKorean").textContent = `${lesson.korean || ""}${lesson.phrase ? ` · 핵심 덩어리: ${lesson.phrase}` : ""}`;
+  $("#dictationTags").innerHTML = result.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("");
+  $("#dictationRetry").hidden = !result.wrongWords.length;
+  $("#dictationMissPlay").hidden = !result.wrongWords.length;
+  $("#dictationWrite").hidden = true;
+  $("#dictationResult").hidden = false;
+  if (counted) {
+    dictationState.scores.push(score);
+    result.tags.forEach((tag) => { dictationState.mistakes[tag] = (dictationState.mistakes[tag] || 0) + 1; });
+    saveDictationLog(lesson.sentence, score, result.tags);
+    const lessonIndex = dictationState.queue[dictationState.position];
+    if (score < 80 && !dictationState.requeued.has(lessonIndex)) {
+      dictationState.requeued.add(lessonIndex);
+      dictationState.queue.push(lessonIndex);
+    }
+  }
+  renderDictationStats();
+  $("#dictationNext").focus({ preventScroll: true });
+}
+
+function renderDictationStats() {
+  const { scores, mistakes } = dictationState;
+  $("#dictationAvg").textContent = scores.length ? Math.round(scores.reduce((sum, value) => sum + value, 0) / scores.length) : "—";
+  $("#dictationDone").textContent = scores.length;
+  const top = Object.entries(mistakes).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  $("#dictationMistakeList").innerHTML = top.length ? top.map(([tag, count]) => `<li><span>${escapeHtml(tag)}</span><b>${count}</b></li>`).join("") : '<li class="empty">아직 기록이 없어요</li>';
+}
+
+function playDictation(rate, button) {
+  if (!("speechSynthesis" in window)) {
+    $("#dictationReveal").hidden = false;
+    $("#dictationHintOut").textContent = "이 브라우저에서는 음성을 재생할 수 없어요. 원문 보기로 풀 수 있지만 점수는 기록하지 않아요.";
+    return;
+  }
+  dictationState.plays += 1;
+  $("#dictationPlayCount").textContent = dictationState.plays;
+  speak(currentDictationLesson().sentence, button, rate);
+  if (dictationState.mode === "full" && !dictationState.graded && !document.documentElement.classList.contains("touch-mobile")) $("#dictationInput").focus({ preventScroll: true });
+}
+
+function nextDictation() {
+  dictationState.position += 1;
+  if (dictationState.position >= dictationState.queue.length) {
+    const finished = dictationState.scores.length;
+    resetDictationSession();
+    $("#dictationHintOut").textContent = finished ? `한 세션을 끝냈어요. 새 순서로 다시 시작합니다.` : "";
+    return;
+  }
+  renderDictation();
+}
+
+$$("[data-dictation-mode]").forEach((button) => button.addEventListener("click", () => {
+  dictationState.mode = button.dataset.dictationMode;
+  localStorage.setItem("echoDictationMode", dictationState.mode);
+  renderDictation();
+}));
+$("#dictationPlay").addEventListener("click", (event) => playDictation(Math.min(speechRate + 0.1, 0.95), event.currentTarget));
+$("#dictationSlow").addEventListener("click", () => playDictation(0.62, $("#dictationPlay")));
+$("#dictationSkip").addEventListener("click", () => {
+  const { queue, position } = dictationState;
+  if (queue.length > 1) {
+    const swapWith = position + 1 + Math.floor(Math.random() * Math.max(1, queue.length - position - 1));
+    if (swapWith < queue.length) [queue[position], queue[swapWith]] = [queue[swapWith], queue[position]];
+    else queue.push(queue.splice(position, 1)[0]);
+  }
+  window.speechSynthesis?.cancel();
+  renderDictation();
+});
+$("#dictationHintCount").addEventListener("click", () => {
+  const count = dictationWords(currentDictationLesson().sentence).length;
+  $("#dictationHintOut").textContent = `${Array(count).fill("▢").join(" ")}  (${count}단어)`;
+});
+$("#dictationHintFirst").addEventListener("click", () => {
+  $("#dictationHintOut").textContent = dictationWords(currentDictationLesson().sentence).map((word) => word[0] + "_".repeat(Math.max(0, dictationNorm(word).length - 1))).join(" ");
+});
+$("#dictationReveal").addEventListener("click", (event) => {
+  event.currentTarget.dataset.used = "true";
+  $("#dictationHintOut").textContent = currentDictationLesson().sentence;
+});
+$("#dictationCheck").addEventListener("click", checkDictation);
+$("#dictationNext").addEventListener("click", nextDictation);
+$("#dictationRetry").addEventListener("click", () => {
+  dictationState.graded = false;
+  dictationState.retrying = true;
+  $("#dictationResult").hidden = true;
+  $("#dictationWrite").hidden = false;
+  $("#dictationHintOut").textContent = `고칠 단어 ${dictationState.wrongWords.length}개 · 다시 채점한 점수는 기록에 넣지 않아요.`;
+  if (dictationState.mode === "full") $("#dictationInput").focus();
+});
+$("#dictationMissPlay").addEventListener("click", (event) => speak(dictationState.wrongWords.join(", "), event.currentTarget, 0.7));
+$("#dictationView").addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || event.isComposing) return;
+  if (!dictationState.graded && (event.target.id === "dictationInput" || event.target.id === "dictationBlankInput") && !event.shiftKey) {
+    event.preventDefault();
+    checkDictation();
+  } else if (dictationState.graded && event.shiftKey) {
+    event.preventDefault();
+    nextDictation();
+  }
+});
+
 $("#speakButton").addEventListener("click", (event) => speak(lessons()[currentSentence].sentence, event.currentTarget));
 $("#chunkSpeakButton").addEventListener("click", (event) => speak(lessons()[currentSentence].phrase, event.currentTarget));
 $("#speedButton").addEventListener("click", (event) => { const rates = [0.8, 1, 0.6]; speechRate = rates[(rates.indexOf(speechRate) + 1) % rates.length]; event.currentTarget.textContent = `${speechRate.toFixed(1)}×`; });
@@ -2320,6 +2678,7 @@ $$(".route-list li").forEach((item) => item.addEventListener("click", () => upda
 $$(".view-switch button").forEach((button) => button.addEventListener("click", () => {
   const stepByView = { sentences: 1, sound: 2, shadow: 3 };
   if (button.dataset.view === "compare") switchView("compare");
+  else if (button.dataset.view === "dictation") openDictation();
   else updateStep(stepByView[button.dataset.view]);
 }));
 $$(".sound-actions button").forEach((button) => button.addEventListener("click", () => playSoundMode(button.dataset.soundMode)));
@@ -2482,7 +2841,9 @@ document.addEventListener("click", (event) => {
     "#shadowMainAction",
     "#dailyPlaySentence",
     "#dailyShadowSentence",
-    "#dailyNextSentence"
+    "#dailyNextSentence",
+    "#dictationPlay",
+    "#dictationCheck"
   ].join(","));
   if (learningControl) recordStudyActivity(10);
 });
