@@ -112,108 +112,29 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
     align-items: center;
   }
 }
+
+/* Desktop values that used to apply at every width because the mobile block
+   above was closed early. Only the declarations that actually won on desktop
+   are kept here; the phone versions live in the later max-width: 760px block.
+   .topbar and .daily-progress stay content-box so their old desktop size holds
+   now that the global border-box rule below is finally parsed. */
+@media (min-width: 761px) {
   html { scroll-padding-top: 18px; }
-  body {
-    background: radial-gradient(circle at 100% 0, rgba(203, 229, 107, .18), transparent 28rem), var(--paper);
-    overscroll-behavior-y: contain;
-  }
-  .app-shell { min-height: 100svh; }
-  main {
-    width: 100%;
-    padding: 0 12px calc(var(--mobile-nav-height) + env(safe-area-inset-bottom) + 22px);
-  }
-  .topbar {
-    min-height: 0;
-    padding: max(18px, env(safe-area-inset-top)) 2px 16px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 12px;
-  }
-  .topbar .eyebrow { margin-bottom: 5px; color: var(--coral); font-size: 9px; }
-  .topbar h1 {
-    font-size: clamp(21px, 6vw, 27px);
-    line-height: 1.18;
-    letter-spacing: -.75px;
-  }
-  .top-actions { display: grid; justify-items: end; gap: 8px; }
+  body { overscroll-behavior-y: contain; }
+  .topbar { box-sizing: content-box; padding: 18px 2px 16px; }
+  .topbar .eyebrow { margin-bottom: 5px; }
+  .topbar h1 { line-height: 1.18; }
   .daily-progress {
-    min-width: 92px;
+    box-sizing: content-box;
     padding: 8px 10px;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 4px 7px;
     border: 1px solid rgba(39, 65, 59, .08);
     border-radius: 14px;
     background: rgba(255, 254, 250, .82);
     box-shadow: 0 8px 24px rgba(42, 60, 54, .06);
     backdrop-filter: blur(10px);
-    font-size: 9px;
   }
   .daily-progress strong { font-size: 10px; }
   .daily-progress .progress-track { height: 4px; }
-  .add-button {
-    min-height: 38px;
-    padding: 0 11px;
-    border-radius: 12px;
-    font-size: 10px;
-    box-shadow: 0 7px 16px rgba(39, 65, 59, .13);
-  }
-  .sidebar {
-    inset: auto 0 0;
-    width: 100%;
-    height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom));
-    padding: 7px max(14px, env(safe-area-inset-left)) env(safe-area-inset-bottom) max(14px, env(safe-area-inset-right));
-    display: block;
-    border-top: 1px solid rgba(39, 65, 59, .1);
-    background: rgba(255, 254, 250, .94);
-    color: var(--green);
-    box-shadow: 0 -12px 36px rgba(30, 48, 43, .11);
-    backdrop-filter: blur(18px) saturate(1.35);
-    z-index: 30;
-  }
-  .sidebar .brand, .sidebar-bottom { display: none; }
-  .main-nav {
-    width: min(410px, 100%);
-    height: 100%;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
-  }
-  .nav-item, .nav-item:not(.active), .nav-item.active {
-    width: auto;
-    min-width: 0;
-    min-height: 58px;
-    padding: 5px 3px 4px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 2px;
-    border-radius: 14px;
-    color: #89928e;
-    background: transparent;
-    font-size: 10px;
-    font-weight: 800;
-    line-height: 1.15;
-    white-space: nowrap;
-  }
-  .nav-item span {
-    width: 32px;
-    height: 30px;
-    display: grid;
-    place-items: center;
-    border-radius: 11px;
-    color: #74807b;
-    font-size: 20px;
-    line-height: 1;
-  }
-  .nav-item.active { color: var(--green); }
-  .nav-item.active span {
-    background: var(--lime);
-    color: var(--green);
-    box-shadow: 0 5px 12px rgba(112, 141, 48, .16);
-  }
 }
 
 * { box-sizing: border-box; }
@@ -2568,7 +2489,6 @@ body {
 
 /* Phase 1 layout fixes: keep main inside the viewport, wrap Korean at spaces only, and keep short controls on one line. */
 body { word-break: keep-all; overflow-wrap: break-word; }
-html body main { box-sizing: border-box; }
 .topbar { flex-wrap: wrap; gap: 14px 22px; }
 .topbar > div:first-child { flex: 1 1 320px; min-width: 0; }
 .topbar h1 { max-width: none; font-size: clamp(22px, 1.6vw + 14px, 40px); }
