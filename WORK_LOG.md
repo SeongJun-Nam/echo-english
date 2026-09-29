@@ -428,3 +428,9 @@
 - 실기기 iPhone Safari·Android에서의 터치·safe-area·TTS는 미검증(touch-mobile은 클래스 흉내).
 - 실제 회원가입(비밀번호·인증·기기 간 동기화)은 백엔드 선택이 필요한 사용자 결정 사항.
 - `.hero-grid` 등 중복 미디어 쿼리는 뒤쪽 규칙으로 덮었을 뿐 통합하지 않음. 운영에서도 `/api/health` 404 콘솔 1건. 문장 북마크는 전역 키. 이메일 검증은 브라우저 기본 수준.
+
+## 2026-09-30 · Small · 품질 개선 배포
+
+- 배포: `npx.cmd wrangler pages deploy pages-dist --project-name echo-english --branch main --commit-hash 7b09c92` (wrangler 4.144.0). Preview `https://93bb2ecd.echo-english-db6.pages.dev`, 운영 `https://echo-english-db6.pages.dev`.
+- 원격 검증: 두 주소 HTTP 200, 캐시 버전 `20260930-quality-3`, `.greeting-name`·`학습 프로필` 반영, `importDialog` 없음, 원격 styles.css에 Phase 4 블록, app.js에 `migrateProfileData` 확인.
+- push: 저장소에 원격(remote)이 설정되어 있지 않아 push 불가. gh CLI는 `SeongJun-Nam` 계정으로 로그인되어 있으나 이 앱의 GitHub 저장소는 없음 → 새 저장소 생성 여부·공개 범위를 사용자에게 확인.
