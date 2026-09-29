@@ -353,3 +353,10 @@
 - 배포·커밋은 하지 않음(사용자 확인 대기). 실기기 iPhone Safari의 TTS·가상 키보드 동작은 미검증.
 - 390px 비터치 폭에서 상단 hero-grid가 두 열로 찌그러지는 기존 문제(09-28 검토 P0)는 이번 범위 밖으로 그대로 남아 있음.
 - 받아쓰기 탭은 STEP 진행(updateStep)과 연결하지 않아 진도 %에는 반영되지 않음.
+
+### 4단계 · 커밋 및 배포
+
+- 커밋: `2dc28e9 feat: add random sentence dictation tab` (app.js, index.html, service-worker.js, styles.css, WORK_LOG.md). `design-review-20260928.md`는 이전 작업물로 커밋에서 제외.
+- 배포: `npx.cmd wrangler pages deploy pages-dist --project-name echo-english --branch main --commit-hash 2dc28e9` (wrangler 4.143.0). Preview `https://1fea49a8.echo-english-db6.pages.dev`, 운영 `https://echo-english-db6.pages.dev`.
+- 원격 검증: 두 주소 모두 HTTP 200, `index.html`에 `data-view="dictation"`과 캐시 버전 `20260929-dictation-3`, 원격 `app.js`에 `gradeDictationText`·`openDictation` 확인.
+- 남은 리스크: 실기기 iPhone Safari에서 받아쓰기 TTS·가상 키보드 동작 확인 필요. 기존 사용자는 서비스워커가 새 버전으로 교체된 뒤(재방문 1회) 탭이 보일 수 있음.
