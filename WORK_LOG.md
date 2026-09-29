@@ -405,3 +405,10 @@
 - 구현(Sonnet): `styles.css`의 11px 미만 `font-size` 선언 약 100개(6~10.5px, `!important` 포함)를 제자리에서 11px로, 11px 미만으로 시작하던 `clamp()`·`--read-xs` 하한을 11px로 올림. 설명성 텍스트(쉐도잉 팁, 상태 줄, 코치·사전·복습 문구, 루트 설명 등)는 파일 끝 "Phase 4 minimum type scale" 블록과 일부 제자리 수정으로 12px. 레이아웃 보정 필요 없었음.
 - 검증(Opus): 헤드리스 15조합 11px 미만 보이는 텍스트 0(이전 기본 화면 기준 1024/1440px 30건, 390px 터치 21건 등), 가로 넘침·음절 끊김 0 유지. 스크린샷 1440 기본, 390 터치 상단, 1024 소리 훈련 탭 확인. 390 터치에서 `2 MIN`이 레벨 버튼 줄 아래로 내려가는 것은 줄 단위 감싸기(글자 끊김 아님).
 - 남은 리스크: 활성 탭 안의 작은 라벨(NEWS LAB) 보라 배경 대비가 낮은 기존 문제는 이번 범위 밖.
+
+### 5단계 · 동작하지 않는 기능·과장 문구·잔여 코드 정리 (완료)
+
+- Opus 확인: `기사 추가` 대화상자는 여는 버튼(`#openImport`)이 페이지에 없어 도달 불가, 저장한 `echoSources`도 읽는 곳이 없음 → 계획의 "문구 수정·목록 표시" 대신 통째 제거로 변경.
+- 구현(Sonnet): importDialog 마크업·JS·전용 CSS(`.wide`) 제거, `#vocabularySectionLegacy` 자리표시와 id 제거 스크립트 삭제, 존재하지 않는 id 참조 3곳(`#learnerName`, `#learnerInitials`, `#sidebarStreak`, 모두 가드되어 오류는 없던 코드) 삭제. 문구: `WORD LAB · BETA`→`WORD LAB`, "베타 사전"→"사전", `AI SPEAKING COACH`→`SPEAKING CHECK`(Opus 확인: 채점은 브라우저 SpeechRecognition+단어 비교, AI 호출 없음). Chrome 경고 해소용 `mobile-web-app-capable` meta 추가.
+- 검증(Opus): `smoke.mjs`(1280 마우스·390 터치에서 5개 탭, 일상 회화 전환, 레벨 1→3, 프로필·사전·복습 대화상자, 레슨 완료·단어 복습·플래시카드) 예외 0, 남은 콘솔 메시지는 정적 서버의 `/api/health` 404(앱이 서버 없는 모드로 정상 전환). `profile-flow.mjs` 38/38, 레이아웃 15조합 over 0·mid 0·tiny 0.
+- 남은 리스크: Cloudflare Pages에도 `/api/health`가 없어 운영에서도 로드 시 콘솔에 404 1건이 남음(기능 영향 없음). 오디오 재생·마이크 권한 경로는 자동 테스트하지 않음.

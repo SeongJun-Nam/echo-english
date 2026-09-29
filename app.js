@@ -314,9 +314,6 @@ function syncTouchMobileClass() {
 }
 syncTouchMobileClass();
 touchMediaQuery?.addEventListener?.("change", syncTouchMobileClass);
-// The legacy placeholder is kept for backwards-compatible markup, but must not
-// shadow the live Word Lab controls that follow the workspace.
-document.querySelector("#vocabularySectionLegacy")?.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
 const lessons = () => levels[currentLevel].lessons;
 
 async function detectServerApi() {
@@ -707,7 +704,7 @@ async function openDictionary(word, { phrase = false } = {}) {
     $("#dictionaryPartOfSpeech").textContent = localEntry.partOfSpeech || (phrase ? "숙어" : "품사 정보 없음");
     $("#dictionaryPronunciation").textContent = localEntry.phonetic;
     $("#dictionaryDefinition").textContent = localEntry.meaning;
-    $("#dictionaryStatus").textContent = "내장 베타 사전 · 오프라인에서도 확인 가능";
+    $("#dictionaryStatus").textContent = "내장 사전 · 오프라인에서도 확인 가능";
     return;
   }
   if (activeDictionaryEntry.kind === "selection") {
@@ -728,7 +725,7 @@ async function openDictionary(word, { phrase = false } = {}) {
     $("#dictionaryPartOfSpeech").textContent = activeDictionaryEntry.partOfSpeech || "품사 정보 없음";
     if (loadVocabulary()[normalized]) $("#saveWordButton").textContent = "저장됨 · 복습 대기 중";
   } catch {
-    $("#dictionaryPronunciation").textContent = phrase ? "표현 발음 · 브라우저 음성 사용 가능" : "오프라인 베타 사전 안내";
+    $("#dictionaryPronunciation").textContent = phrase ? "표현 발음 · 브라우저 음성 사용 가능" : "오프라인 사전 안내";
     $("#dictionaryDefinition").textContent = phrase ? "선택한 여러 단어를 하나의 표현으로 저장했어요. 문장 속 의미를 기준으로 복습해 보세요." : "이 단어의 뜻을 지금 표시하지 못했지만, 저장 후 발음 듣기와 복습은 계속할 수 있어요.";
     const fallback = LOCAL_DICTIONARY[normalized];
     if (fallback) {
@@ -736,7 +733,7 @@ async function openDictionary(word, { phrase = false } = {}) {
       $("#dictionaryPronunciation").textContent = fallback.phonetic;
       $("#dictionaryDefinition").textContent = fallback.meaning;
       $("#dictionaryPartOfSpeech").textContent = fallback.partOfSpeech || "품사 정보 없음";
-      $("#dictionaryStatus").textContent = "내장 베타 사전으로 뜻을 표시했어요.";
+      $("#dictionaryStatus").textContent = "내장 사전으로 뜻을 표시했어요.";
     } else {
       activeDictionaryEntry = { ...activeDictionaryEntry, meaning: phrase ? "여러 단어가 함께 쓰여 하나의 의미를 만드는 표현입니다." : "뜻을 찾지 못했어요." };
       $("#dictionaryDefinition").textContent = activeDictionaryEntry.meaning;
@@ -898,14 +895,11 @@ function renderMotivation() {
     }).format(new Date());
   }
   if ($("#learnerGreeting")) $("#learnerGreeting").textContent = name;
-  if ($("#learnerName")) $("#learnerName").textContent = name;
-  if ($("#learnerInitials")) $("#learnerInitials").textContent = name.slice(0, 2).toUpperCase();
   if ($("#authAvatar")) $("#authAvatar").textContent = profile ? name.slice(0, 2).toUpperCase() : "ME";
   if ($("#authLabel")) $("#authLabel").textContent = profile ? name : "프로필";
   $("#authButton")?.setAttribute("aria-label", profile ? "학습 프로필 열기: " + name : "학습 프로필 만들기");
   $("#authButton")?.classList.toggle("signed-in", Boolean(profile));
   if ($("#streakCount")) $("#streakCount").textContent = streak;
-  if ($("#sidebarStreak")) $("#sidebarStreak").textContent = streak;
   if ($("#weeklyCount")) $("#weeklyCount").textContent = weeklyCount;
   if ($("#weeklyXp")) $("#weeklyXp").textContent = weeklyXp;
   if ($("#weeklyProgress")) $("#weeklyProgress").style.width = String(Math.min(100, (weeklyCount / WEEKLY_STUDY_GOAL) * 100)) + "%";
@@ -1232,7 +1226,7 @@ function ensureDailyPage() {
             <article>
               <span>말하기 기준</span>
               <strong id="dailyDifficulty">쉬움</strong>
-              <p>아래 AI Speaking Coach는 뉴스 화면과 별도로 같은 기준 문장을 평가합니다.</p>
+              <p>아래 Speaking Check는 뉴스 화면과 별도로 같은 기준 문장을 평가합니다.</p>
             </article>
           </div>
         </article>
@@ -2787,32 +2781,6 @@ $("#articleSelect").addEventListener("change", (event) => chooseLearningContent(
 $("#shadowArticleSelect").addEventListener("change", (event) => chooseLearningContent(event.currentTarget.value));
 $("#refreshCatalog").addEventListener("click", () => loadCatalog());
 $("#copyRunCommand").addEventListener("click", async (event) => { try { await navigator.clipboard.writeText("start-app.cmd"); event.currentTarget.textContent = "복사됨 ✓"; } catch { event.currentTarget.textContent = "폴더에서 start-app.cmd 실행"; } });
-function closeImportDialog() {
-  $("#importDialog").close("cancel");
-}
-
-$("#openImport")?.addEventListener("click", () => {
-  $("#dialogStatus").textContent = "";
-  $("#importDialog").showModal();
-});
-$("#closeImportDialog").addEventListener("click", closeImportDialog);
-$("#importDialog").addEventListener("click", (event) => {
-  if (event.target === event.currentTarget) closeImportDialog();
-});
-$("#importDialog").addEventListener("close", () => {
-  $("#importForm").reset();
-  $("#dialogStatus").textContent = "";
-});
-$("#importForm").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const url = $("#articleUrl").value.trim();
-  if (!/^https:\/\/(www\.)?newsinlevels\.com\//i.test(url)) { $("#dialogStatus").textContent = "News in Levels 기사 주소를 확인해주세요."; return; }
-  const saved = JSON.parse(localStorage.getItem("echoSources") || "[]");
-  if (!saved.includes(url)) saved.push(url);
-  localStorage.setItem("echoSources", JSON.stringify(saved));
-  $("#dialogStatus").textContent = "저장했습니다. 자동 분석 기능과 연결할 준비가 됐어요.";
-  setTimeout(() => $("#importDialog").close(), 1100);
-});
 
 $("#continueLearning")?.addEventListener("click", () => {
   recordStudyActivity(10);

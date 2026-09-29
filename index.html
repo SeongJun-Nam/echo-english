@@ -6,6 +6,7 @@
   <meta name="description" content="오늘의 영어 레슨과 꾸준한 학습 리듬에 집중하는 영어 쉐도잉 앱" />
   <meta name="theme-color" content="#7257e8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Echo" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Echo — 살아있는 영어 쉐도잉</title>
@@ -122,19 +123,6 @@
         </aside>
       </section>
 
-      <!-- vocabulary section moved to the end of the learning flow -->
-      <section class="vocabulary-section legacy-vocabulary-placeholder" id="vocabularySectionLegacy" hidden>
-        <div class="vocabulary-head">
-          <div><p class="kicker">WORD LAB · REVIEW</p><h2>오늘 모른 단어를 다시 떠올려요.</h2><p>뜻을 바로 보지 말고 먼저 맞혀 보세요. 기억나면 카드를 뒤집어 다음 단어로 넘어갑니다.</p></div>
-          <label>저장 날짜<select id="vocabularyDateSelect"></select></label>
-        </div>
-        <div class="vocabulary-game" id="vocabularyGame">
-          <div class="vocabulary-progress"><span id="vocabularyGameCount">0 / 0</span><span id="vocabularyGameStatus">오늘 저장한 단어</span></div>
-          <button class="flashcard" id="flashcardButton" type="button"><span class="flashcard-label">영어 단어</span><strong id="flashcardWord">복습할 단어가 없어요</strong><span class="flashcard-pos" id="flashcardPart">—</span><small id="flashcardMeaning">카드를 눌러 뜻 확인</small></button>
-          <div class="vocabulary-game-actions"><button id="flashcardAgain" type="button" disabled>다시 보기</button><button class="primary" id="flashcardKnown" type="button" disabled>알았어요 →</button></div>
-        </div>
-      </section>
-
       <section class="workspace-card">
         <div class="workspace-header">
           <div>
@@ -193,7 +181,7 @@
             <h3>이 표현, 이렇게도 써요</h3>
             <div id="examples"></div>
             <div class="mini-challenge">
-              <span>AI SPEAKING COACH</span>
+              <span>SPEAKING CHECK</span>
               <p class="coach-guide">기준 문장을 자연스럽게 따라 말해보세요.</p>
               <blockquote id="assessmentTarget"></blockquote>
               <button id="recordButton" type="button"><i></i><span>내 목소리 녹음</span></button>
@@ -413,23 +401,10 @@
     </main>
   </div>
 
-  <dialog id="importDialog">
-    <form method="dialog" id="importForm">
-      <button class="dialog-close" id="closeImportDialog" type="button" aria-label="닫기">×</button>
-      <span class="comparison-badge">ADD A SOURCE</span>
-      <h2>학습할 기사 링크를 넣어주세요.</h2>
-      <p>News in Levels의 Level 1, 2, 3 링크를 인식해 하나의 학습 코스로 묶습니다.</p>
-      <label>기사 URL<input id="articleUrl" type="url" placeholder="https://www.newsinlevels.com/products/...-level-1/" required /></label>
-      <div class="dialog-note">현재 MVP에서는 링크를 로컬 라이브러리에 저장합니다. 자동 본문·음성 분석은 다음 단계의 서버 기능으로 연결됩니다.</div>
-      <button class="primary wide" value="default" type="submit">라이브러리에 추가</button>
-      <p class="dialog-status" id="dialogStatus"></p>
-    </form>
-  </dialog>
-
   <dialog class="dictionary-dialog" id="dictionaryDialog">
     <form method="dialog">
       <button class="dialog-close" type="submit" aria-label="닫기">×</button>
-      <span class="comparison-badge">WORD LAB · BETA</span>
+      <span class="comparison-badge">WORD LAB</span>
       <h2 id="dictionaryWord">word</h2>
       <span class="part-of-speech" id="dictionaryPartOfSpeech">품사 확인 중</span>
       <p class="dictionary-pronunciation" id="dictionaryPronunciation">발음을 불러오는 중…</p>
