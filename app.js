@@ -519,6 +519,92 @@ function vocabularyStorageKey() {
   return profile ? "echoVocabulary:" + encodeURIComponent(profile.email) : "echoVocabulary:guest";
 }
 
+function dictationLogStorageKey() {
+  const profile = loadUserProfile();
+  return profile ? "echoDictationLog:" + encodeURIComponent(profile.email) : "echoDictationLog:guest";
+}
+
+function readJsonObject(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || "{}");
+    return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+function mergeDictationEntries(base, extra) {
+  const merged = { ...base };
+  Object.entries(extra).forEach(([sentence, entry]) => {
+    const current = merged[sentence];
+    if (!current || typeof current !== "object") { merged[sentence] = entry; return; }
+    if (!entry || typeof entry !== "object") return;
+    const tags = { ...(current.tags || {}) };
+    Object.entries(entry.tags || {}).forEach(([tag, count]) => { tags[tag] = Number(tags[tag] || 0) + Number(count || 0); });
+    merged[sentence] = {
+      ...current,
+      best: Math.max(Number(current.best || 0), Number(entry.best || 0)),
+      attempts: Number(current.attempts || 0) + Number(entry.attempts || 0),
+      last: String(current.last || "") >= String(entry.last || "") ? current.last : entry.last,
+      tags
+    };
+  });
+  return merged;
+}
+
+// 예전 전역 받아쓰기 기록을 게스트 키로 한 번 옮긴다.
+function migrateLegacyDictationLog() {
+  try {
+    if (localStorage.getItem("echoDictationLog") === null) return;
+    const guestKey = "echoDictationLog:guest";
+    localStorage.setItem(guestKey, JSON.stringify(mergeDictationEntries(readJsonObject(guestKey), readJsonObject("echoDictationLog"))));
+    localStorage.removeItem("echoDictationLog");
+  } catch { /* 저장소 접근 실패 시 옮기지 않는다 */ }
+}
+
+const GUEST_DATA_KEYS = ["echoStudyActivity:guest", "echoVocabulary:guest", "echoDictationLog:guest"];
+
+function guestDataExists() {
+  return GUEST_DATA_KEYS.some((key) => Object.keys(readJsonObject(key)).length > 0);
+}
+
+// 한 프로필(또는 게스트)의 활동·단어장·받아쓰기 기록을 다른 이메일 프로필로 합쳐 옮기고 원본 키를 지운다.
+function migrateProfileData(fromSuffix, toEmail) {
+  const toSuffix = encodeURIComponent(toEmail);
+  if (fromSuffix === toSuffix) return false;
+  try {
+    const activityKey = "echoStudyActivity:" + toSuffix;
+    const activity = readJsonObject(activityKey);
+    Object.entries(readJsonObject("echoStudyActivity:" + fromSuffix)).forEach(([date, value]) => {
+      activity[date] = Math.min(100, Math.max(Number(activity[date] || 0), Number(value || 0)));
+    });
+    localStorage.setItem(activityKey, JSON.stringify(activity));
+
+    const vocabKey = "echoVocabulary:" + toSuffix;
+    localStorage.setItem(vocabKey, JSON.stringify({ ...readJsonObject("echoVocabulary:" + fromSuffix), ...readJsonObject(vocabKey) }));
+
+    const dictKey = "echoDictationLog:" + toSuffix;
+    localStorage.setItem(dictKey, JSON.stringify(mergeDictationEntries(readJsonObject(dictKey), readJsonObject("echoDictationLog:" + fromSuffix))));
+
+    ["echoStudyActivity:", "echoVocabulary:", "echoDictationLog:"].forEach((prefix) => localStorage.removeItem(prefix + fromSuffix));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+let toastTimer = 0;
+function showToast(message) {
+  const toast = $("#toast");
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  toast.textContent = message;
+  toast.classList.remove("show");
+  void toast.offsetWidth;
+  toast.classList.add("show");
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
+}
+
 function loadVocabulary() {
   try {
     const value = JSON.parse(localStorage.getItem(vocabularyStorageKey()) || "{}");
@@ -815,7 +901,8 @@ function renderMotivation() {
   if ($("#learnerName")) $("#learnerName").textContent = name;
   if ($("#learnerInitials")) $("#learnerInitials").textContent = name.slice(0, 2).toUpperCase();
   if ($("#authAvatar")) $("#authAvatar").textContent = profile ? name.slice(0, 2).toUpperCase() : "ME";
-  if ($("#authLabel")) $("#authLabel").textContent = profile ? name : "로그인";
+  if ($("#authLabel")) $("#authLabel").textContent = profile ? name : "프로필";
+  $("#authButton")?.setAttribute("aria-label", profile ? "학습 프로필 열기: " + name : "학습 프로필 만들기");
   $("#authButton")?.classList.toggle("signed-in", Boolean(profile));
   if ($("#streakCount")) $("#streakCount").textContent = streak;
   if ($("#sidebarStreak")) $("#sidebarStreak").textContent = streak;
@@ -2318,7 +2405,7 @@ $("#nextSentence").addEventListener("click", () => { currentSentence = (currentS
 var dictationState = null;
 const DICTATION_CONTRACTIONS = { "i'm": "i am", "don't": "do not", "can't": "can not", "cannot": "can not", "it's": "it is", "you're": "you are", "we're": "we are", "they're": "they are", "isn't": "is not", "aren't": "are not", "won't": "will not", "i'll": "i will", "i've": "i have", "i'd": "i would", "that's": "that is", "there's": "there is", "what's": "what is", "let's": "let us", "didn't": "did not", "doesn't": "does not", "wasn't": "was not", "weren't": "were not", "haven't": "have not", "hasn't": "has not", "couldn't": "could not", "wouldn't": "would not", "shouldn't": "should not", "he's": "he is", "she's": "she is", "we'll": "we will", "you'll": "you will", "they'll": "they will" };
 const DICTATION_ARTICLES = new Set(["a", "an", "the"]);
-const DICTATION_LOG_KEY = "echoDictationLog";
+migrateLegacyDictationLog();
 
 function dictationSessionKey() {
   return `${currentContentMode}|${currentLevel}|${lessons().map((lesson) => lesson.sentence).join("|")}`;
@@ -2535,7 +2622,7 @@ function dictationDiffMarkup(ops) {
 
 function saveDictationLog(sentence, score, tags) {
   try {
-    const log = JSON.parse(localStorage.getItem(DICTATION_LOG_KEY) || "{}");
+    const log = JSON.parse(localStorage.getItem(dictationLogStorageKey()) || "{}");
     const entry = log[sentence] || { best: 0, attempts: 0, tags: {} };
     entry.best = Math.max(entry.best, score);
     entry.attempts += 1;
@@ -2544,7 +2631,7 @@ function saveDictationLog(sentence, score, tags) {
     log[sentence] = entry;
     const keys = Object.keys(log);
     if (keys.length > 300) keys.sort((a, b) => String(log[a].last).localeCompare(String(log[b].last))).slice(0, keys.length - 300).forEach((key) => delete log[key]);
-    localStorage.setItem(DICTATION_LOG_KEY, JSON.stringify(log));
+    localStorage.setItem(dictationLogStorageKey(), JSON.stringify(log));
   } catch { /* 기록 저장 실패는 학습 흐름을 막지 않는다 */ }
 }
 
@@ -2732,14 +2819,53 @@ $("#continueLearning")?.addEventListener("click", () => {
   $(".workspace-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
+function setAuthFieldError(input, message) {
+  const error = $("#" + input.id + "Error");
+  if (message) input.setAttribute("aria-invalid", "true");
+  else input.removeAttribute("aria-invalid");
+  if (error) {
+    error.textContent = message;
+    error.hidden = !message;
+  }
+}
+
+function updateAuthEmailNote() {
+  const saved = loadUserProfile();
+  const typed = $("#authEmail").value.trim().toLowerCase();
+  $("#authEmailNote").hidden = !saved || !typed || typed === saved.email;
+}
+
+function showAuthLeaveConfirm(show) {
+  $("#authLeaveConfirm").hidden = !show;
+  $("#authFormFields").hidden = show;
+  if (show) $("#authLeaveConfirmButton").focus();
+  else $("#signOutButton").focus();
+}
+
 function openAuthDialog() {
   const profile = loadUserProfile();
   $("#authName").value = profile?.name || "";
   $("#authEmail").value = profile?.email || "";
+  setAuthFieldError($("#authName"), "");
+  setAuthFieldError($("#authEmail"), "");
   $("#authStatus").textContent = "";
   $("#signOutButton").hidden = !profile;
+  $("#authSubmit").textContent = profile ? "저장" : "프로필 만들기";
+  $("#authSubmit").setAttribute("aria-label", profile ? "프로필 저장" : "프로필 만들기");
+  $("#authMigrateRow").hidden = Boolean(profile) || !guestDataExists();
+  $("#authMigrate").checked = true;
+  $("#authLeaveConfirm").hidden = true;
+  $("#authFormFields").hidden = false;
+  updateAuthEmailNote();
   $("#authDialog").showModal();
   setTimeout(() => $("#authName").focus(), 0);
+}
+
+// 프로필이 바뀐 뒤 프로필별 데이터에 의존하는 화면을 다시 그린다.
+function refreshProfileViews() {
+  renderMotivation();
+  renderReviewQueue();
+  if (!$("#vocabularySection")?.hidden) renderVocabularySection();
 }
 
 $("#authButton")?.addEventListener("click", openAuthDialog);
@@ -2750,23 +2876,45 @@ $("#authDialog")?.addEventListener("click", (event) => {
 $("#authDialog")?.addEventListener("close", () => {
   $("#authStatus").textContent = "";
 });
+["#authName", "#authEmail"].forEach((selector) => {
+  $(selector)?.addEventListener("input", (event) => setAuthFieldError(event.target, ""));
+});
+$("#authEmail")?.addEventListener("input", updateAuthEmailNote);
 $("#authForm")?.addEventListener("submit", (event) => {
   event.preventDefault();
-  const name = $("#authName").value.trim().slice(0, 20);
-  const email = $("#authEmail").value.trim().toLowerCase().slice(0, 120);
-  if (!name || !email || !$("#authEmail").checkValidity()) {
-    $("#authStatus").textContent = "이름과 올바른 이메일 주소를 확인해 주세요.";
+  const nameInput = $("#authName");
+  const emailInput = $("#authEmail");
+  const name = nameInput.value.trim().slice(0, 20);
+  const email = emailInput.value.trim().toLowerCase().slice(0, 120);
+  const nameMessage = name ? "" : "이름을 입력해 주세요.";
+  const emailMessage = !email ? "이메일을 입력해 주세요." : !emailInput.checkValidity() ? "올바른 이메일 주소를 입력해 주세요." : "";
+  setAuthFieldError(nameInput, nameMessage);
+  setAuthFieldError(emailInput, emailMessage);
+  if (nameMessage || emailMessage) {
+    $("#authStatus").textContent = "입력한 내용을 확인해 주세요.";
+    (nameMessage ? nameInput : emailInput).focus();
     return;
   }
+  const previous = loadUserProfile();
+  const isNew = !previous;
+  const emailChanged = Boolean(previous) && previous.email !== email;
+  const migrateGuest = isNew && !$("#authMigrateRow").hidden && $("#authMigrate").checked;
   localStorage.setItem("echoUserProfile", JSON.stringify({ name, email }));
   localStorage.removeItem("echoLearnerName");
-  renderMotivation();
+  let migrated = false;
+  if (migrateGuest) migrated = migrateProfileData("guest", email);
+  else if (emailChanged) migrated = migrateProfileData(encodeURIComponent(previous.email), email);
+  refreshProfileViews();
   $("#authDialog").close("login");
+  showToast((isNew ? "프로필을 만들었어요" : "저장했어요") + (migrated ? (isNew ? ". 학습 기록을 옮겼어요" : ". 기록을 새 이메일로 옮겼어요") : ""));
 });
-$("#signOutButton")?.addEventListener("click", () => {
+$("#signOutButton")?.addEventListener("click", () => showAuthLeaveConfirm(true));
+$("#authLeaveCancel")?.addEventListener("click", () => showAuthLeaveConfirm(false));
+$("#authLeaveConfirmButton")?.addEventListener("click", () => {
   localStorage.removeItem("echoUserProfile");
-  renderMotivation();
+  refreshProfileViews();
   $("#authDialog").close("logout");
+  showToast("게스트로 전환했어요");
 });
 
 $("#speakWordButton")?.addEventListener("click", () => {

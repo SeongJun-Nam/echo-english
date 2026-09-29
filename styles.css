@@ -2527,3 +2527,47 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 }
 
 #recordButton { white-space: nowrap; }
+
+/* 학습 프로필 대화상자·토스트 */
+.field-error { display: block; margin-top: 6px; color: #b3402f; font-size: 11px; font-weight: 700; line-height: 1.4; }
+.field-error[hidden] { display: none; }
+.auth-dialog input[aria-invalid="true"] { border-color: #b3402f; box-shadow: 0 0 0 3px rgba(179, 64, 47, .12); }
+.auth-dialog .auth-migrate { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 12px; border-radius: 10px; background: #eff4ec; font-size: 12px; cursor: pointer; }
+.auth-dialog .auth-migrate[hidden] { display: none; }
+.auth-dialog .auth-migrate input { width: 18px; height: 18px; margin: 0; flex: none; padding: 0; }
+.auth-confirm { margin-top: 16px; padding: 14px; border-radius: 12px; background: #fff7f5; border: 1px solid #eadedb; }
+.auth-confirm[hidden], #authFormFields[hidden] { display: none; }
+.auth-confirm p { margin: 0; color: #5f4a46; font-size: 12px; line-height: 1.6; }
+.auth-confirm .auth-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.auth-confirm .secondary { min-height: 46px; border: 1px solid var(--line); border-radius: 11px; background: #fff; color: var(--green); font-size: 12px; font-weight: 800; cursor: pointer; }
+.auth-confirm .auth-signout { background: #a25b51; border-color: #a25b51; color: #fff; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  z-index: 1000;
+  max-width: calc(100vw - 32px);
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: #1f2d29;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(20, 31, 28, .28);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 12px);
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
+}
+.toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+.touch-mobile .toast { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+@media (prefers-reduced-motion: reduce) {
+  .toast { transition: none; transform: translate(-50%, 0); }
+}
+.auth-signout[hidden] + .primary { grid-column: 1 / -1; }
+.field-note { display: block; margin-top: 6px; color: #63706b; font-size: 11px; font-weight: 600; line-height: 1.4; }
+.field-note[hidden] { display: none; }
