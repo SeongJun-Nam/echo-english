@@ -434,3 +434,4 @@
 - 배포: `npx.cmd wrangler pages deploy pages-dist --project-name echo-english --branch main --commit-hash 7b09c92` (wrangler 4.144.0). Preview `https://93bb2ecd.echo-english-db6.pages.dev`, 운영 `https://echo-english-db6.pages.dev`.
 - 원격 검증: 두 주소 HTTP 200, 캐시 버전 `20260930-quality-3`, `.greeting-name`·`학습 프로필` 반영, `importDialog` 없음, 원격 styles.css에 Phase 4 블록, app.js에 `migrateProfileData` 확인.
 - push: 저장소에 원격(remote)이 설정되어 있지 않아 push 불가. gh CLI는 `SeongJun-Nam` 계정으로 로그인되어 있으나 이 앱의 GitHub 저장소는 없음 → 새 저장소 생성 여부·공개 범위를 사용자에게 확인.
+- push: 사용자가 GitHub 저장소 생성·push를 취소함(2026-10-07). 원격 없이 로컬 커밋만 유지.
