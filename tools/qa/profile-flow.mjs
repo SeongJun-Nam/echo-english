@@ -42,8 +42,10 @@ r.check('11 nothing was saved by failed submits', (await b.ev("localStorage.getI
 await b.ev("document.querySelector('#authDialog').close(); true");
 
 // --- guest learns, then creates a profile with migration ---
+await b.click('#homeStart'); await sleep(200);
 await b.ev("document.querySelector('#sessionTyped').value = 'hello'; document.querySelector('#sessionTyped').dispatchEvent(new Event('input', { bubbles: true })); true");
 await finishSentence('diff');
+await b.click('#sessionHome'); await sleep(200);
 const kg = await keys();
 r.check('12 guest has activity + session + review keys', JSON.stringify(kg) === JSON.stringify(['echoReview:guest', 'echoSession:guest', 'echoStudyActivity:guest']), JSON.stringify(kg));
 const reviewGuest = await ls('echoReview:guest');

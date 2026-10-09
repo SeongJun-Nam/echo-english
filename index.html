@@ -21,20 +21,10 @@
 <body>
   <div class="app-shell">
     <main>
-      <header class="topbar">
-        <div>
-          <p class="eyebrow" id="todayLabel">TODAY</p>
-          <h1>안녕하세요, <span class="greeting-name"><span id="learnerGreeting">학습자</span>님</span> 👋</h1>
-          <p class="topbar-subtitle">오늘도 짧게 듣고 말하며 영어 감각을 이어가요.</p>
-        </div>
+      <header class="app-bar" id="appBar">
+        <div class="app-bar-brand"><b>Echo</b><span>오늘도 한 레슨</span></div>
         <div class="top-actions">
-          <div class="daily-progress" aria-label="오늘 학습 진도">
-            <span>오늘의 목표</span>
-            <strong><span id="completedCount">1</span> / 4</strong>
-            <div class="progress-track"><i id="topProgress"></i></div>
-          </div>
-          <button class="add-button" id="continueLearning" type="button">이어서 학습 →</button>
-          <button class="vocab-review-button" id="vocabReviewButton" type="button">단어 복습</button>
+          <button class="ls-icon-btn" id="homeSettings" type="button" aria-label="학습 설정" aria-haspopup="dialog" aria-controls="settingsSheet">⚙</button>
           <button class="auth-button" id="authButton" type="button" aria-haspopup="dialog" aria-controls="authDialog">
             <span class="auth-avatar" id="authAvatar">ME</span>
             <span id="authLabel">프로필</span>
@@ -47,14 +37,43 @@
         <button id="copyRunCommand" type="button">실행 명령 복사</button>
       </div>
 
-      <section class="learning-session" id="learningSession" aria-labelledby="sessionTitle" tabindex="-1">
+      <section class="home" id="homeView" aria-label="홈">
+        <div class="home-grid">
+          <div class="home-col">
+            <div class="home-hello">
+              <span class="muted" id="todayLabel">TODAY</span>
+              <h1>안녕하세요, <span class="greeting-name"><span id="learnerGreeting">학습자</span>님</span></h1>
+            </div>
+            <article class="today-card" id="todayCard" aria-labelledby="todayTitle">
+              <span class="today-label" id="todayKicker">오늘의 레슨</span>
+              <h2 id="todayTitle">레슨을 불러오는 중…</h2>
+              <p class="today-meta" id="todayMeta"></p>
+              <button class="today-cta" id="homeStart" type="button">레슨 시작</button>
+            </article>
+            <button class="home-ghost" id="homePick" type="button" aria-haspopup="dialog" aria-controls="lessonSheet">다른 레슨 고르기</button>
+          </div>
+          <div class="home-col">
+            <section class="home-panel" id="streakPanel" aria-labelledby="streakTitle">
+              <div class="home-panel-row"><h2 id="streakTitle">연속 학습</h2><b id="streakSummary">0일째</b></div>
+              <div class="wk-track" id="weekTrack" aria-label="이번 주 학습 기록"></div>
+            </section>
+            <section class="home-panel" id="reviewPanel" aria-labelledby="reviewTitle" hidden>
+              <div class="home-panel-row"><h2 id="reviewTitle">오늘 복습 · <span id="reviewCount">0</span>개</h2></div>
+              <div class="review-list" id="reviewList"></div>
+            </section>
+            <button class="ls-textlink" id="homeVocab" type="button" hidden>단어장 열기</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="learning-session" id="learningSession" aria-labelledby="sessionTitle" tabindex="-1" hidden>
         <header class="ls-top">
+          <button class="ls-icon-btn" id="sessionHome" type="button" aria-label="홈으로">←</button>
           <div class="ls-title">
             <h2 id="sessionTitle">레슨을 불러오는 중…</h2>
             <p id="sessionProgress">문장 1 / 5</p>
           </div>
-          <button class="ls-link" id="sessionPickLesson" type="button">레슨 고르기 ↓</button>
-          <button class="ls-icon-btn" id="sessionSettings" type="button" aria-label="학습 설정" hidden>⚙</button>
+          <button class="ls-icon-btn" id="sessionSettings" type="button" aria-label="학습 설정" aria-haspopup="dialog" aria-controls="settingsSheet">⚙</button>
         </header>
         <div class="ls-steps-wrap">
           <ol class="ls-steps" id="sessionSteps" aria-label="학습 4단계">
@@ -71,7 +90,7 @@
         </div>
       </section>
 
-      <div class="ls-below" id="sessionBelow">
+      <div class="ls-below" id="sessionBelow" hidden>
         <button class="ls-textlink" id="sessionTools" type="button">연습 도구 · 쉐도잉, 받아쓰기, 레벨 비교</button>
       </div>
 
@@ -86,6 +105,7 @@
               <button type="button" data-tool="compare" aria-pressed="false">레벨 비교</button>
               <button type="button" data-tool="shadow" aria-pressed="false">연속 쉐도잉</button>
               <button type="button" data-tool="dictation" aria-pressed="false">받아쓰기</button>
+              <button type="button" data-tool="audio" aria-pressed="false" hidden>기사 원음</button>
             </div>
             <button class="ls-link" id="practiceBack" type="button">세션으로 돌아가기</button>
           </div>
@@ -105,6 +125,13 @@
             <article><span>LEVEL 3 · ADVANCED</span><p>Efforts include developing biopolymer-based <mark>alternatives</mark>.</p><small>명사화로 정보 밀도를 높인 표현</small></article>
           </div>
           <div class="swap-note" id="swapNote"><strong>바꿔 말하기 공식</strong><span>find better options</span><b>→</b><span>look for alternatives</span><b>→</b><span>develop alternatives</span></div>
+        </div>
+
+        <div class="view-panel" id="audioView">
+          <div class="audio-panel" id="audioPanel">
+            <iframe id="sourceAudio" title="News in Levels official audio" scrolling="no" frameborder="no" allow="autoplay"></iframe>
+            <p><span>TIP</span> 먼저 화면을 보지 않고 한 번 들어 보세요. 기사 전체 원음이 재생돼요.</p>
+          </div>
         </div>
 
         <div class="view-panel" id="shadowView">
@@ -234,86 +261,9 @@
         </div>
       </section>
 
-      <section class="hero-grid" id="learn">
-        <article class="source-card">
-          <div class="content-browser">
-            <div class="content-browser-title"><span>CONTENT LIBRARY</span><strong>오늘 학습할 원음 콘텐츠를 골라보세요.</strong></div>
-            <label>카테고리
-              <select id="categorySelect">
-                <option value="all">전체 최신</option>
-                <option value="news">시사</option>
-                <option value="economy">경제</option>
-                <option value="sport">스포츠</option>
-                <option value="health">건강·의학</option>
-                <option value="science">과학·기술</option>
-              </select>
-            </label>
-            <label class="article-select-label">음성 콘텐츠
-              <select id="articleSelect"><option value="">목록을 불러오는 중…</option></select>
-            </label>
-            <button id="refreshCatalog" type="button" aria-label="콘텐츠 목록 새로고침">↻</button>
-          </div>
-          <p class="catalog-status" id="catalogStatus">선택한 Level에 맞는 기사와 음성을 준비하고 있어요.</p>
-          <div class="source-meta">
-            <span class="source-pill">NEWS IN LEVELS</span>
-            <div class="level-picker" role="group" aria-label="뉴스 난이도">
-              <span>LEVEL</span>
-              <button class="active" data-level="1" type="button" aria-pressed="true">1</button>
-              <button data-level="2" type="button" aria-pressed="false">2</button>
-              <button data-level="3" type="button" aria-pressed="false">3</button>
-            </div>
-            <span id="levelDuration">2 MIN</span>
-          </div>
-          <div class="source-heading">
-            <div>
-              <p class="kicker">TODAY'S STORY</p>
-              <h2 id="sourceTitle">Biodegradable tampons</h2>
-              <p id="sourceDescription">일상 표현으로 먼저 익히고, 레벨별 표현 차이와 원음까지 연결해요.</p>
-            </div>
-            <a class="source-link" id="sourceLink" href="https://www.newsinlevels.com/products/biodegradable-tampons-level-1/" target="_blank" rel="noreferrer">Level 1 원문 ↗</a>
-          </div>
-          <div class="audio-panel" id="audioPanel">
-            <iframe id="sourceAudio" title="News in Levels level 1 audio" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/2024816728&color=%2327413b&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false"></iframe>
-            <div class="no-source-audio" id="noSourceAudio" hidden><span>♪</span><strong>이 기사에는 공식 음성 트랙이 없습니다.</strong><small>전체 문장은 재생성 음성으로 계속 학습할 수 있어요.</small></div>
-            <p><span>TIP</span> 먼저 화면을 보지 않고 한 번 들어보세요. <b id="sourceSentenceCount">전체 5문장</b>을 학습과 쉐도잉에서 빠짐없이 연습합니다.</p>
-          </div>
-        </article>
-
-        <aside class="route-card" id="progress">
-          <section class="momentum-card" aria-labelledby="momentumTitle">
-            <div class="momentum-head">
-              <div>
-                <p class="kicker">MY LEARNING RHYTHM</p>
-                <h2 id="momentumTitle"><span id="streakCount">0</span>일 연속 학습 중 🔥</h2>
-              </div>
-              <span class="xp-pill"><b id="weeklyXp">0</b> XP</span>
-            </div>
-            <p class="motivation-copy" id="motivationCopy">첫 학습을 시작하면 나만의 리듬이 기록돼요.</p>
-            <div class="week-track" id="weekTrack" aria-label="이번 주 학습 기록"></div>
-            <div class="weekly-goal">
-              <span>이번 주 목표</span>
-              <strong><b id="weeklyCount">0</b> / 5일</strong>
-              <div><i id="weeklyProgress"></i></div>
-            </div>
-          </section>
-          <div class="route-head">
-            <p class="kicker">TODAY'S ROUTE</p>
-            <span id="routePercent">25%</span>
-          </div>
-          <div class="route-line"><i id="routeLine"></i></div>
-          <ol class="route-list">
-            <li data-step="0"><button type="button"><span>1</span><div><strong>듣기</strong><small>자막 없이 소리부터 잡기</small></div><em></em></button></li>
-            <li data-step="1"><button type="button"><span>2</span><div><strong>확인</strong><small>문장·덩어리 확인하기</small></div><em></em></button></li>
-            <li data-step="2"><button type="button"><span>3</span><div><strong>소리</strong><small>연결·약화·리듬 듣기</small></div><em></em></button></li>
-            <li data-step="3"><button type="button"><span>4</span><div><strong>말하기</strong><small>따라 말하고 비교하기</small></div><em></em></button></li>
-          </ol>
-        </aside>
-      </section>
-
-
-
       <section class="vocabulary-section" id="vocabularySection" hidden>
         <div class="vocabulary-head">
+          <button class="ls-link" id="closeVocabulary" type="button">닫기</button>
           <div><p class="kicker">WORD LAB · REVIEW</p><h2>학습을 끝낸 뒤, 오늘의 모르는 단어를 복습해요.</h2><p>카드를 눌러 뜻을 확인하고, 다시 보기 또는 알았어요로 기억을 정리하세요.</p></div>
           <label>저장 날짜<select id="vocabularyDateSelect"></select></label>
         </div>
@@ -330,6 +280,90 @@
       </footer>
     </main>
   </div>
+
+  <dialog class="sheet-dialog" id="lessonSheet" aria-labelledby="lessonSheetTitle">
+    <div class="sheet-inner">
+      <div class="sheet-head">
+        <h2 id="lessonSheetTitle">다른 레슨 고르기</h2>
+        <button class="ls-icon-btn" id="closeLessonSheet" type="button" aria-label="닫기">×</button>
+      </div>
+      <div class="seg" id="sheetModeSeg" role="group" aria-label="학습 콘텐츠 종류">
+        <button type="button" data-mode="daily" aria-pressed="false">일상 회화</button>
+        <button type="button" data-mode="news" aria-pressed="false">뉴스 원문</button>
+      </div>
+      <div class="seg sheet-levels" role="group" aria-label="레벨">
+        <button data-level="1" type="button" aria-pressed="true">Level 1</button>
+        <button data-level="2" type="button" aria-pressed="false">Level 2</button>
+        <button data-level="3" type="button" aria-pressed="false">Level 3</button>
+      </div>
+      <div class="sheet-section" id="sheetNews">
+        <div class="sheet-field-row">
+          <label class="sheet-field">카테고리
+            <select id="categorySelect">
+              <option value="all">전체 최신</option>
+              <option value="news">시사</option>
+              <option value="economy">경제</option>
+              <option value="sport">스포츠</option>
+              <option value="health">건강·의학</option>
+              <option value="science">과학·기술</option>
+            </select>
+          </label>
+          <button class="ls-icon-btn" id="refreshCatalog" type="button" aria-label="콘텐츠 목록 새로고침">↻</button>
+        </div>
+        <div class="lesson-list" id="sheetArticleList" role="group" aria-label="뉴스 레슨 목록"></div>
+        <select id="articleSelect" hidden aria-hidden="true" tabindex="-1"><option value="">목록을 불러오는 중…</option></select>
+        <p class="catalog-status" id="catalogStatus">선택한 Level에 맞는 기사를 준비하고 있어요.</p>
+        <a class="sheet-source" id="sourceLink" href="https://www.newsinlevels.com/" target="_blank" rel="noreferrer">원문 보기 ↗</a>
+      </div>
+      <div class="sheet-section" id="sheetDaily" hidden>
+        <div class="seg sheet-tabs" id="dailyCategoryTabs" role="group" aria-label="일상 회화 카테고리">
+          <button type="button" data-category="daily">일상 회화</button>
+          <button type="button" data-category="verbs">기본동사</button>
+          <button type="button" data-category="listening">듣기 속도</button>
+        </div>
+        <div class="sheet-dates-wrap">
+          <span class="sheet-label">다른 날짜 콘텐츠</span>
+          <div class="sheet-dates" id="dailyDateList"></div>
+        </div>
+        <div class="lesson-list" id="dailyPackGrid" role="group" aria-label="일상 회화 레슨 목록"></div>
+        <p class="catalog-status daily-refresh-status" id="dailyRefreshStatus">오늘의 일상 회화를 확인하는 중…</p>
+        <p class="sheet-source">출처 <b id="dailyLicenseName">Mozilla Common Voice</b> · <span id="dailyLicenseType">CC0</span> · <a id="dailyLicenseLink" href="#" target="_blank" rel="noreferrer">출처 확인 ↗</a></p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="sheet-dialog" id="settingsSheet" aria-labelledby="settingsSheetTitle">
+    <div class="sheet-inner">
+      <div class="sheet-head">
+        <h2 id="settingsSheetTitle">학습 설정</h2>
+        <button class="ls-icon-btn" id="closeSettingsSheet" type="button" aria-label="닫기">×</button>
+      </div>
+      <section class="sheet-card" aria-labelledby="ttsLabel">
+        <span class="sheet-label" id="ttsLabel">읽어 주는 목소리</span>
+        <strong id="ttsVoiceName">자연스러운 영어 음성 자동 선택 중</strong>
+        <p class="sheet-note" id="ttsVoiceNote">브라우저가 제공하는 영어 음성 중 가장 자연스러운 후보를 먼저 써요.</p>
+        <select id="ttsVoiceSelect" aria-labelledby="ttsLabel">
+          <option value="auto">Auto · Samantha (US English)</option>
+        </select>
+        <button class="ls-chip-btn" id="ttsPreviewButton" type="button">미리 듣기</button>
+      </section>
+      <section class="sheet-card" aria-labelledby="rateLabel">
+        <span class="sheet-label" id="rateLabel">기본 속도</span>
+        <div class="seg" id="rateSeg" role="group" aria-labelledby="rateLabel">
+          <button type="button" data-rate="0.8" aria-pressed="true">0.8×</button>
+          <button type="button" data-rate="0.9" aria-pressed="false">0.9×</button>
+          <button type="button" data-rate="1" aria-pressed="false">1.0×</button>
+        </div>
+      </section>
+      <section class="sheet-card sheet-toggle">
+        <div>
+          <b id="subsSwitchLabel">듣기 단계에서 자막 숨기기</b>
+          <p class="sheet-note">끄면 듣기 단계가 문장이 보이는 채로 시작해요. 직접 자막을 열어 본 것으로 치지 않아서, 적은 글이 있으면 놓친 단어는 그대로 표시돼요.</p>
+        </div>
+        <button class="switch" id="hideSubsSwitch" type="button" role="switch" aria-checked="true" aria-labelledby="subsSwitchLabel"></button>
+      </section>
+    </div>
+  </dialog>
 
   <dialog class="dictionary-dialog" id="dictionaryDialog">
     <form method="dialog">

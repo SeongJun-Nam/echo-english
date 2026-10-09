@@ -5,8 +5,10 @@ const STUB = "window.__spoken = []; try { speechSynthesis.speak = (u) => { windo
 const state = (b) => b.ev("(() => ({ title: document.querySelector('#sessionTitle').textContent, progress: document.querySelector('#sessionProgress').textContent, step: document.querySelector('#sessionBody').dataset.step, now: document.querySelector('#sessionSteps li.now span')?.textContent, next: document.querySelector('#sessionNext').textContent, body: document.querySelector('#sessionBody').innerText }))()");
 const stored = (b) => b.ev("(() => { const k = Object.keys(localStorage).filter(k => k.startsWith('echoSession:')); return k.length ? { key: k[0], data: JSON.parse(localStorage.getItem(k[0])) } : null; })()");
 async function finishSentence(b, self = 'same') { for (let k = 0; k < 3; k++) await b.click('#sessionNext'); await b.click(`[data-self=${self}]`); await b.click('#sessionNext'); }
-const tabsClear = (b) => b.ev("(() => { const t = document.querySelector('#globalModeTabs'); const top = document.querySelector('#learningSession .ls-top').getBoundingClientRect().top; const sticky = getComputedStyle(t).position === 'sticky'; const limit = sticky ? t.getBoundingClientRect().bottom : 0; return { top: Math.round(top), limit: Math.round(limit), sticky }; })()");
-const REMOVED = ['#sentencesView', '#soundView', '.view-switch', '#recordButton', '#recordedAudio', '#aiFeedback', '#speakButton', '#nextSentence', '#speedButton', '#bookmarkButton', '#dailyShadowPlayer', '#dailyPlaySentence', '#dailySlowListen', '#dailyShadowSentence', '#dailyNextSentence', '#dailyPrevSentence', '#dailySentenceText', '.daily-coach-grid', '#learningCoach', '#soundAutoButton', '#dailySoundHint', '#dailyDifficulty', '#dailyPhraseFocus'];
+const key = async (b, k) => { const code = { Escape: 27 }[k]; await b.send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code: k, windowsVirtualKeyCode: code }); await b.send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: k, windowsVirtualKeyCode: code }); await sleep(250); };
+async function switchMode(b, mode) { await b.click('#homePick'); await sleep(250); await b.click(`#sheetModeSeg [data-mode=${mode}]`); await sleep(1700); await b.ev(STUB); await b.click('#closeLessonSheet'); await sleep(250); }
+const homeInfo = (b) => b.ev("({ home: !document.querySelector('#homeView').hidden && !!document.querySelector('#homeView').offsetParent, session: !document.querySelector('#learningSession').hidden, tools: !document.querySelector('#practiceTools').hidden, kicker: document.querySelector('#todayKicker').textContent, title: document.querySelector('#todayTitle').textContent, meta: document.querySelector('#todayMeta').textContent, btn: document.querySelector('#homeStart').textContent, id: learningSession.id })");
+const REMOVED = ['#sentencesView', '#soundView', '.view-switch', '#recordButton', '#recordedAudio', '#aiFeedback', '#speakButton', '#nextSentence', '#speedButton', '#bookmarkButton', '#dailyShadowPlayer', '#dailyPlaySentence', '#dailySlowListen', '#dailyShadowSentence', '#dailyNextSentence', '#dailyPrevSentence', '#dailySentenceText', '.daily-coach-grid', '#learningCoach', '#soundAutoButton', '#dailySoundHint', '#dailyDifficulty', '#dailyPhraseFocus', '.hero-grid', '.source-card', '.route-card', '.momentum-card', '#globalModeTabs', '#ttsVoicePanel', '#contentModeSwitcher', '#mobileLessonOptionsToggle', '#continueLearning', '#vocabReviewButton', '#routePercent', '#completedCount', '#topProgress', '#dailyConversationPage', '#dailyLevelPicker', '#sourceTitle', '#levelDuration', '#weeklyXp', '.daily-progress', '#completeLessonButton'];
 const text = (b, sel) => b.ev(`document.querySelector(${JSON.stringify(sel)})?.textContent ?? null`);
 const practiceState = (b) => b.ev("({ tools: !document.querySelector('#practiceTools').hidden, session: !document.querySelector('#learningSession').hidden && !!document.querySelector('#learningSession').offsetParent, below: !document.querySelector('#sessionBelow').hidden, active: [...document.querySelectorAll('#practiceTools .view-panel.active')].map((e) => e.id), pressed: [...document.querySelectorAll('.practice-switch [aria-pressed=true]')].map((e) => e.dataset.tool), title: document.querySelector('#practiceTitle').textContent, vis: [...document.querySelectorAll('#practiceTools .view-panel')].filter((e) => e.offsetParent).map((e) => e.id) })");
 const activityTotal = (b) => b.ev("Object.values(loadStudyActivity()).reduce((a, v) => a + Number(v), 0)");
@@ -20,11 +22,18 @@ async function newsRun(width, touch) {
   await b.ev("localStorage.clear(); true");
   await b.open();
   await b.ev(STUB);
+  const h0 = await homeInfo(b);
+  r.check(`${tag}: app opens on home (session + tools hidden) with today's lesson card (${h0.kicker} / ${h0.title} / ${h0.btn})`, h0.home && !h0.session && !h0.tools && /뉴스 원문 · Level 1/.test(h0.kicker) && h0.title.length > 2 && /^5문장 · 약 8분/.test(h0.meta) && h0.btn === '레슨 시작', JSON.stringify(h0));
+  r.check(`${tag}: home streak panel (0 days, 7 circles, today marked), review card hidden, 단어장 hidden`, (await text(b, '#streakSummary')) === '이번 주 0/5일' && await b.ev("document.querySelectorAll('.wk-day').length") === 7 && await b.ev("document.querySelectorAll('.wk-day.today').length") === 1 && await b.ev("document.querySelector('#reviewPanel').hidden && document.querySelector('#homeVocab').hidden"));
+  r.check(`${tag}: home top bar has ⚙ and the profile button`, await b.ev("!!document.querySelector('#homeSettings')?.offsetParent && !!document.querySelector('#authButton')?.offsetParent"));
+  r.check(`${tag}: home layout is ${width >= 761 && !touch ? 'two columns' : 'one column'}`, await b.ev(`(() => { const cols = [...document.querySelectorAll('.home-col')].map((c) => c.getBoundingClientRect()); return ${width >= 761 && !touch} ? cols[1].left > cols[0].right - 2 : cols[1].top >= cols[0].bottom - 2; })()`));
+  await b.click('#homeStart'); await sleep(250);
+  const h1 = await homeInfo(b);
+  r.check(`${tag}: 레슨 시작 -> session view (home hidden)`, !h1.home && h1.session && await b.ev("document.activeElement?.id") === 'sessionStageTitle');
   const sessionTop = await b.ev("document.querySelector('#learningSession').getBoundingClientRect().top + scrollY");
-  r.check(`${tag}: session visible near the top (y=${Math.round(sessionTop)})`, sessionTop < 500, String(sessionTop));
+  r.check(`${tag}: session sits at the top of the page (y=${Math.round(sessionTop)})`, sessionTop < 200, String(sessionTop));
   r.check(`${tag}: removed learning UI is gone (${REMOVED.length} selectors)`, await b.ev(`${JSON.stringify(REMOVED)}.filter((sel) => document.querySelector(sel)).length`) === 0);
   r.check(`${tag}: practice tools hidden by default, session + tools link visible`, await b.ev("document.querySelector('#practiceTools').hidden && !document.querySelector('#sessionBelow').hidden"));
-  r.check(`${tag}: route card current step = 듣기, 25% start`, await b.ev("document.querySelector('.route-list li.current')?.dataset.step") === '0' && await b.ev("document.querySelectorAll('.route-list li.done').length") === 0);
   let s = await state(b);
   r.check(`${tag}: header shows title + 문장 1 / 5`, s.title.length > 2 && /문장 1 \/ 5/.test(s.progress), JSON.stringify(s));
   r.check(`${tag}: step 1 (듣기) current, 4 step names`, s.now === '듣기' && await b.ev("[...document.querySelectorAll('#sessionSteps li span')].map(e => e.textContent).join('·') === '듣기·확인·소리·말하기'"));
@@ -55,6 +64,7 @@ async function newsRun(width, touch) {
   // type a partial answer (reset subsUsed first by reloading the sentence state)
   await b.ev("localStorage.clear(); true");
   await b.open(); await b.ev(STUB);
+  await b.click('#homeStart');
   const typed = 'The European Parliament want find better options';
   await b.ev(`(() => { const t = document.querySelector('#sessionTyped'); t.value = ${JSON.stringify(typed)}; t.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await b.click('#sessionNext');
@@ -105,7 +115,16 @@ async function newsRun(width, touch) {
   await b.ev(`(() => { const t = document.querySelector('#sessionTyped'); t.value = 'they looking'; t.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   const st = await stored(b);
   r.check(`${tag}: stored under echoSession:guest keyed by lesson id`, st && st.key === 'echoSession:guest' && Object.keys(st.data).some((k) => k === 'news|bundled|L1') && Object.values(st.data)[0].idx === 1 && Object.values(st.data)[0].typed === 'they looking' && Object.values(st.data)[0].done.length === 1, JSON.stringify(st));
+  await b.click('#sessionHome'); await sleep(200);
+  let hh = await homeInfo(b);
+  r.check(`${tag}: ← 홈 returns to home, button 이어서 하기 · 2번째 문장 (${hh.btn})`, hh.home && !hh.session && hh.btn === '이어서 하기 · 2번째 문장' && await b.ev("document.activeElement?.id") === 'homeStart');
+  await b.click('#homeStart'); await sleep(200);
+  s = await state(b);
+  r.check(`${tag}: 이어서 하기 resumes at sentence 2 with typed text`, /문장 2 \/ 5/.test(s.progress) && await b.ev("document.querySelector('#sessionTyped').value") === 'they looking');
   await b.open(); await b.ev(STUB);
+  hh = await homeInfo(b);
+  r.check(`${tag}: reload shows home with 이어서 하기 · 2번째 문장`, hh.home && hh.btn === '이어서 하기 · 2번째 문장');
+  await b.click('#homeStart'); await sleep(200);
   s = await state(b);
   r.check(`${tag}: reload resumes at sentence 2 with typed text`, /문장 2 \/ 5/.test(s.progress) && await b.ev("document.querySelector('#sessionTyped').value") === 'they looking');
   await b.click('#sessionNext');
@@ -127,7 +146,6 @@ async function newsRun(width, touch) {
   const sum = await b.ev("({ done: document.querySelector('#sumDone').textContent, missed: document.querySelector('#sumMissed').textContent, chunks: document.querySelector('#sumChunks').textContent, title: document.querySelector('#sessionTitle').textContent, chips: [...document.querySelectorAll('.ls-chip-list span')].map(e => e.textContent), note: document.querySelector('#sessionReviewNote')?.textContent, more: [...document.querySelectorAll('[data-more]')].map(e => e.dataset.more) })");
   r.check(`${tag}: summary counts (${sum.done}, missed ${sum.missed}, chunks ${sum.chunks}) match`, sum.done === '5 / 5' && Number(sum.missed) === missedExpected.length && missedExpected.length > 0 && sum.chunks === '1' && sum.chips.includes(phrase) && missedExpected.every((w) => sum.chips.includes(w)) && sum.title.length > 2 && sum.note === `${missedExpected.length + 1}개가 내일 복습에 들어갔어요.`, JSON.stringify(sum));
   r.check(`${tag}: 더 해 보기 items for news (${sum.more})`, JSON.stringify(sum.more) === JSON.stringify(['audio', 'levels', 'shadow', 'dictation']));
-  r.check(`${tag}: route card reflects the finished session (100%, all done)`, (await text(b, '#routePercent')) === '100%' && await b.ev("document.querySelectorAll('.route-list li.done').length") === 4 && (await text(b, '#completedCount')) === '4');
   const rev = await b.ev("({ key: Object.keys(localStorage).filter((k) => k.startsWith('echoReview:')), tomorrow: tomorrowKey(), today: todayKey(), items: loadReviewItems() })");
   r.check(`${tag}: review stored in echoReview:guest, due tomorrow (${rev.items.length} items)`, JSON.stringify(rev.key) === '["echoReview:guest"]' && rev.items.length === missedExpected.length + 1 && rev.items.every((i) => i.due === rev.tomorrow && i.added === rev.today && i.interval === 1 && i.count === 1 && i.lessonId === 'news|bundled|L1') && rev.items.filter((i) => i.kind === 'chunk').length === 1 && rev.items.find((i) => i.kind === 'chunk').text === phrase && rev.tomorrow > rev.today, JSON.stringify(rev).slice(0, 300));
   await b.click('[data-more=levels]'); await sleep(300);
@@ -148,21 +166,28 @@ async function newsRun(width, touch) {
   ps = await practiceState(b);
   r.check(`${tag}: 더 해 보기 -> 연속 쉐도잉 opens`, JSON.stringify(ps.vis) === '["shadowView"]');
   await b.click('#practiceBack'); await sleep(200);
-  await b.click('[data-more=audio]'); await sleep(200);
-  await b.ev("window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }); true");
-  await b.click('#sessionSecondary'); await sleep(900);
-  r.check(`${tag}: 다른 레슨 고르기 scrolls to lesson selection`, await b.ev("(() => { const t = document.querySelector('.hero-grid').getBoundingClientRect().top; return t >= -4 && t < 450; })()"));
-  await b.open(); await b.ev(STUB);
-  s = await state(b);
-  r.check(`${tag}: reload keeps 레슨 완료 summary`, s.step === 'done' && await b.ev("document.querySelector('#sumMissed').textContent") === String(missedExpected.length));
-  // layout checks
+  await b.click('[data-more=audio]'); await sleep(300);
+  ps = await practiceState(b);
+  r.check(`${tag}: 더 해 보기 -> 기사 원음 tool (news with audio): only audio panel, player loads on open`, JSON.stringify(ps.vis) === '["audioView"]' && JSON.stringify(ps.pressed) === '["audio"]' && await b.ev("!!document.querySelector('#sourceAudio').getAttribute('src') && document.querySelector('#sourceAudio').getAttribute('src') === document.querySelector('#sourceAudio').dataset.src"));
+  await b.click('#practiceBack'); await sleep(200);
   const lay = await b.ev(`(() => { const d = document.documentElement; return { overflowX: d.scrollWidth - d.clientWidth, minFont: Math.min(...[...document.querySelectorAll('#learningSession *')].filter(e => e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(e => parseFloat(getComputedStyle(e).fontSize))) }; })()`);
-  r.check(`${tag}: no horizontal overflow, min font >= 11 (${lay.minFont})`, lay.overflowX <= 0 && lay.minFont >= 11, JSON.stringify(lay));
-  // restart
-  await b.click('#sessionNext');
+  r.check(`${tag}: summary: no horizontal overflow, min font >= 11 (${lay.minFont})`, lay.overflowX <= 0 && lay.minFont >= 11, JSON.stringify(lay));
+  await b.click('#sessionSecondary'); await sleep(300);
+  r.check(`${tag}: 다른 레슨 고르기 (summary) opens the lesson sheet over the session`, await b.ev("document.querySelector('#lessonSheet').open && !document.querySelector('#learningSession').hidden && document.querySelector('#lessonSheet').contains(document.activeElement)"));
+  await key(b, 'Escape');
+  r.check(`${tag}: Esc closes the sheet and keeps the summary`, await b.ev("!document.querySelector('#lessonSheet').open") && (await state(b)).step === 'done');
+  await b.click('#sessionHome'); await sleep(250);
+  hh = await homeInfo(b);
+  r.check(`${tag}: finished lesson -> home button 다시 하기`, hh.home && hh.btn === '다시 하기');
+  r.check(`${tag}: home streak after one real session: 1일째, today circle done`, /^1일째 · 이번 주 1\/5일$/.test(await text(b, '#streakSummary')) && await b.ev("document.querySelectorAll('.wk-day.today.done').length") === 1);
+  await b.open(); await b.ev(STUB);
+  hh = await homeInfo(b);
+  r.check(`${tag}: reload keeps finished state (home 다시 하기, ${await b.ev('learningSession.done.length')} done)`, hh.btn === '다시 하기' && await b.ev("learningSession.done.length") === 5 && await b.ev("document.querySelector('#sessionBody').dataset.step") === 'done');
+  await b.click('#homeStart'); await sleep(250);
   s = await state(b);
-  r.check(`${tag}: 같은 레슨 다시 resets to sentence 1 (session lists cleared, review kept)`, /문장 1 \/ 5/.test(s.progress) && s.step === '0' && await b.ev("learningSession.done.length === 0 && learningSession.missedWords.length === 0 && learningSession.diffChunks.length === 0") && await b.ev("loadReviewItems().length") === missedExpected.length + 1);
+  r.check(`${tag}: 다시 하기 resets to sentence 1 (session lists cleared, review kept)`, /문장 1 \/ 5/.test(s.progress) && s.step === '0' && await b.ev("learningSession.done.length === 0 && learningSession.missedWords.length === 0 && learningSession.diffChunks.length === 0") && await b.ev("loadReviewItems().length") === missedExpected.length + 1);
   if (width <= 760) {
+    await b.viewport(width, 640);
     await b.ev("window.scrollTo({ top: 0, behavior: 'instant' }); true");
     const geo = await b.ev(`(() => { const f = document.querySelector('.ls-foot'); const fr = f.getBoundingClientRect(); return { pos: getComputedStyle(f).position, bottom: getComputedStyle(f).bottom, footBottom: Math.round(fr.bottom), vh: innerHeight, bodyPad: getComputedStyle(document.querySelector('.ls-body')).paddingBottom }; })()`);
     r.check(`${tag}: sticky foot pinned to viewport bottom while session top is in view (${JSON.stringify(geo)})`, geo.pos === 'sticky' && geo.bottom === '0px' && geo.footBottom <= geo.vh && geo.footBottom >= geo.vh - 2);
@@ -179,12 +204,14 @@ async function dailyRun(width, touch) {
   await b.open();
   await b.ev("localStorage.clear(); true");
   await b.open(); await b.ev(STUB);
-  await b.click('#globalModeTabs [data-mode=daily]');
-  await sleep(1500);
-  await b.ev(STUB);
+  await switchMode(b, 'daily');
+  const dh = await homeInfo(b);
+  r.check(`${tag}: daily lesson on home (${dh.kicker} / ${dh.title} / ${dh.meta})`, dh.home && !dh.session && /일상 회화 · Level 1/.test(dh.kicker) && /^4문장 · 약 6분/.test(dh.meta) && dh.btn === '레슨 시작' && /^daily\|/.test(dh.id), JSON.stringify(dh));
+  r.check(`${tag}: daily mode: no removed learning studio / old selection page`, await b.ev(`${JSON.stringify(REMOVED)}.filter((sel) => document.querySelector(sel)).length`) === 0);
+  await b.click('#homeStart'); await sleep(250);
   let s = await state(b);
-  const vis = await b.ev("({ session: !!document.querySelector('#learningSession').offsetParent, daily: !document.querySelector('#dailyConversationPage').hidden, hero: document.querySelector('.hero-grid').hidden, top: document.querySelector('#learningSession').getBoundingClientRect().top + scrollY })");
-  r.check(`${tag}: session visible in daily mode, hero hidden, near top (${Math.round(vis.top)})`, vis.session && vis.daily && vis.hero && vis.top < 500, JSON.stringify(vis));
+  const vis = await b.ev("({ session: !!document.querySelector('#learningSession').offsetParent, home: !document.querySelector('#homeView').hidden, top: document.querySelector('#learningSession').getBoundingClientRect().top + scrollY })");
+  r.check(`${tag}: session visible in daily mode at the top (${Math.round(vis.top)})`, vis.session && !vis.home && vis.top < 200, JSON.stringify(vis));
   const lessonTitle = await b.ev("levels[currentLevel].title");
   r.check(`${tag}: session follows daily pack (${s.title})`, s.title === lessonTitle && /문장 1 \/ 4/.test(s.progress) || /문장 1 \/ \d+/.test(s.progress) && s.title === lessonTitle, JSON.stringify(s).slice(0, 200));
   const total = await b.ev("lessons().length");
@@ -206,7 +233,7 @@ async function dailyRun(width, touch) {
   r.check(`${tag}: daily summary (${dsum.done}) offers levels/shadow/dictation, no audio`, dsum.done === `${total} / ${total}` && JSON.stringify(dsum.more) === '["levels","shadow","dictation"]');
   await b.click('[data-more=shadow]'); await sleep(300);
   let dps = await practiceState(b);
-  r.check(`${tag}: daily 연속 쉐도잉 opens (only shadow visible, hero hidden, daily source shown)`, dps.tools && !dps.session && JSON.stringify(dps.vis) === '["shadowView"]' && await b.ev("document.querySelector('.hero-grid').hidden && /OPEN SOURCE/.test(document.querySelector('#generatedLevel').textContent) && !document.querySelector('#dailySourcePanel').hidden"));
+  r.check(`${tag}: daily 연속 쉐도잉 opens (only shadow visible, daily source shown)`, dps.tools && !dps.session && JSON.stringify(dps.vis) === '["shadowView"]' && await b.ev("/OPEN SOURCE/.test(document.querySelector('#generatedLevel').textContent) && !document.querySelector('#dailySourcePanel').hidden"));
   await b.ev("window.__spoken.length = 0; true");
   await b.click('#shadowMainAction'); await sleep(500);
   r.check(`${tag}: daily 연속 쉐도잉 starts and speaks (${await text(b, '#shadowPhase')})`, (await b.ev('window.__spoken.length')) >= 1 && (await text(b, '#shadowPhase')) !== '준비');
@@ -214,41 +241,158 @@ async function dailyRun(width, touch) {
   r.check(`${tag}: daily 받아쓰기 via tool switch uses the daily lesson`, await b.ev("Number(document.querySelector('#dictationTotal').textContent) === lessons().length && lessons().some((l) => l.sentence === currentDictationLesson().sentence)"));
   await b.click('[data-tool=compare]'); await sleep(200);
   r.check(`${tag}: daily 레벨 비교 works with daily data (swap note hidden)`, await b.ev("document.querySelectorAll('.level-grid article p').length === 3 && [...document.querySelectorAll('.level-grid article p')].every((p) => p.textContent.length > 8) && document.querySelector('#swapNote').hidden"));
-  await b.click('#globalModeTabs [data-mode=news]'); await sleep(1200);
-  dps = await practiceState(b);
-  r.check(`${tag}: switching mode closes the tools and shows the session`, !dps.tools && dps.session && dps.below);
-  await b.click('#globalModeTabs [data-mode=daily]'); await sleep(1200);
-  await b.ev(STUB);
-  r.check(`${tag}: daily page has no learning studio, keeps selection + license`, await b.ev(`${JSON.stringify(REMOVED)}.filter((sel) => document.querySelector(sel)).length`) === 0 && await b.ev("!!document.querySelector('#dailyPackGrid button') && !!document.querySelector('#dailyLevelPicker button') && !!document.querySelector('#dailyLicenseName') && !!document.querySelector('#dailyDateList')"));
-  await b.click('#sessionNext'); await finishSentence(b);
+  await b.click('#practiceBack'); await sleep(250);
+  await b.click('#sessionHome'); await sleep(250);
+  r.check(`${tag}: practice -> 세션으로 돌아가기 -> ← 홈 shows 다시 하기 (finished daily lesson)`, (await homeInfo(b)).btn === '다시 하기');
+  await switchMode(b, 'news');
+  dps = await homeInfo(b);
+  r.check(`${tag}: switching to news from the sheet: home shows news lesson, no tool/session open (${dps.kicker})`, dps.home && !dps.session && !dps.tools && /뉴스 원문/.test(dps.kicker) && /^news\|/.test(dps.id));
+  await switchMode(b, 'daily');
+  r.check(`${tag}: back to daily: home keeps 다시 하기 for the finished pack`, (await homeInfo(b)).btn === '다시 하기');
+  r.check(`${tag}: lesson sheet keeps daily selection + license (packs, categories, dates, level, source)`, await b.ev("!!document.querySelector('#dailyPackGrid button') && !!document.querySelector('#dailyCategoryTabs button') && !!document.querySelector('#dailyDateList button') && !!document.querySelector('.sheet-levels button') && document.querySelector('#dailyLicenseName').textContent.length > 2 && document.querySelector('#dailyLicenseLink').href.startsWith('http')"));
+  await b.click('#homeStart'); await sleep(200); await finishSentence(b);
   s = await state(b);
-  r.check(`${tag}: 같은 레슨 다시 then one sentence -> sentence 2`, new RegExp(`문장 2 / ${total}`).test(s.progress));
-  // change level -> new lesson id, session restarts at 1
+  r.check(`${tag}: 다시 하기 then one sentence -> sentence 2`, new RegExp(`문장 2 / ${total}`).test(s.progress));
+  // change level / pack through the lesson sheet: home updates, nothing starts
   const idBefore = await b.ev("learningSession.id");
-  await b.click('#dailyLevelPicker [data-level="2"]'); await sleep(300);
-  s = await state(b);
+  await b.click('#sessionHome'); await sleep(250);
+  await b.click('#homePick'); await sleep(250);
+  await b.click('.sheet-levels [data-level="2"]'); await sleep(400);
+  await b.click('#closeLessonSheet'); await sleep(250);
+  let lh = await homeInfo(b);
   const idAfter = await b.ev("learningSession.id");
-  r.check(`${tag}: level change -> different lesson id, sentence 1 (${idBefore} -> ${idAfter})`, idBefore !== idAfter && /문장 1 \//.test(s.progress) && /L2/.test(idAfter));
-  await b.click('#dailyLevelPicker [data-level="1"]'); await sleep(300);
-  s = await state(b);
-  r.check(`${tag}: back to level 1 resumes at sentence 2`, /문장 2 \//.test(s.progress), s.progress);
-  // pack change
-  await b.click('#dailyCategoryTabs [data-category=verbs]'); await sleep(300);
+  r.check(`${tag}: level change in sheet -> new lesson id, home shows Level 2 with 레슨 시작, session not started (${idBefore} -> ${idAfter})`, idBefore !== idAfter && /L2/.test(idAfter) && /Level 2/.test(lh.kicker) && lh.btn === '레슨 시작' && lh.home && !lh.session);
+  await b.click('#homePick'); await sleep(250);
+  await b.click('.sheet-levels [data-level="1"]'); await sleep(400);
+  await b.click('#closeLessonSheet'); await sleep(250);
+  lh = await homeInfo(b);
+  r.check(`${tag}: back to Level 1 -> home resumes at 이어서 하기 · 2번째 문장 (${lh.btn})`, lh.btn === '이어서 하기 · 2번째 문장');
+  await b.click('#homePick'); await sleep(250);
+  await b.click('#dailyCategoryTabs [data-category=verbs]'); await sleep(400);
   const id3 = await b.ev("learningSession.id");
-  r.check(`${tag}: pack change -> new lesson id (${id3})`, id3 !== idBefore && /^daily\|coreverbs\|\d{4}-\d{2}-\d{2}\|L1$/.test(id3));
-  // switch to news and back
-  await b.click('#globalModeTabs [data-mode=news]'); await sleep(1500);
-  const idNews = await b.ev("learningSession.id");
-  const visNews = await b.ev("({ session: !!document.querySelector('#learningSession').offsetParent, hero: !document.querySelector('.hero-grid').hidden })");
-  r.check(`${tag}: switching to news shows hero + session with news id (${idNews})`, /^news\|/.test(idNews) && visNews.session && visNews.hero);
-  // 이어서 학습 button scrolls to session
-  await b.ev("window.scrollTo(0, document.body.scrollHeight); true");
-  await sleep(200);
-  await b.click('#continueLearning'); await sleep(900);
-  const y = await b.ev("Math.round(document.querySelector('#learningSession').getBoundingClientRect().top)");
-  const clr = await tabsClear(b);
-  r.check(`${tag}: session header fully visible below sticky tabs (${JSON.stringify(clr)})`, clr.top >= clr.limit - 1);
-  r.check(`${tag}: 이어서 학습 scrolls session into view (top=${y})`, y >= -4 && y < 200 && await b.ev("document.activeElement?.id") === 'sessionNext');
+  r.check(`${tag}: category change in sheet -> verbs pack id (${id3}), sheet still open`, id3 !== idBefore && /^daily\|coreverbs\|\d{4}-\d{2}-\d{2}\|L1$/.test(id3) && await b.ev("document.querySelector('#lessonSheet').open"));
+  await b.click('#dailyPackGrid button[data-pack=coreverbs]'); await sleep(400);
+  lh = await homeInfo(b);
+  r.check(`${tag}: choosing a pack closes the sheet and returns to home (not started)`, await b.ev("!document.querySelector('#lessonSheet').open") && lh.home && !lh.session && /Daily core verb/.test(lh.title) && lh.btn === '레슨 시작');
+  // 날짜 선택: the date list changes the archive date without closing the sheet
+  await b.click('#homePick'); await sleep(250);
+  const dateBtn = await b.ev("[...document.querySelectorAll('#dailyDateList button')][1]?.dataset.date");
+  await b.click('#dailyDateList button:nth-child(2)'); await sleep(900);
+  r.check(`${tag}: date selection keeps the sheet open and applies the date (${dateBtn})`, await b.ev("document.querySelector('#lessonSheet').open") && await b.ev(`localPacks[selectedLocalPack].dailyDate === ${JSON.stringify(dateBtn)}`));
+  await b.click('#closeLessonSheet'); await sleep(200);
+  r.check(`${tag}: no console exceptions`, b.errors.length === 0, b.errors.join(' | '));
+  await b.close();
+}
+
+async function homeRun(width, touch) {
+  const tag = `home@${width}${touch ? '-touch' : ''}`;
+  const b = await launch({ width, height: 900, touch });
+  await b.open();
+  await b.ev("localStorage.clear(); true");
+  await b.open(); await b.ev(STUB);
+  // --- streak from real activity: finish one sentence in the session, come back home
+  await b.click('#homeStart'); await sleep(200);
+  await b.ev(`(() => { const t = document.querySelector('#sessionTyped'); t.value = 'The European Parliament want find better options'; t.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await finishSentence(b, 'diff');
+  await b.click('#sessionHome'); await sleep(250);
+  r.check(`${tag}: streak panel after a completed sentence: 1일째 and today done`, /^1일째 · 이번 주 1\/5일$/.test(await text(b, '#streakSummary')) && await b.ev("document.querySelectorAll('.wk-day.today.done').length") === 1);
+  r.check(`${tag}: nothing due today -> review card hidden (items are due tomorrow)`, await b.ev("document.querySelector('#reviewPanel').hidden"));
+  // --- streak with seeded days
+  const seeded = await b.ev(`(() => { const y = new Date(); y.setDate(y.getDate() - 1); const a = {}; a[localDateKey(y)] = 10; a[todayKey()] = 10; localStorage.setItem(studyActivityStorageKey(), JSON.stringify(a)); renderMotivation(); const week = weekDateKeys().filter((d) => a[d]).length; return { week, streak: calculateStudyStreak(a), text: document.querySelector('#streakSummary').textContent, done: document.querySelectorAll('.wk-day.done').length }; })()`);
+  r.check(`${tag}: streak panel reflects seeded activity (${seeded.text})`, seeded.streak === 2 && seeded.text === `2일째 · 이번 주 ${seeded.week}/5일` && seeded.done === seeded.week);
+  // --- review card with due items
+  await b.ev(`(() => { const today = todayKey(); const past = '2000-01-01'; const mk = (text, due, kind = 'word') => ({ text, kind, sentence: 's', lessonId: 'x', added: past, due, interval: 1, count: 1 }); localStorage.setItem(reviewStorageKey(), JSON.stringify({ alpha: mk('alpha', past), beta: mk('beta', today), 'gamma delta': mk('gamma delta', today, 'chunk'), epsilon: mk('epsilon', past), zeta: mk('zeta', '2999-01-01') })); renderHome(); })()`);
+  const rc = await b.ev("({ hidden: document.querySelector('#reviewPanel').hidden, count: document.querySelector('#reviewCount').textContent, rows: document.querySelectorAll('.review-row').length, more: document.querySelector('.review-more')?.textContent, buttons: [...document.querySelectorAll('#reviewPanel button')].map((x) => x.textContent), start: !!document.querySelector('#reviewPanel [data-act], #reviewPanel .today-cta') })");
+  r.check(`${tag}: review card: 4 due items (future one excluded), 3 rows + 외 1개, only 듣기 buttons (${JSON.stringify(rc)})`, !rc.hidden && rc.count === '4' && rc.rows === 3 && rc.more === '외 1개' && rc.buttons.every((t) => t === '듣기') && !rc.start);
+  const firstText = await b.ev("document.querySelector('.review-row b').textContent");
+  await b.ev('window.__spoken.length = 0; true');
+  await b.click('.review-row button');
+  const sp = await b.ev('window.__spoken');
+  r.check(`${tag}: review 듣기 speaks the item (${firstText})`, sp.length === 1 && sp[0].text === firstText);
+  // --- vocabulary shortcut only with saved words
+  r.check(`${tag}: 단어장 button hidden without saved words`, await b.ev("document.querySelector('#homeVocab').hidden"));
+  await b.ev(`(() => { localStorage.setItem(vocabularyStorageKey(), JSON.stringify({ tampon: { word: 'tampon', meaning: 'x', savedDates: [todayKey()] } })); renderHome(); })()`);
+  await b.click('#homeVocab'); await sleep(300);
+  r.check(`${tag}: 단어장 opens the vocabulary section and 닫기 hides it`, await b.ev("!document.querySelector('#homeVocab').hidden && !document.querySelector('#vocabularySection').hidden") && await (async () => { await b.click('#closeVocabulary'); return b.ev("document.querySelector('#vocabularySection').hidden"); })());
+  // --- lesson sheet (news)
+  await b.click('#homePick'); await sleep(300);
+  const ls = await b.ev("({ open: document.querySelector('#lessonSheet').open, focusIn: document.querySelector('#lessonSheet').contains(document.activeElement), mode: [...document.querySelectorAll('#sheetModeSeg [aria-pressed=true]')].map((x) => x.dataset.mode), level: [...document.querySelectorAll('.sheet-levels [aria-pressed=true]')].map((x) => x.dataset.level), news: !document.querySelector('#sheetNews').hidden, daily: document.querySelector('#sheetDaily').hidden, items: document.querySelectorAll('#sheetArticleList .lesson-opt').length, sel: document.querySelectorAll('#sheetArticleList [aria-pressed=true]').length, cat: !!document.querySelector('#categorySelect'), refresh: !!document.querySelector('#refreshCatalog') })");
+  r.check(`${tag}: lesson sheet (news): modal, focus inside, 뉴스 원문 + Level 1 pressed, article list with a selected item (${JSON.stringify(ls)})`, ls.open && ls.focusIn && JSON.stringify(ls.mode) === '["news"]' && JSON.stringify(ls.level) === '["1"]' && ls.news && ls.daily && ls.items >= 1 && ls.sel === 1 && ls.cat && ls.refresh);
+  const geoSheet = await b.ev(`(() => { const r = document.querySelector('#lessonSheet').getBoundingClientRect(); return { l: r.left, w: r.width, b: r.bottom, iw: document.documentElement.clientWidth, ih: innerHeight }; })()`);
+  r.check(`${tag}: sheet geometry (${width <= 760 || touch ? 'bottom sheet, full width' : 'centered dialog'}) ${JSON.stringify(geoSheet)}`, width <= 760 || touch ? Math.abs(geoSheet.w - geoSheet.iw) < 2 && geoSheet.b > geoSheet.ih - 4 : geoSheet.l > 100 && geoSheet.w < 700);
+  await key(b, 'Escape');
+  r.check(`${tag}: Esc closes the sheet and focus returns to 다른 레슨 고르기`, await b.ev("!document.querySelector('#lessonSheet').open") && await b.ev("document.activeElement?.id") === 'homePick');
+  await b.click('#homePick'); await sleep(250);
+  await b.ev("document.querySelector('#lessonSheet').dispatchEvent(new MouseEvent('click', { bubbles: true })); true"); await sleep(200);
+  r.check(`${tag}: backdrop click closes the sheet`, await b.ev("!document.querySelector('#lessonSheet').open"));
+  await b.click('#homePick'); await sleep(250);
+  await b.click('.sheet-levels [data-level="2"]'); await sleep(500);
+  const l2 = await b.ev("({ id: learningSession.id, n: lessons().length, pressed: document.querySelector('.sheet-levels [data-level=\"2\"]').getAttribute('aria-pressed') })");
+  r.check(`${tag}: Level 2 in the sheet switches the lesson (${l2.id}, ${l2.n} sentences)`, /L2$/.test(l2.id) && l2.n === 4 && l2.pressed === 'true');
+  await b.click('#sheetArticleList .lesson-opt'); await sleep(500);
+  let hh = await homeInfo(b);
+  r.check(`${tag}: choosing the article closes the sheet, returns home with 4문장 and does not start (${hh.meta})`, await b.ev("!document.querySelector('#lessonSheet').open") && hh.home && !hh.session && /^4문장/.test(hh.meta) && /Level 2/.test(hh.kicker) && hh.btn === '레슨 시작');
+  // --- mode change through the sheet
+  await b.click('#homePick'); await sleep(250);
+  await b.click('#sheetModeSeg [data-mode=daily]'); await sleep(1700); await b.ev(STUB);
+  const dl = await b.ev("({ daily: !document.querySelector('#sheetDaily').hidden, news: document.querySelector('#sheetNews').hidden, packs: document.querySelectorAll('#dailyPackGrid .lesson-opt').length, tabs: document.querySelectorAll('#dailyCategoryTabs button').length, dates: document.querySelectorAll('#dailyDateList button').length, pressed: [...document.querySelectorAll('#sheetModeSeg [aria-pressed=true]')].map((x) => x.dataset.mode) })");
+  r.check(`${tag}: mode 일상 회화 shows packs/categories/dates (${JSON.stringify(dl)})`, dl.daily && dl.news && dl.packs >= 1 && dl.tabs === 3 && dl.dates >= 7 && JSON.stringify(dl.pressed) === '["daily"]');
+  await b.click('#dailyPackGrid .lesson-opt'); await sleep(400);
+  hh = await homeInfo(b);
+  r.check(`${tag}: daily pack pick -> home shows 일상 회화 lesson (${hh.kicker}), not started`, hh.home && !hh.session && /일상 회화 · Level 2/.test(hh.kicker) && hh.btn === '레슨 시작');
+  await switchMode(b, 'news');
+  hh = await homeInfo(b);
+  r.check(`${tag}: back to 뉴스 원문 via the sheet`, /뉴스 원문/.test(hh.kicker));
+  await b.click('#homePick'); await sleep(250);
+  await b.click('.sheet-levels [data-level="1"]'); await sleep(500);
+  await b.click('#closeLessonSheet'); await sleep(250);
+  // --- settings sheet
+  await b.click('#homeSettings'); await sleep(300);
+  const st0 = await b.ev("({ open: document.querySelector('#settingsSheet').open, focusIn: document.querySelector('#settingsSheet').contains(document.activeElement), voice: !!document.querySelector('#ttsVoiceSelect'), preview: !!document.querySelector('#ttsPreviewButton'), note: document.querySelector('#ttsVoiceNote').textContent.length > 10, rates: [...document.querySelectorAll('#rateSeg button')].map((x) => x.textContent), pressed: [...document.querySelectorAll('#rateSeg [aria-pressed=true]')].map((x) => x.dataset.rate), sw: document.querySelector('#hideSubsSwitch').getAttribute('aria-checked'), role: document.querySelector('#hideSubsSwitch').getAttribute('role') })");
+  r.check(`${tag}: settings sheet: voice select + 미리 듣기 + note, speeds 0.8/0.9/1.0 (0.8 active), subtitle switch on (${JSON.stringify(st0)})`, st0.open && st0.focusIn && st0.voice && st0.preview && st0.note && JSON.stringify(st0.rates) === '["0.8×","0.9×","1.0×"]' && JSON.stringify(st0.pressed) === '["0.8"]' && st0.sw === 'true' && st0.role === 'switch');
+  await b.ev('window.__spoken.length = 0; true');
+  await b.click('#ttsPreviewButton');
+  const p08 = (await b.ev('window.__spoken'))[0];
+  await b.click('#rateSeg [data-rate="1"]');
+  await b.click('#ttsPreviewButton');
+  const p10 = (await b.ev('window.__spoken'))[1];
+  r.check(`${tag}: speed 1.0× persists (echoSpeechRate) and speeds up the preview (${p08?.rate.toFixed(2)} -> ${p10?.rate.toFixed(2)})`, (await b.ev("localStorage.getItem('echoSpeechRate')")) === '1' && await b.ev("speechRate") === 1 && p08 && p10 && Math.abs(p10.rate / p08.rate - 1.25) < 0.03);
+  const voiceOptions = await b.ev("document.querySelectorAll('#ttsVoiceSelect option').length");
+  await b.ev(`(() => { const s = document.querySelector('#ttsVoiceSelect'); const o = [...s.options].find((x) => x.value !== 'auto'); if (o) { s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); } })()`);
+  const storedVoice = await b.ev("localStorage.getItem('echoTtsVoice')");
+  r.check(`${tag}: voice choice is stored (options ${voiceOptions}, echoTtsVoice=${storedVoice})`, voiceOptions === 1 ? storedVoice === null || storedVoice === 'auto' : storedVoice !== 'auto');
+  await b.ev(`(() => { const s = document.querySelector('#ttsVoiceSelect'); s.value = 'auto'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await b.click('#hideSubsSwitch');
+  r.check(`${tag}: subtitle switch off persists (echoHideSubs=false)`, (await b.ev("document.querySelector('#hideSubsSwitch').getAttribute('aria-checked')")) === 'false' && (await b.ev("localStorage.getItem('echoHideSubs')")) === 'false');
+  await b.click('#closeSettingsSheet'); await sleep(200);
+  // speed is used by the session play button
+  await b.click('#homeStart'); await sleep(250);
+  await b.ev('window.__spoken.length = 0; true');
+  await b.click('#sessionPlay');
+  const sp1 = (await b.ev('window.__spoken'))[0];
+  r.check(`${tag}: session play uses the saved speed (${sp1?.rate.toFixed(2)} ≈ ${p10?.rate.toFixed(2)})`, sp1 && Math.abs(sp1.rate - p10.rate) < 0.01);
+  // subtitle default off -> 듣기 starts with the sentence visible; typed words still get marked, nothing counted as peeking
+  const lesson0 = await b.ev("lessons()[0].sentence");
+  r.check(`${tag}: with 자막 숨기기 off the 듣기 step shows the sentence (button says 자막 숨기기, not counted as peeking)`, await b.ev("!!document.querySelector('.ls-sentence-shown')") && (await text(b, '#sessionSubs')) === '자막 숨기기' && await b.ev("learningSession.subsUsed") === false && (await state(b)).body.includes(lesson0.split(' ')[0]));
+  await b.ev(`(() => { const t = document.querySelector('#sessionTyped'); t.value = 'hello'; t.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await b.click('#sessionSubs'); await b.click('#sessionSubs');
+  r.check(`${tag}: toggling the visible subtitle does not mark it as used`, await b.ev("learningSession.subsUsed") === false);
+  await b.click('#sessionNext');
+  r.check(`${tag}: typed answer still marks missed words when subtitles were not peeked (${await b.ev("document.querySelectorAll('.ls-miss').length")})`, await b.ev("document.querySelectorAll('.ls-miss').length") > 0);
+  // ⚙ in the session header opens the same sheet; turn the default back on
+  await b.click('#sessionSettings'); await sleep(250);
+  r.check(`${tag}: session ⚙ opens the settings sheet`, await b.ev("document.querySelector('#settingsSheet').open"));
+  await b.click('#hideSubsSwitch');
+  r.check(`${tag}: subtitle default back on`, (await b.ev("localStorage.getItem('echoHideSubs')")) === 'true');
+  await b.click('#closeSettingsSheet'); await sleep(200);
+  await b.click('#sessionNext'); await b.click('#sessionNext'); await b.click('[data-self=same]'); await b.click('#sessionNext');
+  r.check(`${tag}: next sentence hides subtitles again (default on)`, await b.ev("!document.querySelector('.ls-sentence-shown')"));
+  // ← 홈 and Esc on the settings sheet
+  await b.click('#sessionHome'); await sleep(200);
+  await b.click('#homeSettings'); await sleep(250);
+  await key(b, 'Escape');
+  r.check(`${tag}: Esc closes settings, focus returns to ⚙`, await b.ev("!document.querySelector('#settingsSheet').open") && await b.ev("document.activeElement?.id") === 'homeSettings');
+  r.check(`${tag}: removed home-era UI is absent`, await b.ev(`${JSON.stringify(REMOVED)}.filter((sel) => document.querySelector(sel)).length`) === 0);
   r.check(`${tag}: no console exceptions`, b.errors.length === 0, b.errors.join(' | '));
   await b.close();
 }
@@ -259,6 +403,7 @@ async function micRun(width, touch) {
   await b.open();
   await b.ev("localStorage.clear(); true");
   await b.open(); await b.ev(STUB);
+  await b.click('#homeStart');
   for (let k = 0; k < 3; k++) await b.click('#sessionNext');
   await b.click('#sessionRecBtn'); await sleep(900);
   r.check(`${tag}: recording starts (button 녹음 끝내기)`, (await b.ev("document.querySelector('#sessionRecBtn').textContent")).includes('녹음 끝내기') && await b.ev("document.querySelector('#sessionRecBtn').classList.contains('recording')"));
@@ -278,19 +423,18 @@ async function micRun(width, touch) {
 async function narrowRun() {
   const b = await launch({ width: 390, height: 900, touch: false });
   await b.open();
-  await b.ev("window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }); true"); await sleep(200);
-  await b.click('#continueLearning'); await sleep(900);
-  const clr = await tabsClear(b);
-  r.check(`narrow@390 non-touch: session header fully visible (${JSON.stringify(clr)})`, clr.top >= clr.limit - 1);
+  await b.click('#homeStart'); await sleep(250);
+  const top = await b.ev("({ top: Math.round(document.querySelector('#learningSession .ls-top').getBoundingClientRect().top), home: !!document.querySelector('#sessionHome').offsetParent, sticky: getComputedStyle(document.querySelector('.ls-foot')).position })");
+  r.check(`narrow@390 non-touch: session header fully visible at the top, ← 홈 shown, sticky foot (${JSON.stringify(top)})`, top.top >= 0 && top.top < 60 && top.home && top.sticky === 'sticky');
   await b.close();
 }
 
-await newsRun(1280, false);
-await newsRun(390, true);
-await dailyRun(1280, false);
-await dailyRun(390, true);
-await micRun(1280, false);
-await micRun(390, true);
-await narrowRun();
+const only = (process.argv[2] || '').split(',').filter(Boolean);
+const want = (name) => !only.length || only.includes(name);
+if (want('home')) { await homeRun(1280, false); await homeRun(390, true); }
+if (want('news')) { await newsRun(1280, false); await newsRun(390, true); }
+if (want('daily')) { await dailyRun(1280, false); await dailyRun(390, true); }
+if (want('mic')) { await micRun(1280, false); await micRun(390, true); }
+if (want('narrow')) await narrowRun();
 const ok = r.summary();
 process.exit(ok ? 0 : 1);

@@ -6,7 +6,7 @@ await b.open();
 await b.ev("localStorage.clear(); true");
 await b.open();
 await b.ev("window.__spoken = []; speechSynthesis.speak = (u) => { window.__spoken.push(u.text); setTimeout(() => u.onend && u.onend(), 5); }; true");
-await b.click('#sessionTools'); await b.click('[data-tool=dictation]');
+await b.click('#homeStart'); await b.click('#sessionTools'); await b.click('[data-tool=dictation]');
 await sleep(300);
 r.check('1 dictation view opens', await b.ev("document.querySelector('#dictationView').classList.contains('active')"));
 r.check('2 three modes present', await b.ev("document.querySelectorAll('[data-dictation-mode]').length") === 3);
