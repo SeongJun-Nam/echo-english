@@ -29,7 +29,7 @@ const evalJs = async (expression) => {
   return r.result?.result?.value;
 };
 
-const cases = [[1600], [1440], [1280], [1024], [768], [430], [390], [360], [390, { touch: true }], [1440, { daily: true }], [390, { touch: true, daily: true }], [390, { touch: true, sheet: 'lesson' }], [1280, { step: 2 }], [390, { touch: true, sheet: 'settings' }], [1024, { summary: true }]];
+const cases = [[1600], [1440], [1280], [1024], [768], [390, { touch: true, review: true }], [390], [360], [390, { touch: true }], [1440, { daily: true }], [390, { touch: true, daily: true }], [390, { touch: true, sheet: 'lesson' }], [1280, { step: 2 }], [390, { touch: true, sheet: 'settings' }], [1024, { summary: true }]];
 const results = {};
 await send('Page.enable');
 await send('Runtime.enable');
@@ -39,7 +39,7 @@ for (const [width, opts = {}] of cases) {
   for (let i = 0; i < 80; i++) { await sleep(250); try { if (await evalJs("document.readyState === 'complete' && typeof renderLevel === 'function'")) break; } catch {} }
   await sleep(700);
   await evalJs(auditSrc + ';0');
-  const label = `${width}${opts.touch ? ' touch' : ''}${opts.daily ? ' daily' : ''}${opts.sheet ? ' sheet-' + opts.sheet : ''}${opts.tool ? ' tool-' + opts.tool : ''}${opts.step ? ' step-' + opts.step : ''}${opts.summary ? ' summary' : ''}`;
+  const label = `${width}${opts.touch ? ' touch' : ''}${opts.daily ? ' daily' : ''}${opts.sheet ? ' sheet-' + opts.sheet : ''}${opts.tool ? ' tool-' + opts.tool : ''}${opts.step ? ' step-' + opts.step : ''}${opts.summary ? ' summary' : ''}${opts.review ? ' review' : ''}`;
   results[label] = await evalJs(`(async () => {
     const o = ${JSON.stringify(opts)};
     if (o.touch) document.documentElement.classList.add('touch-mobile');
@@ -47,6 +47,7 @@ for (const [width, opts = {}] of cases) {
     const click = (sel) => document.querySelector(sel)?.click();
     if (o.daily) { click('#homePick'); await wait(300); click('#sheetModeSeg [data-mode="daily"]'); await wait(1500); click('#closeLessonSheet'); await wait(300); }
     if (o.step || o.summary || o.tool) { click('#homeStart'); await wait(300); }
+    if (o.review) { const old = '2000-01-01'; const mk = (text, kind, extra) => ({ text, kind, sentence: 'They are looking into using biodegradable materials.', added: old, due: old, interval: 1, count: 1, ...extra }); localStorage.setItem(reviewStorageKey(), JSON.stringify({ 'looking into': mk('looking into', 'chunk', { meaning: '자세히 알아보다 / 검토하다' }), biodegradable: mk('biodegradable', 'word') })); renderHome(); click('#reviewStart'); await wait(300); click('#reviewNext'); await wait(300); }
     if (o.sheet === 'lesson') { click('#homePick'); await wait(400); }
     if (o.sheet === 'settings') { click('#homeSettings'); await wait(400); }
     if (o.step) { for (let i = 0; i < o.step; i++) click('#sessionNext'); await wait(200); }

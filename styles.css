@@ -1089,16 +1089,6 @@ body {
 .dictionary-actions .secondary { border: 1px solid var(--line); background: white; color: var(--green); }
 .dictionary-dialog .dialog-status { margin: 12px 0 0; font-size: 11px; }
 @media (max-width: 520px) { .dictionary-dialog form { padding: 23px 20px; }.dictionary-dialog h2 { font-size: 25px; }.dictionary-actions { grid-template-columns: 1fr; } }
-.review-open-button { width: 100%; margin-top: 10px; border: 0; background: transparent; color: #7257e8; font-size: 11px; font-weight: 700; cursor: pointer; }
-.review-dialog { width: min(520px, calc(100% - 28px)); border: 0; border-radius: 20px; padding: 0; box-shadow: 0 25px 70px rgba(20,31,28,.25); }
-.review-dialog form { padding: 28px; position: relative; }
-.review-dialog h2 { margin: 14px 0 4px; font-size: 25px; }
-.review-count { margin: 0 0 14px; color: var(--muted); font-size: 11px; }
-.review-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
-.review-item strong, .review-item small { display: block; }.review-item strong { color: #7257e8; font-size: 14px; }.review-item small { margin-top: 3px; color: var(--muted); font-size: 11px; line-height: 1.4; }
-.review-item-actions { display: flex; gap: 5px; flex: 0 0 auto; }.review-item-actions button { border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--green); padding: 8px 9px; font-size: 11px; font-weight: 700; cursor: pointer; }.review-item-actions button:last-child { border-color: #7257e8; background: #7257e8; color: white; }
-.review-empty { padding: 18px 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
-@media (max-width: 520px) { .review-dialog form { padding: 23px 20px; }.review-item { align-items: flex-start; flex-direction: column; }.review-item-actions { width: 100%; }.review-item-actions button { flex: 1; } }
 
 .workspace-card {
   background: white;
@@ -1334,7 +1324,7 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 
 /* Phase 4 minimum type scale: no visible text below 11px (labels, pills, counters);
    body-like text (descriptions, status lines, tips, helper text) at 12px. */
-.catalog-status, .audio-panel p, .video-fallback p, .video-caption, .shadow-tip, .daily-source-panel dd, .dictionary-breakdown small, .review-item small, .dialog-note, .level-grid small, .dictionary-dialog .dialog-status, footer { font-size: 12px; }
+.catalog-status, .audio-panel p, .video-fallback p, .video-caption, .shadow-tip, .daily-source-panel dd, .dictionary-breakdown small, .dialog-note, .level-grid small, .dictionary-dialog .dialog-status, footer { font-size: 12px; }
 .runtime-banner span { font-size: 12px; }
 
 /* ===== R1a · Learning session (#learningSession) =====
@@ -1594,3 +1584,20 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .sheet-inner > *, .sheet-card > * { min-width: 0; }
 .sheet-dialog select { width: 100%; max-width: 100%; }
 #audioView .audio-panel iframe { height: 120px; }
+
+/* ===== R3 · 오늘 복습 카드의 시작 버튼과 복습 세션 ===== */
+.review-cta { min-height: 48px; border: 0; border-radius: 14px; background: var(--green); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; }
+.review-cta:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.review-session[hidden] { display: none !important; }
+.rv-bar { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.rv-bar i { display: block; width: 0; height: 100%; border-radius: 99px; background: var(--green); transition: width .2s ease; }
+.rv-item { font-size: 28px; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.rv-item .word-token { padding: 1px 2px; }
+.rv-meaning { color: var(--ink); font-size: 16px; }
+.rv-muted { color: var(--muted); font-size: 13px; }
+.rv-sentence { font-size: 17px; line-height: 1.6; }
+.rv-sentence mark { background: linear-gradient(transparent 62%, color-mix(in srgb, var(--green) 28%, transparent) 62%); color: inherit; padding: 0 1px; border-radius: 3px; }
+.rv-hint { color: var(--muted); font-size: 13px; }
+.rv-choices { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 761px) { .rv-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rv-item { font-size: 34px; } }
+@media (prefers-reduced-motion: reduce) { .rv-bar i { transition: none; } }

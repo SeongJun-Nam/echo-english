@@ -100,9 +100,9 @@ r.check('35 profile data retained after leaving', (await keys()).includes('echoR
 await b.ev(`(() => {
   const g = { 'news|bundled|L1': { idx: 3, step: 0, done: [0, 1, 2], typed: '', subsUsed: false, n: 5, updated: 1 }, 'news|extra|L1': { idx: 0, step: 0, done: [], typed: '', n: 5, updated: 1 } };
   localStorage.setItem('echoSession:guest', JSON.stringify(g));
-  localStorage.setItem('echoReview:guest', JSON.stringify({ wants: { text: 'wants', kind: 'word', sentence: 's', lessonId: 'x', added: '2026-10-01', due: '2026-10-02', interval: 1, count: 2 }, brandnew: { text: 'brandnew', kind: 'word', sentence: 's', lessonId: 'x', added: '2026-10-09', due: '2026-10-10', interval: 1, count: 1 } }));
+  localStorage.setItem('echoReview:guest', JSON.stringify({ wants: { text: 'wants', kind: 'word', sentence: 's', lessonId: 'x', added: '2026-10-01', due: '2026-10-02', interval: 3, count: 2, retired: true }, both: { text: 'both', kind: 'word', sentence: 's', lessonId: 'x', added: '2026-10-01', due: '2026-10-09', interval: 7, count: 1, retired: true }, mixed: { text: 'mixed', kind: 'word', sentence: 's', lessonId: 'x', added: '2026-10-01', due: '2026-10-09', interval: 14, count: 1, retired: true }, brandnew: { text: 'brandnew', kind: 'word', sentence: 's', lessonId: 'x', added: '2026-10-09', due: '2026-10-10', interval: 1, count: 1 } }));
   const t = JSON.parse(localStorage.getItem('echoReview:other%40example.com') || '{}');
-  t.wants = { text: 'wants', kind: 'word', sentence: 's', lessonId: 'y', added: '2026-10-05', due: '2026-10-06', interval: 1, count: 3 };
+  t.wants = { text: 'wants', kind: 'word', sentence: 's', lessonId: 'y', added: '2026-10-05', due: '2026-10-06', interval: 7, count: 3 }; t.both = { text: 'both', kind: 'word', sentence: 's', lessonId: 'y', added: '2026-10-05', due: '2026-10-10', interval: 3, count: 1, retired: true }; t.mixed = { text: 'mixed', kind: 'word', sentence: 's', lessonId: 'y', added: '2026-10-05', due: '2026-10-12', interval: 1, count: 1 };
   localStorage.setItem('echoReview:other%40example.com', JSON.stringify(t));
 })(); true`);
 await submitProfile('새이름', 'other@example.com');
@@ -110,6 +110,7 @@ const merged = await ls('echoSession:other%40example.com');
 const rev = await ls('echoReview:other%40example.com');
 r.check('36 session merge: target lesson entry kept, missing one added', merged['news|bundled|L1'].done.length === 1 && !!merged['news|extra|L1'], JSON.stringify(Object.keys(merged)));
 r.check('37 review merge: duplicate keeps earlier due and sums count, new item added', rev.wants.due === '2026-10-02' && rev.wants.added === '2026-10-01' && rev.wants.count === 5 && !!rev.brandnew, JSON.stringify(rev.wants));
+r.check('37b review merge: larger interval kept, retired only if both retired (wants 7 / both retired / mixed active)', rev.wants.interval === 7 && rev.wants.retired === false && rev.both.retired === true && rev.both.interval === 7 && rev.mixed.retired === false && rev.mixed.interval === 14 && rev.mixed.due === '2026-10-09', JSON.stringify([rev.wants, rev.both, rev.mixed]));
 r.check('38 guest keys cleared after merge', !(await keys()).some((k) => k.endsWith(':guest')));
 await b.ev("localStorage.setItem('echoSession:other%40example.com', '{bad'); localStorage.setItem('echoReview:other%40example.com', '[1'); renderLearningSession(true); true");
 r.check('39 corrupted session/review JSON does not break the session or loadReviewItems', /문장 1 \/ 5/.test(await progress()) && (await b.ev("loadReviewItems().length")) === 0);

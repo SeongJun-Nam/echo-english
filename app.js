@@ -766,7 +766,7 @@ function saveDictionaryWord() {
   localStorage.setItem(vocabularyStorageKey(), JSON.stringify(vocabulary));
   $("#saveWordButton").textContent = "저장됨 · 복습 대기 중";
   $("#dictionaryStatus").textContent = `${Object.keys(vocabulary).length}개 단어가 이 기기에 저장되어 있어요.`;
-  renderReviewQueue();
+  renderHome();
   if (!$("#vocabularySection")?.hidden) renderVocabularySection();
 }
 
@@ -787,7 +787,7 @@ function vocabularyEntriesForDate(date) {
 
 function vocabularyDueEntries() {
   const today = todayKey();
-  return Object.values(loadVocabulary()).filter((entry) => !entry.due || entry.due <= today).sort((a, b) => a.word.localeCompare(b.word));
+  return Object.values(loadVocabulary()).filter((entry) => !entry.retired && (!entry.due || entry.due <= today)).sort((a, b) => a.word.localeCompare(b.word));
 }
 
 function renderVocabularySection() {
@@ -820,37 +820,20 @@ function openVocabularySection() {
   section.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function renderReviewQueue() {
-  const vocabulary = loadVocabulary();
-  const due = vocabularyDueEntries();
-  const list = $("#reviewQueueList");
-  if (!list) return;
-  $("#reviewQueueCount").textContent = `${due.length}개 복습 대기`;
-  $("#vocabCount").textContent = String(Object.keys(vocabulary).length);
-  list.innerHTML = due.length ? due.map((entry) => `
-    <article class="review-item" data-review-word="${escapeHtml(entry.word)}">
-      <div><strong>${escapeHtml(entry.word)}</strong><small>${escapeHtml(entry.partOfSpeech || "품사 정보 없음")} · ${escapeHtml(entry.meaning || "뜻을 다시 확인해 보세요.")}</small></div>
-      <div class="review-item-actions"><button type="button" data-review-action="again">다시</button><button type="button" data-review-action="known">알았어요</button></div>
-    </article>`).join("") : '<p class="review-empty">오늘 복습할 단어가 없어요. 문장에서 새로운 단어를 저장해 보세요.</p>';
-}
-
-function openReviewQueue() {
-  renderReviewQueue();
-  $("#reviewDialog")?.showModal();
-}
-
 function reviewVocabularyWord(word, action) {
   const vocabulary = loadVocabulary();
   const entry = vocabulary[word];
   if (!entry) return;
-  const interval = action === "known" ? Math.min(30, Math.max(2, Number(entry.interval || 1) * 2)) : 1;
-  entry.interval = interval;
-  entry.repetitions = Number(entry.repetitions || 0) + (action === "known" ? 1 : 0);
-  entry.due = dateKeyFromOffset(-interval);
+  const known = action === "known";
+  const result = scheduleReview(entry, known);
+  entry.interval = result.interval;
+  entry.due = result.due;
+  entry.retired = result.retired;
+  entry.repetitions = Number(entry.repetitions || 0) + (known ? 1 : 0);
   entry.updatedAt = new Date().toISOString();
   vocabulary[word] = entry;
   localStorage.setItem(vocabularyStorageKey(), JSON.stringify(vocabulary));
-  renderReviewQueue();
+  renderHome();
 }
 
 function learnerDisplayName() {
@@ -2194,11 +2177,15 @@ function mergeReviewEntries(base, extra) {
     const current = merged[key];
     if (!current || typeof current !== "object") { merged[key] = entry; return; }
     if (!entry || typeof entry !== "object") return;
+    // 같은 항목: 더 이른 복습일과 더 큰 간격(진행)을 남기고 횟수는 더한다. 둘 다 졸업한 경우에만 졸업 상태를 유지한다.
     merged[key] = {
       ...current,
+      meaning: current.meaning || entry.meaning,
       count: Number(current.count || 0) + Number(entry.count || 0),
       due: String(current.due || "9999") <= String(entry.due || "9999") ? current.due : entry.due,
-      added: String(current.added || "9999") <= String(entry.added || "9999") ? current.added : entry.added
+      added: String(current.added || "9999") <= String(entry.added || "9999") ? current.added : entry.added,
+      interval: Math.max(Number(current.interval || 1), Number(entry.interval || 1)),
+      retired: Boolean(current.retired && entry.retired)
     };
   });
   return merged;
@@ -2209,18 +2196,97 @@ function addReviewItems(items, lessonId, sentence) {
   try {
     const key = reviewStorageKey();
     const store = readJsonObject(key);
-    items.forEach(({ text, kind }) => {
+    items.forEach(({ text, kind, meaning }) => {
       const id = String(text).trim().toLowerCase();
       if (!id) return;
       const current = store[id];
       if (current && typeof current === "object") {
-        store[id] = { ...current, count: Number(current.count || 0) + 1 };
+        // 이미 있는 항목을 또 놓치면 횟수를 올리고, 졸업했던 항목은 다시 내일 복습으로 돌려 보낸다.
+        store[id] = { ...current, count: Number(current.count || 0) + 1, ...(meaning && !current.meaning ? { meaning } : {}), ...(current.retired ? { retired: false, interval: 1, due: tomorrowKey() } : {}) };
       } else {
-        store[id] = { text: String(text).trim(), kind, sentence, lessonId, added: todayKey(), due: tomorrowKey(), interval: 1, count: 1 };
+        store[id] = { text: String(text).trim(), kind, sentence, lessonId, added: todayKey(), due: tomorrowKey(), interval: 1, count: 1, ...(meaning ? { meaning } : {}) };
       }
     });
     localStorage.setItem(key, JSON.stringify(store));
   } catch { /* 저장소를 쓸 수 없으면 복습 목록에 넣지 못한다 */ }
+}
+
+// ---- 복습 일정: 다시 볼래요 -> 내일(간격 1), 기억났어요 -> 1 → 3 → 7 → 14일, 14일 뒤에도 기억나면 졸업(retired) ----
+const REVIEW_STEPS = [1, 3, 7, 14];
+const REVIEW_MAX_INTERVAL = 30;
+const REVIEW_SESSION_MAX = 10;
+const GENERIC_CHUNK_MEANING = "기사 문맥에서 이 덩어리의 쓰임을 확인해 보세요.";
+
+function dateKeyAfter(days) {
+  const next = new Date();
+  next.setDate(next.getDate() + days);
+  return localDateKey(next);
+}
+
+function scheduleReview(entry, known) {
+  if (!known) return { interval: 1, due: dateKeyAfter(1), retired: false };
+  const current = Number(entry.interval || 1);
+  const next = REVIEW_STEPS.find((step) => step > current);
+  if (next === undefined) return { interval: Math.min(REVIEW_MAX_INTERVAL, current), due: entry.due || todayKey(), retired: true };
+  return { interval: Math.min(REVIEW_MAX_INTERVAL, next), due: dateKeyAfter(Math.min(REVIEW_MAX_INTERVAL, next)), retired: false };
+}
+
+// 오늘 복습할 항목: 복습 저장소(놓친 단어·덩어리)와 사전에서 저장한 단어를 한 목록으로 합친다.
+function dueReviewItems() {
+  const today = todayKey();
+  const stored = loadReviewItems()
+    .filter((item) => !item.retired && String(item.due || "") <= today)
+    .map((item) => ({
+      source: "review",
+      key: String(item.text).trim().toLowerCase(),
+      text: item.text,
+      kind: item.kind === "chunk" ? "chunk" : "word",
+      label: item.kind === "chunk" ? "덩어리" : "단어",
+      reason: item.kind === "chunk" ? "말하기에서 ‘조금 달라요’로 고른 덩어리" : "듣기에서 놓친 단어",
+      sentence: item.sentence && item.sentence.length > 2 ? item.sentence : "",
+      meaning: item.meaning || "",
+      due: item.due || today,
+      count: Number(item.count || 1)
+    }));
+  const saved = vocabularyDueEntries().map((entry) => ({
+    source: "vocab",
+    key: entry.word,
+    text: entry.word,
+    kind: "vocab",
+    label: "저장한 단어",
+    reason: "사전에서 저장한 단어",
+    sentence: "",
+    meaning: entry.meaning || "",
+    partOfSpeech: entry.partOfSpeech || "",
+    due: entry.due || today,
+    count: Number(entry.repetitions || 0)
+  }));
+  return [...stored, ...saved].sort((a, b) => String(a.due).localeCompare(String(b.due)) || (a.source === b.source ? b.count - a.count : a.source === "review" ? -1 : 1));
+}
+
+function applyReviewRating(item, known) {
+  if (item.source === "vocab") {
+    reviewVocabularyWord(item.key, known ? "known" : "again");
+    return;
+  }
+  try {
+    const key = reviewStorageKey();
+    const store = readJsonObject(key);
+    const entry = store[item.key];
+    if (!entry) return;
+    const result = scheduleReview(entry, known);
+    store[item.key] = { ...entry, interval: result.interval, due: result.due, retired: result.retired, lastReviewed: todayKey(), reviews: Number(entry.reviews || 0) + 1, ...(result.retired ? { retiredAt: todayKey() } : {}) };
+    localStorage.setItem(key, JSON.stringify(store));
+  } catch { /* 저장소를 쓸 수 없으면 일정을 바꾸지 못한다 */ }
+}
+
+// 앞으로 가장 빨리 돌아오는 복습일(오늘 남은 항목이 있으면 오늘).
+function nextReviewDate() {
+  const dates = [
+    ...loadReviewItems().filter((item) => !item.retired && item.due).map((item) => item.due),
+    ...Object.values(loadVocabulary()).filter((entry) => !entry.retired && entry.due).map((entry) => entry.due)
+  ].sort();
+  return dates[0] || "";
 }
 
 // ---- 세션 상태 ----
@@ -2560,7 +2626,7 @@ function completeSessionSentence(lesson) {
   });
   if (s.self === "diff") {
     if (!s.diffChunks.includes(lesson.phrase)) s.diffChunks.push(lesson.phrase);
-    added.push({ text: lesson.phrase, kind: "chunk" });
+    added.push({ text: lesson.phrase, kind: "chunk", meaning: lesson.meaning && lesson.meaning !== GENERIC_CHUNK_MEANING ? lesson.meaning : "" });
   }
   addReviewItems(added, s.id, lesson.sentence);
 }
@@ -2830,15 +2896,13 @@ function lessonModeLabel() {
 function renderReviewCard() {
   const panel = $("#reviewPanel");
   if (!panel) return;
-  const today = todayKey();
-  const due = loadReviewItems().filter((item) => String(item.due || "") <= today)
-    .sort((a, b) => String(a.due).localeCompare(String(b.due)) || Number(b.count || 0) - Number(a.count || 0));
+  const due = dueReviewItems();
   panel.hidden = due.length === 0;
   $("#reviewCount").textContent = String(due.length);
   const shown = due.slice(0, 3);
   $("#reviewList").innerHTML = shown.map((item) => `
     <div class="review-row">
-      <div><b>${escapeHtml(item.text)}</b><span>${item.kind === "chunk" ? "말하기에서 ‘조금 달라요’로 고른 덩어리" : "듣기에서 놓친 단어"}</span></div>
+      <div><b>${escapeHtml(item.text)}</b><span>${escapeHtml(item.label)} · ${escapeHtml(item.reason)}</span></div>
       <button class="ls-chip-btn" type="button" data-say="${escapeHtml(item.text)}">듣기</button>
     </div>`).join("") + (due.length > shown.length ? `<p class="review-more">외 ${due.length - shown.length}개</p>` : "");
 }
@@ -2860,14 +2924,15 @@ function renderHome() {
 }
 
 function setAppView(view) {
-  appView = view === "session" ? "session" : "home";
+  appView = view === "session" ? "session" : view === "review" ? "review" : "home";
   const home = appView === "home";
   stopShadowSequence();
   window.speechSynthesis?.cancel();
   $("#homeView").hidden = !home;
   $("#appBar").hidden = !home;
-  $("#learningSession").hidden = home;
-  $("#sessionBelow").hidden = home;
+  $("#learningSession").hidden = appView !== "session";
+  $("#sessionBelow").hidden = appView !== "session";
+  $("#reviewSession").hidden = appView !== "review";
   $("#practiceTools").hidden = true;
   if (!home) $("#vocabularySection").hidden = true;
   document.body.dataset.view = appView;
@@ -3003,6 +3068,173 @@ function setupHomeAndSheets() {
 }
 setupHomeAndSheets();
 
+// ---- 복습 세션 (R3): 듣기 → 보기 → 스스로 평가. 일정은 scheduleReview가 정한다. ----
+const reviewSession = { items: [], idx: 0, phase: "listen", pick: null, results: [], completed: false };
+
+function startReview() {
+  const items = dueReviewItems().slice(0, REVIEW_SESSION_MAX);
+  if (!items.length) return;
+  Object.assign(reviewSession, { items, idx: 0, phase: "listen", pick: null, results: [], completed: false });
+  setAppView("review");
+  window.scrollTo({ top: 0, behavior: "instant" });
+  drawReview();
+  $("#reviewStageTitle")?.focus({ preventScroll: true });
+}
+
+// 놓친 단어는 원문 속 그 단어를, 덩어리는 원문 속 덩어리를 강조한 문장을 보여 준다.
+function reviewSentenceMarkup(item) {
+  if (!item.sentence) return "";
+  if (item.kind === "chunk") return interactiveSentenceMarkup(item.sentence, item.text);
+  return item.sentence.split(/(\s+)/).map((part) => /^\s+$/.test(part) ? part : cleanToken(part) === item.key ? `<mark>${interactiveWords(part)}</mark>` : interactiveWords(part)).join("");
+}
+
+function reviewListenMarkup(item) {
+  return `
+    <div class="ls-stage-title"><h3 id="reviewStageTitle" tabindex="-1">먼저 소리만 들어요</h3><p>${item.kind === "chunk" ? "이 덩어리가 무슨 뜻이었는지" : "이 말이 무슨 뜻이었는지"} 떠올려 보세요. 보기 전에 소리 내어 따라 해 봐도 좋아요.</p></div>
+    <div class="ls-listen">
+      <button class="ls-play" id="reviewPlay" type="button" data-rv="play" aria-label="듣기">▶</button>
+      <div class="ls-chips">
+        ${item.sentence ? '<button type="button" data-rv="sentence">문장으로 듣기</button>' : ""}
+      </div>
+      <p class="ls-count">${escapeHtml(item.label)} · 글자는 아직 숨겨 둬요</p>
+    </div>`;
+}
+
+function reviewRevealMarkup(item) {
+  const meaning = item.meaning ? `<p class="rv-meaning">${escapeHtml(item.partOfSpeech ? item.partOfSpeech + " · " : "")}${escapeHtml(item.meaning)}</p>` : "";
+  const sentence = item.sentence ? `<div class="ls-chunk-card"><span class="ls-label">이 말이 나온 문장</span><p class="rv-sentence" id="reviewSentence">${reviewSentenceMarkup(item)}</p></div>` : "";
+  return `
+    <div class="ls-stage-title"><h3 id="reviewStageTitle" tabindex="-1">${escapeHtml(item.label)}</h3><p>${escapeHtml(item.reason)}</p></div>
+    <p class="rv-item" id="reviewItemText">${interactiveWords(item.text)}</p>
+    ${meaning || (item.sentence ? "" : '<p class="rv-meaning rv-muted">저장된 뜻이 없어요. 글자를 눌러 사전에서 확인해 보세요.</p>')}
+    ${sentence}
+    <div class="ls-chips ls-chips-start">
+      <button type="button" data-rv="play">듣기</button>
+      ${item.sentence ? '<button type="button" data-rv="sentence">문장으로 듣기</button>' : ""}
+    </div>
+    <p class="rv-hint">소리 내어 한 번 따라 말해 보세요. 녹음하지 않아도 돼요.</p>
+    <span class="ls-label" id="reviewPickLabel">기억나셨나요?</span>
+    <div class="ls-choices rv-choices" role="group" aria-labelledby="reviewPickLabel">
+      <button class="ls-choice" type="button" data-rv-pick="known" aria-pressed="${reviewSession.pick === "known"}"><b>기억났어요</b><span>더 긴 간격으로 다시 나와요</span></button>
+      <button class="ls-choice" type="button" data-rv-pick="again" aria-pressed="${reviewSession.pick === "again"}"><b>다시 볼래요</b><span>내일 다시 나와요</span></button>
+    </div>`;
+}
+
+function formatReviewDate(key) {
+  const date = new Date(`${key}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return key;
+  const label = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", weekday: "long" }).format(date);
+  return key === dateKeyAfter(1) ? `내일, ${label}` : key === todayKey() ? `오늘, ${label}` : label;
+}
+
+function reviewEndMarkup() {
+  const results = reviewSession.results;
+  const known = results.filter((item) => item.known).length;
+  const remaining = dueReviewItems().length;
+  const next = nextReviewDate();
+  const nextText = remaining > 0 ? `오늘 복습이 ${remaining}개 더 남아 있어요.` : next ? `다음 복습 · ${formatReviewDate(next)}` : "복습할 항목을 모두 끝냈어요.";
+  return `
+    <div class="ls-stage-title"><h3 id="reviewStageTitle" tabindex="-1">복습 끝</h3><p>${results.length}개를 복습했어요.</p></div>
+    <div class="ls-stats" id="reviewStats">
+      <div><strong id="rvTotal">${results.length}</strong><span>복습한 항목</span></div>
+      <div><strong id="rvKnown">${known}</strong><span>기억난 것</span></div>
+      <div><strong id="rvAgain">${results.length - known}</strong><span>다시 볼 것</span></div>
+    </div>
+    <p class="ls-note" id="reviewNextDue">${escapeHtml(nextText)}</p>`;
+}
+
+function drawReview() {
+  const rs = reviewSession;
+  const body = $("#reviewBody");
+  if (!body) return;
+  const total = rs.items.length;
+  const next = $("#reviewNext");
+  const second = $("#reviewSecondary");
+  if (rs.completed) {
+    $("#reviewProgress").textContent = `복습 완료 · ${total}개`;
+    setReviewBar(100);
+    body.innerHTML = reviewEndMarkup();
+    renderLearningSession();
+    const lessonOpen = !sessionFinished();
+    next.disabled = false;
+    next.textContent = lessonOpen ? "오늘의 레슨 시작" : "홈으로";
+    second.hidden = !lessonOpen;
+    second.textContent = "홈으로";
+    body.dataset.phase = "end";
+    return;
+  }
+  const item = rs.items[rs.idx];
+  $("#reviewProgress").textContent = `복습 ${rs.idx + 1} / ${total}`;
+  setReviewBar(((rs.idx + (rs.phase === "reveal" ? 0.5 : 0)) / total) * 100);
+  body.dataset.phase = rs.phase;
+  second.hidden = true;
+  if (rs.phase === "listen") {
+    body.innerHTML = reviewListenMarkup(item);
+    next.textContent = "보기";
+    next.disabled = false;
+  } else {
+    body.innerHTML = reviewRevealMarkup(item);
+    next.textContent = rs.idx + 1 >= total ? "결과 보기 →" : "다음 →";
+    next.disabled = !rs.pick;
+  }
+}
+
+function setReviewBar(percent) {
+  $("#reviewBar").style.width = `${Math.round(percent)}%`;
+  $("#reviewBarWrap").setAttribute("aria-valuenow", String(Math.round(percent)));
+}
+
+function advanceReview() {
+  const rs = reviewSession;
+  window.speechSynthesis?.cancel();
+  if (rs.completed) {
+    if (!sessionFinished()) startLesson();
+    else goHome();
+    return;
+  }
+  if (rs.phase === "listen") {
+    rs.phase = "reveal";
+  } else if (rs.pick) {
+    const item = rs.items[rs.idx];
+    const known = rs.pick === "known";
+    applyReviewRating(item, known);
+    rs.results.push({ key: item.key, source: item.source, known });
+    rs.pick = null;
+    rs.idx += 1;
+    rs.phase = "listen";
+    if (rs.idx >= rs.items.length) {
+      rs.completed = true;
+      recordStudyActivity(10);
+    }
+  } else {
+    return;
+  }
+  drawReview();
+  $("#reviewStageTitle")?.focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+function setupReview() {
+  $("#reviewStart").addEventListener("click", startReview);
+  $("#reviewHome").addEventListener("click", goHome);
+  $("#reviewNext").addEventListener("click", advanceReview);
+  $("#reviewSecondary").addEventListener("click", goHome);
+  $("#reviewBody").addEventListener("click", (event) => {
+    const item = reviewSession.items[reviewSession.idx];
+    const play = event.target.closest("[data-rv]");
+    const pick = event.target.closest("[data-rv-pick]");
+    if (play && item) {
+      if (play.dataset.rv === "play") speak(item.text, play, speechRate);
+      else if (item.sentence) speak(item.sentence, play, speechRate);
+    } else if (pick && reviewSession.phase === "reveal") {
+      reviewSession.pick = pick.dataset.rvPick;
+      drawReview();
+      $(`[data-rv-pick="${reviewSession.pick}"]`)?.focus({ preventScroll: true });
+    }
+  });
+}
+setupReview();
+
 function setAuthFieldError(input, message) {
   const error = $("#" + input.id + "Error");
   if (message) input.setAttribute("aria-invalid", "true");
@@ -3049,7 +3281,7 @@ function openAuthDialog() {
 function refreshProfileViews() {
   renderMotivation();
   renderLearningSession();
-  renderReviewQueue();
+  renderHome();
   if (!$("#vocabularySection")?.hidden) renderVocabularySection();
 }
 
@@ -3106,7 +3338,6 @@ $("#speakWordButton")?.addEventListener("click", () => {
   if (activeDictionaryEntry?.word) speak(activeDictionaryEntry.word, $("#speakWordButton"), 0.78);
 });
 $("#saveWordButton")?.addEventListener("click", saveDictionaryWord);
-$("#openReviewButton")?.addEventListener("click", openReviewQueue);
 $("#vocabularyDateSelect")?.addEventListener("change", (event) => { selectedVocabularyDate = event.target.value; vocabularyGameIndex = 0; vocabularyGameRevealed = false; renderVocabularySection(); });
 $("#flashcardButton")?.addEventListener("click", () => { if ($("#flashcardWord").textContent !== "복습할 단어가 없어요") { vocabularyGameRevealed = !vocabularyGameRevealed; renderVocabularySection(); } });
 $("#flashcardAgain")?.addEventListener("click", () => { const entry = vocabularyEntriesForDate(selectedVocabularyDate)[vocabularyGameIndex]; if (entry) reviewVocabularyWord(entry.word, "again"); vocabularyGameIndex += 1; vocabularyGameRevealed = false; renderVocabularySection(); });
@@ -3114,12 +3345,6 @@ $("#flashcardKnown")?.addEventListener("click", () => { const entry = vocabulary
 $("#flashcardRestart")?.addEventListener("click", () => { vocabularyGameIndex = 0; vocabularyGameRevealed = false; renderVocabularySection(); });
 $("#dictionaryDialog")?.addEventListener("click", (event) => {
   if (event.target === event.currentTarget) event.currentTarget.close("cancel");
-});
-$("#reviewDialog")?.addEventListener("click", (event) => {
-  if (event.target === event.currentTarget) event.currentTarget.close("cancel");
-  const actionButton = event.target.closest("[data-review-action]");
-  const item = event.target.closest("[data-review-word]");
-  if (actionButton && item) reviewVocabularyWord(item.dataset.reviewWord, actionButton.dataset.reviewAction);
 });
 
 function expandSelectionToWordBoundaries(selection, anchor) {
