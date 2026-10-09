@@ -475,3 +475,10 @@
 - 중단·재개: 진행 중 사용량 한도로 서브에이전트 중단 → 13:41 재개해 같은 에이전트가 마무리.
 - 검증(Opus): layout-check PASS, session-flow 123/123, profile-flow 41/41, dictation-flow 8/8, 문법·diff 검사 통과. 스크린샷 390 터치 소리·말하기, 1280 요약 확인.
 - 남은 리스크: 실제 음성 인식 결과 경로는 헤드리스에서 텍스트가 나오지 않아 미검증(코드만). 번들 1번 문장은 phrase "want to find"와 본문 "wants to find"가 달라 강조 없음(데이터 문제). 일상 회화 모드에는 연속 쉐도잉 항목 없음(R1c).
+
+### R1c · 기존 학습 화면 정리 (완료)
+
+- 구현(Sonnet): 학습 탭 5개(`.view-switch`)와 문장 해부(`#sentencesView`)·소리 훈련(`#soundView`) 패널, 일상 회화 스튜디오의 학습 부분(`#dailyShadowPlayer`, 코치 카드 등) 제거. `.workspace-card` → 숨겨진 `#practiceTools`(레벨 비교·연속 쉐도잉·받아쓰기 중 하나씩, "세션으로 돌아가기"), 진입은 요약의 "더 해 보기"(+ 이 레슨 받아쓰기)와 세션 아래 "연습 도구" 링크, 두 모드 모두 사용 가능. 일상 회화 페이지는 카테고리·날짜·팩·레벨·출처만 남김. `currentSentence`/`currentStep`·renderSentence·updateStep·switchView·소리 훈련·예전 녹음 평가 등 함수와 CSS 규칙 약 257개 제거(-1,280줄). 오늘의 루트 카드는 세션 4단계를 따라감. 단어 복습 잠금 해제는 레슨 요약 도달 시. QA: smoke.mjs(두 모드·두 폭 예외 0), dead-code.mjs(app.js의 id 선택자 173개 존재, 함수 191개 모두 참조) 추가, layout-check 15조합을 새 상태(연습 도구·소리 단계·요약)로 갱신.
+- Opus 판단: 받아쓰기(단어 배열·빈칸 모드)는 세션 듣기 단계로 대체되지 않으므로 연습 도구로 유지. 문장 ♡ 북마크는 저장만 하고 읽는 곳이 없던 기능이라 패널과 함께 제거해도 손실 없음(HEAD 코드에서 `saved-` 키 사용처 2곳 모두 해당 패널).
+- 검증(Opus): layout-check PASS, session-flow 153/153, profile-flow 41/41, dictation-flow 8/8, smoke 4/4, dead-code PASS. 스크린샷: 뉴스 1280 전체(세션이 모드 탭·음성 패널 바로 아래), 390 터치 받아쓰기 연습 도구.
+- 남은 것(R2): 음성 패널·콘텐츠 라이브러리·학습 리듬(XP)·오늘의 루트가 여전히 세션 아래·위에 있음, 일상 회화 페이지 제목 문구, `#continueLearning` 클릭 활동 기록, 속도 버튼 제거로 `speechRate` 0.8 고정(설정 시트에서 해결).

@@ -29,7 +29,7 @@ const evalJs = async (expression) => {
   return r.result?.result?.value;
 };
 
-const cases = [[1600], [1440], [1280], [1024], [768], [430], [390], [360], [390, { touch: true }], [1440, { daily: true }], [390, { touch: true, daily: true }], [390, { touch: true, view: 'dictation' }], [1280, { view: 'sound' }], [390, { touch: true, view: 'shadow' }], [1024, { view: 'dictation' }]];
+const cases = [[1600], [1440], [1280], [1024], [768], [430], [390], [360], [390, { touch: true }], [1440, { daily: true }], [390, { touch: true, daily: true }], [390, { touch: true, tool: 'dictation' }], [1280, { step: 2 }], [390, { touch: true, tool: 'shadow' }], [1024, { summary: true }]];
 const results = {};
 await send('Page.enable');
 await send('Runtime.enable');
@@ -39,14 +39,20 @@ for (const [width, opts = {}] of cases) {
   for (let i = 0; i < 80; i++) { await sleep(250); try { if (await evalJs("document.readyState === 'complete' && typeof renderLevel === 'function'")) break; } catch {} }
   await sleep(700);
   await evalJs(auditSrc + ';0');
-  const label = `${width}${opts.touch ? ' touch' : ''}${opts.daily ? ' daily' : ''}${opts.view ? ' ' + opts.view : ''}`;
+  const label = `${width}${opts.touch ? ' touch' : ''}${opts.daily ? ' daily' : ''}${opts.tool ? ' tool-' + opts.tool : ''}${opts.step ? ' step-' + opts.step : ''}${opts.summary ? ' summary' : ''}`;
   results[label] = await evalJs(`(async () => {
     const o = ${JSON.stringify(opts)};
     if (o.touch) document.documentElement.classList.add('touch-mobile');
     if (o.daily) { const b = [...document.querySelectorAll('button')].find(x => /CONVERSATION STUDIO/.test(x.textContent) && x.getBoundingClientRect().width); b && b.click(); await new Promise(r => setTimeout(r, 900)); }
-    if (o.view) { document.querySelector('.view-switch [data-view="' + o.view + '"]')?.click(); await new Promise(r => setTimeout(r, 300)); }
+    const wait = (ms) => new Promise(r => setTimeout(r, ms));
+    const click = (sel) => document.querySelector(sel)?.click();
+    if (o.step) { for (let i = 0; i < o.step; i++) click('#sessionNext'); await wait(200); }
+    if (o.summary) { for (let n = 0; n < 5; n++) { for (let i = 0; i < 3; i++) click('#sessionNext'); click('[data-self=same]'); click('#sessionNext'); } await wait(200); }
+    if (o.tool) { click('#sessionTools'); click('[data-tool="' + o.tool + '"]'); await wait(400); }
     await new Promise(r => setTimeout(r, 150));
-    return auditDoc(document, window, ${JSON.stringify(label)});
+    const result = auditDoc(document, window, ${JSON.stringify(label)});
+    localStorage.clear();
+    return result;
   })()`);
 }
 fs.writeFileSync(outFile, JSON.stringify(results, null, 1));

@@ -275,8 +275,6 @@ function setNewsLevelAvailability(maxLevel = 3) {
 }
 
 let currentLevel = Number(localStorage.getItem("echoLevel") || 1);
-let currentSentence = Number(localStorage.getItem(`echoSentence-${currentLevel}`) || 0);
-let currentStep = Number(localStorage.getItem("echoStep") || 1);
 let currentContentMode = localStorage.getItem("echoContentMode") || "news";
 let selectedLocalPack = localStorage.getItem("echoLocalPack") || "routine";
 let speechRate = 0.8;
@@ -285,17 +283,11 @@ let ttsVoices = [];
 let dailyContentDate = localStorage.getItem("echoDailyContentDate") || "";
 let selectedDailyDate = localStorage.getItem("echoSelectedDailyDate") || todayKey();
 let shadowIndex = 0;
-let mediaRecorder;
 let microphoneStream;
 let recognition;
 let recognitionTranscript = "";
-let audioChunks = [];
-let recordingStartedAt = 0;
 let sequenceRunning = false;
 let sequenceRunId = 0;
-let soundDrillRunning = false;
-let soundDrillToken = 0;
-let beatTimer;
 let selectedArticleBase = localStorage.getItem("echoArticleBase") || "https://www.newsinlevels.com/products/biodegradable-tampons";
 let catalogRequestId = 0;
 let articleRequestId = 0;
@@ -358,7 +350,7 @@ function loadBundledNewsCatalog() {
   $("#categorySelect").disabled = true;
   $("#refreshCatalog").classList.remove("loading");
   syncShadowLearningControls();
-  renderLevel(true);
+  renderLevel();
   setCatalogStatus("서버 없이 사용할 수 있는 내장 영어 레슨을 불러왔어요. Level 1·2·3을 모두 연습할 수 있습니다.", "success");
 }
 
@@ -406,9 +398,8 @@ function applyLocalPack(packId = selectedLocalPack, level = currentLevel) {
   selectedLocalPack = Object.keys(localPacks).includes(packId) ? packId : "routine";
   localStorage.setItem("echoLocalPack", selectedLocalPack);
   levels[level] = { ...levels[level], ...packToLevel(pack, level) };
-  currentSentence = 0;
   shadowIndex = 0;
-  renderLevel(true);
+  renderLevel();
 }
 
 function renderCompareCards() {
@@ -965,12 +956,6 @@ function dailyOrdinal(dateKey) {
   return Math.floor(Date.UTC(year, month - 1, day) / 86400000);
 }
 
-function permutationCount(length, count) {
-  let total = 1;
-  for (let size = length; size > length - count; size -= 1) total *= size;
-  return total;
-}
-
 function rotateDailyRows(rows = [], dateKey, packId, level, count = 4) {
   if (!rows.length) return [];
   const take = Math.min(count, rows.length);
@@ -1151,13 +1136,13 @@ function ensureDailyPage() {
           <div class="daily-refresh-status" id="dailyRefreshStatus">오늘의 일상 회화를 확인하는 중…</div>
         </div>
         <div class="daily-flow" aria-label="일상 회화 학습 흐름">
-          <span>출처 선택</span>
+          <span>듣기</span>
           <i></i>
-          <span>짧은 대화</span>
+          <span>확인</span>
           <i></i>
-          <span>문장 쉐도잉</span>
+          <span>소리</span>
           <i></i>
-          <span>발음 피드백</span>
+          <span>말하기</span>
         </div>
       </div>
 
@@ -1207,41 +1192,6 @@ function ensureDailyPage() {
               <button type="button" data-level="3">3</button>
             </div>
           </div>
-
-          <div class="daily-shadow-player" id="dailyShadowPlayer">
-            <div class="daily-player-meta">
-              <span id="dailySentenceCounter">1 / 4</span>
-              <span id="dailySourceBadge">CC0</span>
-            </div>
-            <button class="daily-play-orb" id="dailyPlaySentence" type="button" aria-label="일상 회화 문장 듣기">▶</button>
-            <p class="daily-sentence" id="dailySentenceText">I wake up and drink some water.</p>
-            <p class="daily-translation" id="dailySentenceKo">일어나서 물을 좀 마셔.</p>
-            <div class="daily-rhythm" id="dailyRhythmLine"></div>
-            <div class="daily-studio-controls">
-              <button type="button" id="dailyPrevSentence">이전 문장</button>
-              <button type="button" id="dailySlowListen">느리게 듣기</button>
-              <button type="button" id="dailyShadowSentence">듣고 따라하기</button>
-              <button type="button" id="dailyNextSentence">다음 문장</button>
-            </div>
-          </div>
-
-          <div class="daily-coach-grid">
-            <article>
-              <span>오늘의 덩어리</span>
-              <strong id="dailyPhraseFocus">wake up</strong>
-              <p id="dailyPhraseMeaning">짧은 덩어리를 먼저 입에 붙입니다.</p>
-            </article>
-            <article>
-              <span>소리 포인트</span>
-              <strong>연결해서 말하기</strong>
-              <p id="dailySoundHint">단어별로 끊지 말고 한 호흡으로 말해요.</p>
-            </article>
-            <article>
-              <span>말하기 기준</span>
-              <strong id="dailyDifficulty">쉬움</strong>
-              <p>아래 Speaking Check는 뉴스 화면과 별도로 같은 기준 문장을 평가합니다.</p>
-            </article>
-          </div>
         </article>
       </div>
     </section>
@@ -1271,25 +1221,13 @@ function ensureDailyPage() {
     syncMobileLessonOptionsLabel();
     renderDailyPage();
   }));
-  $("#dailyPrevSentence").addEventListener("click", () => { currentSentence = (currentSentence - 1 + lessons().length) % lessons().length; renderSentence(); renderDailyPage(); });
-  $("#dailyNextSentence").addEventListener("click", () => { currentSentence = (currentSentence + 1) % lessons().length; renderSentence(); renderDailyPage(); });
-  $("#dailyPlaySentence").addEventListener("click", (event) => speak(lessons()[currentSentence].sentence, event.currentTarget, 0.92));
-  $("#dailySlowListen").addEventListener("click", (event) => speak(lessons()[currentSentence].sentence, event.currentTarget, 0.62));
-  $("#dailyShadowSentence").addEventListener("click", async (event) => {
-    event.currentTarget.textContent = "듣는 중...";
-    await speak(lessons()[currentSentence].sentence, null, 0.88);
-    event.currentTarget.textContent = "이제 따라 말해요";
-    setTimeout(() => { event.currentTarget.textContent = "듣고 따라하기"; }, 1800);
-  });
 }
 
 function syncAppModePage() {
   const dailyMode = currentContentMode === "daily";
   const hero = $(".hero-grid");
-  const workspace = $(".workspace-card");
   const dailyPage = $("#dailyConversationPage");
   if (hero) hero.hidden = dailyMode;
-  if (workspace) workspace.hidden = dailyMode;
   if (dailyPage) dailyPage.hidden = !dailyMode;
   document.body.dataset.contentMode = currentContentMode;
 }
@@ -1307,9 +1245,6 @@ function renderDailyPage() {
   }
   const pack = localPacks[selectedLocalPack] || localPacks.routine;
   const source = dailySourceForPack(pack);
-  const lessonList = lessons();
-  currentSentence = Math.min(currentSentence, lessonList.length - 1);
-  const lesson = lessonList[currentSentence];
 
   $$("#dailyCategoryTabs button").forEach((button) => button.classList.toggle("active", button.dataset.category === category));
   $("#dailyPackGrid").innerHTML = entries.map(([id, item]) => `
@@ -1321,16 +1256,7 @@ function renderDailyPage() {
   `).join("");
   $$("#dailyLevelPicker button").forEach((button) => button.classList.toggle("active", Number(button.dataset.level) === currentLevel));
   $("#dailyPackTitle").textContent = pack.title;
-  $("#dailyPackDescription").textContent = `${pack.description}${pack.dailyDate ? ` · 현재 선택 날짜: ${pack.dailyDate}` : ""}`;
-  $("#dailySentenceCounter").textContent = `${currentSentence + 1} / ${lessonList.length}`;
-  $("#dailySourceBadge").textContent = `${source.license} · Level ${currentLevel}${pack.dailyDate ? ` · ${pack.dailyDate}` : ""}`;
-  $("#dailySentenceText").innerHTML = interactiveSentenceMarkup(lesson.sentence, lesson.phrase, true);
-  $("#dailySentenceKo").textContent = lesson.korean;
-  $("#dailyRhythmLine").textContent = normalizeWords(lesson.sentence).slice(0, 5).map((word) => `• ${word}`).join("  ");
-  $("#dailyPhraseFocus").textContent = lesson.phrase;
-  $("#dailyPhraseMeaning").textContent = lesson.meaning;
-  $("#dailySoundHint").textContent = lesson.sound;
-  $("#dailyDifficulty").textContent = lesson.difficulty || "보통";
+  $("#dailyPackDescription").textContent = `${pack.description}${pack.dailyDate ? ` · 현재 선택 날짜: ${pack.dailyDate}` : ""} · Level ${currentLevel}`;
   $("#dailyLicenseName").textContent = source.name;
   $("#dailyLicenseRole").textContent = `${source.role} · ${source.note}`;
   $("#dailyLicenseType").textContent = source.license;
@@ -1343,7 +1269,7 @@ async function setContentMode(mode, { chooseFirst = false } = {}) {
   currentContentMode = mode === "daily" ? "daily" : "news";
   localStorage.setItem("echoContentMode", currentContentMode);
   stopShadowSequence();
-  stopSoundDrill();
+  closePracticeTools({ focus: false });
   setCategoryOptions(currentContentMode);
   syncModeSwitcher();
   syncAppModePage();
@@ -1550,28 +1476,8 @@ function interactiveWords(text) {
   }).join("");
 }
 
-function interactiveSentenceMarkup(sentence, phrase, balanced = false) {
-  const units = sentenceUnits(sentence, phrase);
-  if (!balanced) {
-    return units.map((unit) => unit.highlight ? `<mark>${interactiveWords(unit.text)}</mark>` : interactiveWords(unit.text)).join(" ");
-  }
-  const sentenceLength = sentence.length;
-  const maxLineLength = sentenceLength <= 38 ? 999 : sentenceLength <= 62 ? 30 : 38;
-  const lines = [];
-  let current = [];
-  let currentLength = 0;
-  units.forEach((unit) => {
-    const nextLength = unit.text.length + (currentLength ? 1 : 0);
-    if (current.length && currentLength + nextLength > maxLineLength) {
-      lines.push(current);
-      current = [];
-      currentLength = 0;
-    }
-    current.push(unit);
-    currentLength += unit.text.length + (currentLength ? 1 : 0);
-  });
-  if (current.length) lines.push(current);
-  return lines.map((line) => `<span class="sentence-line">${line.map((unit) => unit.highlight ? `<mark>${interactiveWords(unit.text)}</mark>` : interactiveWords(unit.text)).join(" ")}</span>`).join("");
+function interactiveSentenceMarkup(sentence, phrase) {
+  return sentenceUnits(sentence, phrase).map((unit) => unit.highlight ? `<mark>${interactiveWords(unit.text)}</mark>` : interactiveWords(unit.text)).join(" ");
 }
 
 function cleanToken(token) {
@@ -1592,29 +1498,6 @@ function sentenceUnits(sentence, phrase) {
   ];
 }
 
-function highlightedBalanced(sentence, phrase) {
-  const units = sentenceUnits(sentence, phrase);
-  const sentenceLength = sentence.length;
-  const maxLineLength = sentenceLength <= 38 ? 999 : sentenceLength <= 62 ? 30 : 38;
-  const lines = [];
-  let current = [];
-  let currentLength = 0;
-  units.forEach((unit) => {
-    const nextLength = unit.text.length + (currentLength ? 1 : 0);
-    if (current.length && currentLength + nextLength > maxLineLength) {
-      lines.push(current);
-      current = [];
-      currentLength = 0;
-    }
-    current.push(unit);
-    currentLength += unit.text.length + (currentLength ? 1 : 0);
-  });
-  if (current.length) lines.push(current);
-  return lines.map((line) => {
-    const html = line.map((unit) => unit.highlight ? `<mark>${escapeHtml(unit.text)}</mark>` : escapeHtml(unit.text)).join(" ");
-    return `<span class="sentence-line">${html}</span>`;
-  }).join("");
-}
 function soundCloudUrl(trackId) { return `https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/${trackId}&color=%2327413b&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false`; }
 
 function derivePhrase(sentence) {
@@ -1653,23 +1536,6 @@ function lessonFromSourceSentence(sentence) {
     listeningPlan: "자막 없이 먼저 듣고, 들린 단어를 확인한 뒤 문장을 앞에서부터 다시 읽으세요.",
     examples: [[sentence, "선택한 기사의 실제 문장"], [phrase, "핵심 덩어리만 분리해서 연습"]]
   };
-}
-
-function ensureLearningCoachPanel() {
-  if ($("#learningCoach")) return;
-  $(".chunk-box")?.insertAdjacentHTML("afterend", `
-    <div class="learning-coach" id="learningCoach">
-      <article><span>기본동사</span><strong id="verbFocus">get</strong><p id="verbCoach">쉬운 동사로 말문을 열어요.</p></article>
-      <article><span>패턴</span><strong id="patternFocus">chunk</strong><p id="patternCoach">덩어리째 입에 붙여요.</p></article>
-      <article><span>난이도</span><strong id="difficultyFocus">쉬움</strong><p id="difficultyCoach">80% 이상 이해되는 자료가 좋아요.</p></article>
-    </div>
-  `);
-  $(".transfer-panel .kicker")?.insertAdjacentHTML("beforebegin", `
-    <div class="input-first-card" id="inputFirstCard">
-      <strong>듣기 먼저</strong>
-      <p id="listeningPlan">자막 없이 듣고 문장을 확인하세요.</p>
-    </div>
-  `);
 }
 
 function ensureDailySourcePanel() {
@@ -1768,7 +1634,7 @@ async function loadArticle(base, level = currentLevel) {
   if (!base) return false;
   if (serverApiAvailable === false || base === BUNDLED_ARTICLE_BASE) {
     restoreNewsLevels(3);
-    renderLevel(true);
+    renderLevel();
     setCatalogStatus(`내장 영어 레슨 Level ${level}을 준비했어요.`, "success");
     return true;
   }
@@ -1793,9 +1659,8 @@ async function loadArticle(base, level = currentLevel) {
     };
     selectedArticleBase = payload.base;
     localStorage.setItem("echoArticleBase", selectedArticleBase);
-    currentSentence = 0;
     shadowIndex = 0;
-    renderLevel(true);
+    renderLevel();
     setCatalogStatus(`원음과 동일한 전체 ${payload.sentenceCount}문장을 불러왔습니다.`, "success");
     return true;
   } catch (error) {
@@ -1883,12 +1748,9 @@ async function initContentBrowser() {
   }
 }
 
-function renderLevel(resetSentence = false) {
+function renderLevel() {
   stopShadowSequence();
-  stopSoundDrill();
   shadowIndex = 0;
-  if (resetSentence) currentSentence = 0;
-  currentSentence = Math.min(currentSentence, lessons().length - 1);
   const level = levels[currentLevel];
   $$(".level-picker button").forEach((button) => {
     const selected = Number(button.dataset.level) === currentLevel;
@@ -1913,38 +1775,9 @@ function renderLevel(resetSentence = false) {
   $$(".level-grid article").forEach((card, index) => card.classList.toggle("selected", index + 1 === currentLevel));
   renderCompareCards();
   localStorage.setItem("echoLevel", currentLevel);
-  renderSentence();
   renderShadow();
   syncDictationSession();
   renderLearningSession();
-}
-
-function renderSentence() {
-  ensureLearningCoachPanel();
-  const lesson = lessons()[currentSentence];
-  $("#sentenceIndex").textContent = currentSentence + 1;
-  $("#sentenceTotal").textContent = lessons().length;
-  $("#sentenceEnglish").innerHTML = interactiveSentenceMarkup(lesson.sentence, lesson.phrase);
-  $("#sentenceKorean").textContent = lesson.korean;
-  $("#chunkPhrase").textContent = lesson.phrase;
-  $("#chunkMeaning").textContent = lesson.meaning;
-  $("#soundHint").textContent = lesson.sound;
-  $("#assessmentTarget").textContent = lesson.sentence;
-  $("#examples").innerHTML = lesson.examples.map(([en, ko]) => `<div class="example-card"><p>${highlighted(en, lesson.phrase)}</p><span>${ko}</span></div>`).join("");
-  $("#verbFocus").textContent = lesson.verb || deriveCoreVerb(lesson.sentence);
-  $("#verbCoach").textContent = lesson.naturalNote || "기본동사로 말문을 열고, 나머지는 덩어리로 붙이세요.";
-  $("#patternFocus").textContent = lesson.pattern || lesson.phrase;
-  $("#patternCoach").textContent = `“${lesson.phrase}”를 한 호흡으로 먼저 자동화하세요.`;
-  $("#difficultyFocus").textContent = lesson.difficulty || "적당함";
-  $("#difficultyCoach").textContent = lesson.difficulty === "어려움" ? "문장 해부 후 쉐도잉하세요." : lesson.difficulty === "쉬움" ? "자막 없이 바로 따라 말하기 좋은 문장입니다." : "60~80% 이해 후 반복하기 좋은 난이도입니다.";
-  $("#listeningPlan").textContent = lesson.listeningPlan || "자막 없이 먼저 듣고, 들린 단어를 확인한 뒤 문장을 보세요.";
-  $("#sentenceDots").innerHTML = lessons().map((_, index) => `<i class="${index === currentSentence ? "active" : ""}"></i>`).join("");
-  const bookmarkKey = `saved-${currentLevel}-${currentSentence}`;
-  $("#bookmarkButton").classList.toggle("saved", localStorage.getItem(bookmarkKey) === "true");
-  $("#bookmarkButton").textContent = $("#bookmarkButton").classList.contains("saved") ? "♥" : "♡";
-  $("#aiFeedback").hidden = true;
-  localStorage.setItem(`echoSentence-${currentLevel}`, currentSentence);
-  renderSoundLab();
 }
 
 function speak(text, button, rate = speechRate) {
@@ -1969,34 +1802,12 @@ function speak(text, button, rate = speechRate) {
   });
 }
 
-function updateStep(step) {
-  currentStep = Math.max(0, Math.min(3, step));
-  const labels = ["먼저 듣기", "문장 해부", "소리 훈련", "원음 쉐도잉"];
-  const titles = ["내용을 맞히려 애쓰기보다, 들리는 소리부터 표시해요.", "외우지 말고, 자주 쓰는 덩어리로 익혀요.", "철자가 아닌 실제 소리와 리듬으로 기억해요.", "원음 바로 뒤를 따라가며 리듬을 복사해요."];
-  $$(".route-list li").forEach((item, index) => {
-    item.classList.toggle("done", index < currentStep);
-    item.classList.toggle("current", index === currentStep);
-    item.querySelector("button>span").textContent = index < currentStep ? "✓" : index + 1;
-  });
-  const percent = (currentStep + 1) * 25;
-  $("#routePercent").textContent = `${percent}%`;
-  $("#routeLine").style.width = `${percent}%`;
-  $("#topProgress").style.width = `${percent}%`;
-  $("#completedCount").textContent = currentStep + 1;
-  $("#stepNumber").textContent = currentStep + 1;
-  $("#stepLabel").textContent = labels[currentStep];
-  $("#workspaceTitle").textContent = titles[currentStep];
-  localStorage.setItem("echoStep", currentStep);
-  switchView(["sentences", "sentences", "sound", "shadow"][currentStep]);
-  syncVocabularyAccess();
-}
-
 function syncVocabularyAccess() {
   const button = $("#vocabReviewButton");
   if (button) {
     button.disabled = !vocabularyUnlocked;
     button.setAttribute("aria-disabled", String(!vocabularyUnlocked));
-    button.title = vocabularyUnlocked ? "오늘 학습의 단어 복습 열기" : "4단계 원음 쉐도잉을 완료하면 열립니다";
+    button.title = vocabularyUnlocked ? "오늘 학습의 단어 복습 열기" : "레슨을 끝내면 열립니다";
   }
   const completeButton = $("#completeLessonButton");
   if (completeButton) completeButton.hidden = vocabularyUnlocked;
@@ -2019,14 +1830,6 @@ function ensureLessonCompleteButton() {
   consolePanel.appendChild(button);
 }
 
-function switchView(view) {
-  if (view !== "sound") stopSoundDrill();
-  if (view !== "shadow") stopShadowSequence();
-  $$(".view-switch button").forEach((button) => button.classList.toggle("active", button.dataset.view === view));
-  $$(".view-panel").forEach((panel) => panel.classList.remove("active"));
-  $(`#${view}View`).classList.add("active");
-}
-
 function soundWords(sentence) { return sentence.replace(/[.,!?]/g, "").split(/\s+/).filter(Boolean); }
 
 const SOUND_SOFT_WORDS = new Set(["a", "an", "the", "to", "of", "for", "and", "or", "is", "are", "was", "were", "it", "this", "that", "on", "in"]);
@@ -2035,113 +1838,6 @@ function soundCleanWord(word) { return word.toLowerCase().replace(/[^a-z0-9']/g,
 function soundNotation(phrase) {
   const parts = phrase.split(/\s+/);
   return parts.map((word, index) => index === parts.length - 1 ? word.toUpperCase() : word.toLowerCase()).join("‿");
-}
-
-function renderSoundLab() {
-  const lesson = lessons()[currentSentence];
-  if (!$("#soundSentence")) return;
-  const phraseWords = new Set(normalizeWords(lesson.phrase));
-  const softWords = SOUND_SOFT_WORDS;
-  const words = soundWords(lesson.sentence);
-  $("#soundSentenceIndex").textContent = currentSentence + 1;
-  $("#soundSentenceTotal").textContent = lessons().length;
-  $("#soundSentence").innerHTML = words.map((word) => {
-    const clean = word.toLowerCase().replace(/[^a-z0-9']/g, "");
-    const className = phraseWords.has(clean) ? "stress" : softWords.has(clean) ? "soft" : "";
-    return `<span class="${className}">${word}</span>`;
-  }).join(" ");
-  $("#soundLinking").textContent = soundNotation(lesson.phrase);
-  $("#soundTrainingHint").textContent = lesson.sound;
-  $("#roundChunkText").textContent = lesson.phrase;
-  $("#beatTrack").innerHTML = words.map((word) => {
-    const clean = word.toLowerCase().replace(/[^a-z0-9']/g, "");
-    return `<span class="${softWords.has(clean) ? "" : "strong"}" title="${word}"></span>`;
-  }).join("");
-  resetSoundRounds();
-}
-
-function resetSoundRounds() {
-  $$(".sound-drill li").forEach((item) => {
-    item.classList.remove("active", "done");
-    item.querySelector("em").textContent = "대기";
-  });
-  $$(".sound-actions button").forEach((button) => button.classList.remove("active"));
-}
-
-function setSoundRound(mode, state) {
-  const round = $(`.sound-drill li[data-round="${mode}"]`);
-  const action = $(`.sound-actions button[data-sound-mode="${mode}"]`);
-  round.classList.toggle("active", state === "active");
-  round.classList.toggle("done", state === "done");
-  round.querySelector("em").textContent = state === "active" ? "재생 중" : state === "done" ? "완료" : "대기";
-  action.classList.toggle("active", state === "active");
-}
-
-function animateBeats(rate) {
-  const beats = $$("#beatTrack span");
-  let index = 0;
-  clearInterval(beatTimer);
-  beats.forEach((beat) => beat.classList.remove("active"));
-  if (!beats.length) return;
-  beats[0].classList.add("active");
-  beatTimer = setInterval(() => {
-    beats[index]?.classList.remove("active");
-    index = (index + 1) % beats.length;
-    beats[index]?.classList.add("active");
-  }, Math.max(210, 410 / rate));
-}
-
-async function playSoundMode(mode, autoToken = null) {
-  const lesson = lessons()[currentSentence];
-  const config = {
-    chunk: { text: lesson.phrase, rate: 0.62, label: "핵심 덩어리를 분리해서 듣고 있어요." },
-    slow: { text: lesson.sentence, rate: 0.65, label: "연결 소리를 확인하며 느리게 들어요." },
-    natural: { text: lesson.sentence, rate: 0.95, label: "실제 대화에 가까운 리듬으로 들어요." }
-  }[mode];
-  let executionToken = autoToken;
-  if (executionToken === null) {
-    stopSoundDrill();
-    resetSoundRounds();
-    executionToken = soundDrillToken;
-  }
-  setSoundRound(mode, "active");
-  $("#soundDrillStatus").textContent = config.label;
-  animateBeats(config.rate);
-  await speak(config.text, null, config.rate);
-  clearInterval(beatTimer);
-  $$("#beatTrack span").forEach((beat) => beat.classList.remove("active"));
-  if (executionToken !== soundDrillToken) return false;
-  setSoundRound(mode, "done");
-  $("#soundDrillStatus").textContent = mode === "natural" ? "리듬을 유지한 채 한 번 직접 말해보세요." : "좋아요. 다음 소리 단계로 넘어갈 수 있어요.";
-  return true;
-}
-
-function stopSoundDrill() {
-  soundDrillToken += 1;
-  soundDrillRunning = false;
-  clearInterval(beatTimer);
-  window.speechSynthesis.cancel();
-  if ($("#soundAutoButton")) $("#soundAutoButton").textContent = "▶ 3단계 자동 훈련";
-  $$("#beatTrack span").forEach((beat) => beat.classList.remove("active"));
-  $$(".sound-actions button").forEach((button) => button.classList.remove("active"));
-}
-
-async function runSoundDrill() {
-  if (soundDrillRunning) { stopSoundDrill(); return; }
-  resetSoundRounds();
-  const token = ++soundDrillToken;
-  soundDrillRunning = true;
-  $("#soundAutoButton").textContent = "■ 자동 훈련 멈춤";
-  for (const mode of ["chunk", "slow", "natural"]) {
-    if (token !== soundDrillToken) return;
-    const completed = await playSoundMode(mode, token);
-    if (!completed || token !== soundDrillToken) return;
-    await waitForTurn(350);
-  }
-  if (token !== soundDrillToken) return;
-  soundDrillRunning = false;
-  $("#soundAutoButton").textContent = "✓ 완료 · 다시 훈련";
-  $("#soundDrillStatus").textContent = "3단계 완료! 이제 화면을 보지 않고 문장을 한 번 말해보세요.";
 }
 
 function renderShadow() {
@@ -2257,51 +1953,6 @@ function alignWords(expected, spoken) {
   return { distance: matrix[a.length][b.length], items: items.reverse() };
 }
 
-function renderWordFeedback(items) {
-  $("#wordFeedback").innerHTML = items.map((item) => {
-    if (item.status === "ok") return `<span class="word-ok">${item.expected}</span>`;
-    if (item.status === "weak") return `<span class="word-weak">${item.expected}<small>인식: ${item.spoken}</small></span>`;
-    if (item.status === "missing") return `<span class="word-missing">${item.expected}<small>빠짐</small></span>`;
-    return `<span class="word-extra">+ ${item.spoken}<small>추가됨</small></span>`;
-  }).join("");
-}
-
-function evaluateSpeech(transcript, durationSeconds) {
-  const expected = normalizeWords(lessons()[currentSentence].sentence);
-  const spoken = normalizeWords(transcript);
-  $("#aiFeedback").hidden = false;
-  if (!spoken.length) {
-    $("#aiScore").textContent = "–";
-    $("#aiVerdict").textContent = "음성을 충분히 인식하지 못했어요";
-    $("#recognizedText").textContent = "조금 더 가까이에서 또렷하게 말해보세요.";
-    $("#aiDetail").textContent = "음성 인식을 지원하는 Chrome·Edge의 localhost 환경에서 가장 안정적입니다.";
-    renderWordFeedback(expected.map((word) => ({ expected: word, spoken: "", status: "missing" })));
-    $("#coachAdvice").textContent = "문장을 짧은 덩어리로 나눠 한 번씩 듣고, 마이크에서 약 20cm 떨어져 다시 말해보세요.";
-    return;
-  }
-  const alignment = alignWords(expected, spoken);
-  const accuracy = Math.max(0, 1 - alignment.distance / Math.max(expected.length, spoken.length));
-  const wordsPerMinute = Math.round((spoken.length / Math.max(durationSeconds, 1)) * 60);
-  const paceScore = wordsPerMinute >= 75 && wordsPerMinute <= 190 ? 1 : wordsPerMinute < 75 ? wordsPerMinute / 75 : Math.max(0.45, 190 / wordsPerMinute);
-  const score = Math.round((accuracy * 0.88 + paceScore * 0.12) * 100);
-  const weakItems = alignment.items.filter((item) => item.status === "weak" || item.status === "missing");
-  const weakWords = weakItems.map((item) => item.expected).filter(Boolean);
-  const verdict = score >= 90 ? "아주 자연스럽게 전달됐어요" : score >= 75 ? "좋아요, 한 번만 더 다듬어봐요" : score >= 55 ? "핵심은 전달됐어요" : "천천히 끊어서 다시 해봐요";
-  $("#aiScore").textContent = score;
-  $("#aiVerdict").textContent = verdict;
-  $("#recognizedText").textContent = `인식: “${transcript.trim()}”`;
-  $("#aiDetail").textContent = `단어 일치 ${Math.round(accuracy * 100)}% · 속도 ${wordsPerMinute} WPM`;
-  renderWordFeedback(alignment.items);
-  const phraseWords = normalizeWords(lessons()[currentSentence].phrase);
-  const phraseNeedsWork = phraseWords.some((word) => weakWords.includes(word));
-  let advice = "모든 핵심 단어가 잘 전달됐어요. 이제 강세와 문장 리듬을 원음처럼 붙여보세요.";
-  if (phraseNeedsWork) advice = `핵심 덩어리 “${lessons()[currentSentence].phrase}”가 약하게 인식됐어요. 덩어리만 듣기로 2번 반복한 뒤 다시 말해보세요.`;
-  else if (weakWords.length) advice = `“${weakWords.slice(0, 3).join(", ")}” 부분을 천천히 분리해서 말한 뒤 문장에 다시 붙여보세요.`;
-  else if (wordsPerMinute > 190) advice = "속도가 조금 빨라요. 의미 단위 사이에 아주 짧은 간격을 두고 다시 말해보세요.";
-  else if (wordsPerMinute < 75) advice = "단어 사이가 많이 끊겨 들려요. 핵심 덩어리를 한 호흡으로 연결해보세요.";
-  $("#coachAdvice").textContent = advice;
-}
-
 function startRecognition(onText) {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   recognitionTranscript = "";
@@ -2315,7 +1966,6 @@ function startRecognition(onText) {
     for (let i = 0; i < event.results.length; i += 1) allText += `${event.results[i][0].transcript} `;
     recognitionTranscript = allText.trim();
     if (onText) onText(recognitionTranscript);
-    else $("#recordStatus").textContent = recognitionTranscript ? `인식 중: ${recognitionTranscript}` : "듣고 있어요…";
   };
   recognition.onerror = () => {};
   try { recognition.start(); } catch {}
@@ -2329,47 +1979,6 @@ async function getMicrophone() {
   return microphoneStream;
 }
 function preferredMimeType() { return ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/webm"].find((type) => MediaRecorder.isTypeSupported(type)) || ""; }
-
-async function toggleRecording(button) {
-  if (mediaRecorder?.state === "recording") {
-    mediaRecorder.stop();
-    stopRecognition();
-    button.classList.remove("recording");
-    button.querySelector("span").textContent = "내 목소리 녹음";
-    return;
-  }
-  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-    $("#recordStatus").textContent = "이 브라우저에서는 녹음을 지원하지 않습니다.";
-    return;
-  }
-  try {
-    const stream = await getMicrophone();
-    const mimeType = preferredMimeType();
-    mediaRecorder = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 128000 });
-    audioChunks = [];
-    recognitionTranscript = "";
-    recordingStartedAt = performance.now();
-    mediaRecorder.ondataavailable = (event) => { if (event.data.size) audioChunks.push(event.data); };
-    mediaRecorder.onstop = () => {
-      const duration = (performance.now() - recordingStartedAt) / 1000;
-      const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
-      const audio = $("#recordedAudio");
-      if (audio.src.startsWith("blob:")) URL.revokeObjectURL(audio.src);
-      audio.src = URL.createObjectURL(blob);
-      audio.hidden = false;
-      $("#recordStatus").textContent = "분석 완료 · 다시 녹음해도 마이크 권한을 재요청하지 않아요.";
-      setTimeout(() => evaluateSpeech(recognitionTranscript, duration), 450);
-    };
-    mediaRecorder.start(250);
-    startRecognition();
-    button.classList.add("recording");
-    button.querySelector("span").textContent = "녹음 끝내기";
-    $("#aiFeedback").hidden = true;
-    $("#recordStatus").textContent = "고음질 녹음 중… 기준 문장을 끝까지 말해보세요.";
-  } catch {
-    $("#recordStatus").textContent = location.protocol === "file:" ? "파일 모드에서는 권한 유지가 불안정합니다. start-app.cmd로 실행해 주세요." : "주소창의 마이크 권한을 허용한 뒤 다시 시도해 주세요.";
-  }
-}
 
 function setupRuntime() {
   const fileMode = location.protocol === "file:";
@@ -2392,7 +2001,7 @@ async function chooseLearningLevel(level) {
     applyLocalPack(selectedLocalPack, currentLevel);
     renderDailyPage();
   } else {
-    renderLevel(true);
+    renderLevel();
     if (selectedArticleBase) await loadArticle(selectedArticleBase, currentLevel);
     else await loadCatalog();
   }
@@ -2416,8 +2025,6 @@ async function chooseLearningContent(value) {
 
 $$(".level-picker button").forEach((button) => button.addEventListener("click", () => chooseLearningLevel(button.dataset.level)));
 $$("#shadowLevelPicker button").forEach((button) => button.addEventListener("click", () => chooseLearningLevel(button.dataset.shadowLevel)));
-$("#prevSentence").addEventListener("click", () => { currentSentence = (currentSentence - 1 + lessons().length) % lessons().length; renderSentence(); });
-$("#nextSentence").addEventListener("click", () => { currentSentence = (currentSentence + 1) % lessons().length; renderSentence(); });
 // Dictation: the app reads a random sentence from the current lesson, the learner
 // types it, and we grade word by word. Sentences stay hidden until grading.
 var dictationState = null;
@@ -2464,13 +2071,6 @@ function resetDictationSession() {
 function syncDictationSession() {
   if (!dictationState) return;
   if (dictationState.key !== dictationSessionKey()) resetDictationSession();
-}
-
-function openDictation() {
-  if (!dictationState || dictationState.key !== dictationSessionKey()) resetDictationSession();
-  switchView("dictation");
-  $("#stepLabel").textContent = "받아쓰기";
-  $("#workspaceTitle").textContent = "들은 그대로 적고, 틀린 소리만 다시 들어요.";
 }
 
 function currentDictationLesson() {
@@ -2775,27 +2375,11 @@ $("#dictationView").addEventListener("keydown", (event) => {
   }
 });
 
-$("#speakButton").addEventListener("click", (event) => speak(lessons()[currentSentence].sentence, event.currentTarget));
-$("#chunkSpeakButton").addEventListener("click", (event) => speak(lessons()[currentSentence].phrase, event.currentTarget));
-$("#speedButton").addEventListener("click", (event) => { const rates = [0.8, 1, 0.6]; speechRate = rates[(rates.indexOf(speechRate) + 1) % rates.length]; event.currentTarget.textContent = `${speechRate.toFixed(1)}×`; });
-$("#bookmarkButton").addEventListener("click", () => { const key = `saved-${currentLevel}-${currentSentence}`; localStorage.setItem(key, localStorage.getItem(key) !== "true"); renderSentence(); });
-$$(".route-list li").forEach((item) => item.addEventListener("click", () => updateStep(Number(item.dataset.step))));
-$$(".view-switch button").forEach((button) => button.addEventListener("click", () => {
-  const stepByView = { sentences: 1, sound: 2, shadow: 3 };
-  if (button.dataset.view === "compare") switchView("compare");
-  else if (button.dataset.view === "dictation") openDictation();
-  else updateStep(stepByView[button.dataset.view]);
-}));
-$$(".sound-actions button").forEach((button) => button.addEventListener("click", () => playSoundMode(button.dataset.soundMode)));
-$("#soundAutoButton").addEventListener("click", runSoundDrill);
-$("#soundPrev").addEventListener("click", () => { stopSoundDrill(); currentSentence = (currentSentence - 1 + lessons().length) % lessons().length; renderSentence(); });
-$("#soundNext").addEventListener("click", () => { stopSoundDrill(); currentSentence = (currentSentence + 1) % lessons().length; renderSentence(); });
 $("#shadowPrev").addEventListener("click", () => { stopShadowSequence(); shadowIndex = (shadowIndex - 1 + lessons().length) % lessons().length; renderShadow(); });
 $("#shadowNext").addEventListener("click", () => { stopShadowSequence(); shadowIndex = (shadowIndex + 1) % lessons().length; renderShadow(); });
 $("#shadowPlay").addEventListener("click", playSingleShadow);
 $("#shadowMainAction").addEventListener("click", playShadowSequence);
 $("#scriptToggle").addEventListener("change", (event) => $("#shadowText").classList.toggle("hidden-script", !event.target.checked));
-$("#recordButton").addEventListener("click", (event) => toggleRecording(event.currentTarget));
 $("#categorySelect").addEventListener("change", async (event) => {
   localStorage.setItem(currentContentMode === "daily" ? "echoDailyCategory" : "echoCategory", event.currentTarget.value);
   await loadCatalog({ chooseFirst: true });
@@ -3078,8 +2662,9 @@ function sessionMoreItems() {
   const daily = Boolean(level.local);
   const items = [];
   if (!daily && (level.mediaUrl || level.trackId)) items.push(["audio", "전체 기사 원음으로 듣기", "원문 음성 플레이어로 이동해요"]);
-  items.push(["levels", daily ? "다른 레벨로 해 보기" : "같은 기사 다른 레벨로 보기", daily ? "다음 레벨 문장으로 바꿔요" : "레벨 비교 화면을 열어요"]);
-  if (!daily) items.push(["shadow", "전체 문장 연속 쉐도잉", "쉐도잉 화면에서 처음부터 이어서 따라 말해요"]);
+  items.push(["levels", daily ? "레벨별 문장 비교하기" : "같은 기사 다른 레벨로 보기", "레벨 비교 화면을 열어요"]);
+  items.push(["shadow", "전체 문장 연속 쉐도잉", "쉐도잉 화면에서 처음부터 이어서 따라 말해요"]);
+  items.push(["dictation", "이 레슨 받아쓰기", "들은 문장을 적고 놓친 소리를 확인해요"]);
   return items;
 }
 
@@ -3156,6 +2741,7 @@ function drawLearningSession() {
   next.textContent = sessionNextLabel();
   next.disabled = !finished && s.step === 3 && !s.self;
   $("#sessionSecondary").hidden = !finished;
+  syncSessionProgressUi();
 }
 
 // 레슨·문장·프로필이 바뀌었을 때만 다시 그린다(입력 중인 글을 지우지 않도록 같은 상태면 건너뜀).
@@ -3242,11 +2828,10 @@ function advanceLearningSession() {
   writeSessionState();
   drawLearningSession();
   focusSessionStage();
-  // 기존 학습 화면도 같은 문장을 가리키게 맞춘다(R1c에서 기존 화면이 없어지면 제거).
-  if (!sessionFinished() && currentSentence !== s.idx) {
-    currentSentence = s.idx;
-    renderSentence();
-    if (currentContentMode === "daily") renderDailyPage();
+  if (sessionFinished() && !vocabularyUnlocked) {
+    vocabularyUnlocked = true;
+    localStorage.setItem("echoVocabularyUnlocked", "true");
+    syncVocabularyAccess();
   }
 }
 
@@ -3355,22 +2940,90 @@ function scrollToLessonPicker() {
 }
 
 function sessionMoreAction(name) {
-  const level = levels[currentLevel] || {};
-  if (name === "audio") {
-    $("#audioPanel")?.scrollIntoView({ behavior: "smooth", block: "center" });
-  } else if (name === "levels") {
-    if (level.local) {
-      const next = [1, 2, 3].map((n) => ((currentLevel - 1 + n) % 3) + 1).find((n) => !$(`#dailyLevelPicker [data-level="${n}"]`)?.disabled) || currentLevel;
-      chooseLearningLevel(next);
-      focusLearningSession();
-    } else {
-      switchView("compare");
-      $(".workspace-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  } else if (name === "shadow") {
-    updateStep(3);
-    $(".workspace-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (name === "audio") $("#audioPanel")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  else if (name === "levels") openPracticeTool("compare");
+  else if (name === "shadow") openPracticeTool("shadow");
+  else if (name === "dictation") openPracticeTool("dictation");
+}
+
+// ---- 연습 도구: 레벨 비교·연속 쉐도잉·받아쓰기. 평소에는 숨겨 두고 세션에서 열며, 한 번에 하나만 보여 준다. ----
+const PRACTICE_TOOLS = {
+  compare: "같은 의미가 레벨마다 어떻게 바뀌는지 봐요.",
+  shadow: "원음을 듣고 바로 뒤따라 말하며 끝까지 이어 가요.",
+  dictation: "들은 그대로 적고, 틀린 소리만 다시 들어요."
+};
+let practiceTool = "";
+
+function practiceToolsOpen() {
+  const tools = $("#practiceTools");
+  return Boolean(tools && !tools.hidden);
+}
+
+function showPracticeTool(tool) {
+  if (!PRACTICE_TOOLS[tool]) return;
+  if (practiceTool === "shadow" && tool !== "shadow") stopShadowSequence();
+  practiceTool = tool;
+  $$("#practiceTools .view-panel").forEach((panel) => panel.classList.toggle("active", panel.id === `${tool}View`));
+  $$(".practice-switch button").forEach((button) => {
+    const on = button.dataset.tool === tool;
+    button.classList.toggle("active", on);
+    button.setAttribute("aria-pressed", String(on));
+  });
+  $("#practiceTitle").textContent = PRACTICE_TOOLS[tool];
+  $("#practiceTools").dataset.tool = tool;
+  if (tool === "dictation") {
+    if (!dictationState || dictationState.key !== dictationSessionKey()) resetDictationSession();
+  } else if (tool === "compare") {
+    renderCompareCards();
+    const level = levels[currentLevel] || {};
+    $("#swapNote").hidden = Boolean(level.local || level.dynamic);
+  } else if (tool === "shadow") {
+    renderShadow();
   }
+}
+
+function openPracticeTool(tool = practiceTool || "dictation") {
+  const tools = $("#practiceTools");
+  if (!tools) return;
+  window.speechSynthesis?.cancel();
+  resetSessionRec();
+  $("#learningSession").hidden = true;
+  $("#sessionBelow").hidden = true;
+  tools.hidden = false;
+  showPracticeTool(tool);
+  tools.scrollIntoView({ block: "start" });
+  tools.focus({ preventScroll: true });
+}
+
+function closePracticeTools({ focus = true } = {}) {
+  if (!practiceToolsOpen()) return;
+  stopShadowSequence();
+  window.speechSynthesis?.cancel();
+  $("#practiceTools").hidden = true;
+  $("#learningSession").hidden = false;
+  $("#sessionBelow").hidden = false;
+  if (focus) focusLearningSession();
+}
+
+// 오늘의 루트 카드와 "오늘의 목표" 표시를 세션 진행에 맞춘다(R2에서 홈이 바뀔 때까지 유지).
+function syncSessionProgressUi() {
+  const s = learningSession;
+  const finished = sessionFinished();
+  const stepIndex = finished ? 4 : s.step;
+  $$(".route-list li").forEach((item, index) => {
+    const done = index < stepIndex;
+    const current = index === stepIndex;
+    item.classList.toggle("done", done);
+    item.classList.toggle("current", current);
+    item.querySelector("button>span").textContent = done ? "✓" : index + 1;
+    item.querySelector("em").textContent = done ? "완료" : current ? "지금" : "";
+  });
+  const percent = Math.round((finished ? 1 : (s.done.length + s.step / 4) / Math.max(1, s.total)) * 100);
+  const goal = finished ? 4 : s.step + 1;
+  if ($("#routePercent")) $("#routePercent").textContent = `${percent}%`;
+  if ($("#routeLine")) $("#routeLine").style.width = `${percent}%`;
+  if ($("#topProgress")) $("#topProgress").style.width = `${goal * 25}%`;
+  if ($("#completedCount")) $("#completedCount").textContent = goal;
 }
 
 function setupLearningSession() {
@@ -3413,6 +3066,10 @@ function setupLearningSession() {
     writeSessionState();
   });
   $("#sessionNext").addEventListener("click", advanceLearningSession);
+  $("#sessionTools").addEventListener("click", () => openPracticeTool());
+  $("#practiceBack").addEventListener("click", () => closePracticeTools());
+  $$(".practice-switch button").forEach((button) => button.addEventListener("click", () => showPracticeTool(button.dataset.tool)));
+  $$(".route-list li").forEach((item) => item.addEventListener("click", focusLearningSession));
   $("#sessionSecondary").addEventListener("click", scrollToLessonPicker);
   $("#sessionPickLesson").addEventListener("click", scrollToLessonPicker);
 }
@@ -3562,7 +3219,7 @@ function expandSelectionToWordBoundaries(selection, anchor) {
 
 function handlePhraseSelection() {
   const selection = window.getSelection();
-  const anchor = selection?.anchorNode?.parentElement?.closest(".sentence-en, .daily-sentence, .ls-sentence");
+  const anchor = selection?.anchorNode?.parentElement?.closest(".ls-sentence");
   const selectedText = expandSelectionToWordBoundaries(selection, anchor);
   if (!anchor || selectedText.split(" ").filter(Boolean).length < 2 || selectedText.length > 80) return;
   selection.removeAllRanges();
@@ -3583,18 +3240,8 @@ document.addEventListener("click", (event) => {
     return;
   }
   const learningControl = event.target.closest([
-    ".route-list button",
-    ".view-switch button",
-    "#speakButton",
-    "#chunkSpeakButton",
-    "#nextSentence",
-    "#soundAutoButton",
-    ".sound-actions button",
     "#shadowPlay",
     "#shadowMainAction",
-    "#dailyPlaySentence",
-    "#dailyShadowSentence",
-    "#dailyNextSentence",
     "#dictationPlay",
     "#dictationCheck"
   ].join(","));
@@ -3607,6 +3254,5 @@ registerServiceWorker();
 renderMotivation();
 renderLevel();
 ensureLessonCompleteButton();
-updateStep(currentStep);
 syncVocabularyAccess();
 initContentBrowser();
