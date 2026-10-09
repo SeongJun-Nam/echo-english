@@ -564,7 +564,7 @@ function migrateLegacyDictationLog() {
   } catch { /* 저장소 접근 실패 시 옮기지 않는다 */ }
 }
 
-const GUEST_DATA_KEYS = ["echoStudyActivity:guest", "echoVocabulary:guest", "echoDictationLog:guest", "echoSession:guest"];
+const GUEST_DATA_KEYS = ["echoStudyActivity:guest", "echoVocabulary:guest", "echoDictationLog:guest", "echoSession:guest", "echoReview:guest"];
 
 function guestDataExists() {
   return GUEST_DATA_KEYS.some((key) => Object.keys(readJsonObject(key)).length > 0);
@@ -592,7 +592,11 @@ function migrateProfileData(fromSuffix, toEmail) {
     const sessionKey = "echoSession:" + toSuffix;
     localStorage.setItem(sessionKey, JSON.stringify({ ...readJsonObject("echoSession:" + fromSuffix), ...readJsonObject(sessionKey) }));
 
-    ["echoStudyActivity:", "echoVocabulary:", "echoDictationLog:", "echoSession:"].forEach((prefix) => localStorage.removeItem(prefix + fromSuffix));
+    // 복습 목록: 같은 항목은 더 이른 복습일을 남기고 횟수를 더한다.
+    const reviewKey = "echoReview:" + toSuffix;
+    localStorage.setItem(reviewKey, JSON.stringify(mergeReviewEntries(readJsonObject(reviewKey), readJsonObject("echoReview:" + fromSuffix))));
+
+    ["echoStudyActivity:", "echoVocabulary:", "echoDictationLog:", "echoSession:", "echoReview:"].forEach((prefix) => localStorage.removeItem(prefix + fromSuffix));
     return true;
   } catch {
     return false;
@@ -2025,11 +2029,19 @@ function switchView(view) {
 
 function soundWords(sentence) { return sentence.replace(/[.,!?]/g, "").split(/\s+/).filter(Boolean); }
 
+const SOUND_SOFT_WORDS = new Set(["a", "an", "the", "to", "of", "for", "and", "or", "is", "are", "was", "were", "it", "this", "that", "on", "in"]);
+function soundCleanWord(word) { return word.toLowerCase().replace(/[^a-z0-9']/g, ""); }
+// 덩어리 단어를 ‿로 이어 쓰고 마지막(힘을 주는) 단어만 대문자로 쓴다.
+function soundNotation(phrase) {
+  const parts = phrase.split(/\s+/);
+  return parts.map((word, index) => index === parts.length - 1 ? word.toUpperCase() : word.toLowerCase()).join("‿");
+}
+
 function renderSoundLab() {
   const lesson = lessons()[currentSentence];
   if (!$("#soundSentence")) return;
   const phraseWords = new Set(normalizeWords(lesson.phrase));
-  const softWords = new Set(["a", "an", "the", "to", "of", "for", "and", "or", "is", "are", "was", "were", "it", "this", "that", "on", "in"]);
+  const softWords = SOUND_SOFT_WORDS;
   const words = soundWords(lesson.sentence);
   $("#soundSentenceIndex").textContent = currentSentence + 1;
   $("#soundSentenceTotal").textContent = lessons().length;
@@ -2038,8 +2050,7 @@ function renderSoundLab() {
     const className = phraseWords.has(clean) ? "stress" : softWords.has(clean) ? "soft" : "";
     return `<span class="${className}">${word}</span>`;
   }).join(" ");
-  const phraseParts = lesson.phrase.split(/\s+/);
-  $("#soundLinking").textContent = phraseParts.map((word, index) => index === phraseParts.length - 1 ? word.toUpperCase() : word.toLowerCase()).join("‿");
+  $("#soundLinking").textContent = soundNotation(lesson.phrase);
   $("#soundTrainingHint").textContent = lesson.sound;
   $("#roundChunkText").textContent = lesson.phrase;
   $("#beatTrack").innerHTML = words.map((word) => {
@@ -2291,7 +2302,7 @@ function evaluateSpeech(transcript, durationSeconds) {
   $("#coachAdvice").textContent = advice;
 }
 
-function startRecognition() {
+function startRecognition(onText) {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   recognitionTranscript = "";
   if (!Recognition) return;
@@ -2303,7 +2314,8 @@ function startRecognition() {
     let allText = "";
     for (let i = 0; i < event.results.length; i += 1) allText += `${event.results[i][0].transcript} `;
     recognitionTranscript = allText.trim();
-    $("#recordStatus").textContent = recognitionTranscript ? `인식 중: ${recognitionTranscript}` : "듣고 있어요…";
+    if (onText) onText(recognitionTranscript);
+    else $("#recordStatus").textContent = recognitionTranscript ? `인식 중: ${recognitionTranscript}` : "듣고 있어요…";
   };
   recognition.onerror = () => {};
   try { recognition.start(); } catch {}
@@ -2794,11 +2806,70 @@ $("#shadowArticleSelect").addEventListener("change", (event) => chooseLearningCo
 $("#refreshCatalog").addEventListener("click", () => loadCatalog());
 $("#copyRunCommand").addEventListener("click", async (event) => { try { await navigator.clipboard.writeText("start-app.cmd"); event.currentTarget.textContent = "복사됨 ✓"; } catch { event.currentTarget.textContent = "폴더에서 start-app.cmd 실행"; } });
 
-// ---- 학습 세션 (R1a): 문장마다 듣기 → 확인 → 소리 → 말하기. 이번 단계는 듣기·확인까지, 소리·말하기는 자리만 둔다. ----
+// ---- 학습 세션 (R1a·R1b): 문장마다 듣기 → 확인 → 소리 → 말하기, 끝나면 레슨 요약과 복습 저장. ----
 const SESSION_STEP_NAMES = ["듣기", "확인", "소리", "말하기"];
 const SESSION_STORE_LIMIT = 40;
-const learningSession = { id: "", profileKey: "", total: 0, idx: 0, step: 0, done: [], typed: "", subsUsed: false, subsShown: false, renderKey: "" };
+const SESSION_LIST_LIMIT = 200;
+const SESSION_SELF_CHOICES = [["same", "거의 같아요", "다음 문장으로 넘어가요"], ["diff", "조금 달라요", "이 덩어리를 내일 복습에 넣어요"], ["again", "다시 해 볼래요", "듣기부터 이 문장을 한 번 더 해요"]];
+const learningSession = { id: "", profileKey: "", total: 0, idx: 0, step: 0, done: [], typed: "", subsUsed: false, subsShown: false, self: null, missedCur: [], missedWords: [], diffChunks: [], renderKey: "" };
+// 말하기 단계의 녹음 상태는 저장하지 않는다(새로고침하면 다시 녹음).
+const sessionRec = { token: 0, state: "idle", url: "", transcript: "", note: "", items: null };
+let sessionRecorder = null;
+let sessionAudio = null;
+let sessionRecTimer = 0;
 
+// ---- 복습 저장: 놓친 단어와 "조금 달라요" 덩어리를 다음 날 복습 대상으로 쌓는다(R3에서 화면에 표시). ----
+function reviewStorageKey() {
+  const profile = loadUserProfile();
+  return profile ? "echoReview:" + encodeURIComponent(profile.email) : "echoReview:guest";
+}
+
+function loadReviewItems() {
+  return Object.values(readJsonObject(reviewStorageKey())).filter((item) => item && typeof item === "object" && item.text);
+}
+
+function tomorrowKey() {
+  const next = new Date();
+  next.setDate(next.getDate() + 1);
+  return localDateKey(next);
+}
+
+function mergeReviewEntries(base, extra) {
+  const merged = { ...base };
+  Object.entries(extra).forEach(([key, entry]) => {
+    const current = merged[key];
+    if (!current || typeof current !== "object") { merged[key] = entry; return; }
+    if (!entry || typeof entry !== "object") return;
+    merged[key] = {
+      ...current,
+      count: Number(current.count || 0) + Number(entry.count || 0),
+      due: String(current.due || "9999") <= String(entry.due || "9999") ? current.due : entry.due,
+      added: String(current.added || "9999") <= String(entry.added || "9999") ? current.added : entry.added
+    };
+  });
+  return merged;
+}
+
+function addReviewItems(items, lessonId, sentence) {
+  if (!items.length) return;
+  try {
+    const key = reviewStorageKey();
+    const store = readJsonObject(key);
+    items.forEach(({ text, kind }) => {
+      const id = String(text).trim().toLowerCase();
+      if (!id) return;
+      const current = store[id];
+      if (current && typeof current === "object") {
+        store[id] = { ...current, count: Number(current.count || 0) + 1 };
+      } else {
+        store[id] = { text: String(text).trim(), kind, sentence, lessonId, added: todayKey(), due: tomorrowKey(), interval: 1, count: 1 };
+      }
+    });
+    localStorage.setItem(key, JSON.stringify(store));
+  } catch { /* 저장소를 쓸 수 없으면 복습 목록에 넣지 못한다 */ }
+}
+
+// ---- 세션 상태 ----
 // 레슨 식별자: 뉴스는 기사 주소(level.base, 내장 레슨이면 bundled), 일상 회화는 팩 id + 날짜, 그리고 레벨.
 function sessionLessonId() {
   const level = levels[currentLevel] || {};
@@ -2816,7 +2887,7 @@ function writeSessionState() {
   try {
     const key = learningSessionStorageKey();
     const store = readJsonObject(key);
-    store[s.id] = { idx: s.idx, step: s.step, done: s.done, typed: s.typed, subsUsed: s.subsUsed, n: s.total, updated: Date.now() };
+    store[s.id] = { idx: s.idx, step: s.step, done: s.done, typed: s.typed, subsUsed: s.subsUsed, self: s.self, missedCur: s.missedCur, missedWords: s.missedWords, diffChunks: s.diffChunks, n: s.total, updated: Date.now() };
     const ids = Object.keys(store);
     if (ids.length > SESSION_STORE_LIMIT) {
       ids.sort((a, b) => Number(store[a]?.updated || 0) - Number(store[b]?.updated || 0)).slice(0, ids.length - SESSION_STORE_LIMIT).forEach((id) => delete store[id]);
@@ -2825,20 +2896,51 @@ function writeSessionState() {
   } catch { /* 저장소를 쓸 수 없으면 이번 방문에만 기억한다 */ }
 }
 
+function resetSessionRec() {
+  sessionRec.token += 1;
+  clearTimeout(sessionRecTimer);
+  if (sessionRecorder?.state === "recording") {
+    try { sessionRecorder.stop(); } catch { /* 이미 멈춘 녹음기 */ }
+    stopRecognition();
+  }
+  sessionRecorder = null;
+  if (sessionRec.url) URL.revokeObjectURL(sessionRec.url);
+  Object.assign(sessionRec, { state: "idle", url: "", transcript: "", note: "", items: null });
+  try { sessionAudio?.pause(); } catch { /* 재생 중이 아님 */ }
+  sessionAudio = null;
+}
+
+function resetSessionSentence() {
+  const s = learningSession;
+  s.typed = ""; s.subsUsed = false; s.subsShown = false; s.self = null; s.missedCur = [];
+  resetSessionRec();
+}
+
+function resetSessionLesson() {
+  const s = learningSession;
+  s.done = []; s.idx = 0; s.step = 0; s.missedWords = []; s.diffChunks = [];
+  resetSessionSentence();
+}
+
 function restoreSessionState(id, total) {
   const s = learningSession;
   const saved = readJsonObject(learningSessionStorageKey())[id];
   s.id = id;
   s.profileKey = learningSessionStorageKey();
   s.total = total;
-  s.idx = 0; s.step = 0; s.done = []; s.typed = ""; s.subsUsed = false; s.subsShown = false;
+  resetSessionLesson();
   if (!saved || typeof saved !== "object" || Number(saved.n) !== total) return;
   const whole = (value) => Number.isInteger(value) && value >= 0 && value < total;
+  const texts = (value) => [...new Set((Array.isArray(value) ? value : []).filter((item) => typeof item === "string" && item).map((item) => item.slice(0, 80)))].slice(0, SESSION_LIST_LIMIT);
   s.done = [...new Set((Array.isArray(saved.done) ? saved.done : []).filter(whole))];
   s.idx = whole(saved.idx) ? saved.idx : 0;
-  s.step = [0, 1, 2].includes(saved.step) ? saved.step : 0;
+  s.step = [0, 1, 2, 3].includes(saved.step) ? saved.step : 0;
   s.typed = typeof saved.typed === "string" ? saved.typed.slice(0, 600) : "";
   s.subsUsed = saved.subsUsed === true;
+  s.self = SESSION_SELF_CHOICES.some(([key]) => key === saved.self) ? saved.self : null;
+  s.missedCur = texts(saved.missedCur);
+  s.missedWords = texts(saved.missedWords);
+  s.diffChunks = texts(saved.diffChunks);
 }
 
 // 학습자가 적은 글과 비교해 문장의 단어마다 놓쳤는지(missed) 표시한다. gradeDictationText 결과를 단어 위치에 맞춘다.
@@ -2860,6 +2962,7 @@ function sessionExample(lesson) {
   return (lesson.examples || []).find(([en]) => en && !same(en, lesson.sentence) && !same(en, lesson.phrase)) || null;
 }
 
+// ---- 단계별 마크업 ----
 function sessionListenMarkup(lesson) {
   const s = learningSession;
   const words = lesson.sentence.trim().split(/\s+/).filter(Boolean);
@@ -2906,6 +3009,99 @@ function sessionCheckMarkup(lesson) {
     </div>`;
 }
 
+function sessionSoundMarkup(lesson) {
+  const words = soundWords(lesson.sentence);
+  const strong = (word) => !SOUND_SOFT_WORDS.has(soundCleanWord(word));
+  return `
+    <div class="ls-stage-title"><h3 id="sessionStageTitle" tabindex="-1">소리를 붙여서 들어요</h3><p>철자대로가 아니라 실제로 들리는 대로 익혀요.</p></div>
+    <div class="ls-panel">
+      <span class="ls-label">이렇게 들려요</span>
+      <strong class="ls-notation" id="sessionNotation">${escapeHtml(soundNotation(lesson.phrase))}</strong>
+      <p class="ls-muted">${escapeHtml(lesson.sound)}</p>
+    </div>
+    <div class="ls-panel">
+      <span class="ls-label">문장 리듬 · 진한 막대가 힘을 주는 단어</span>
+      <div class="ls-beats" id="sessionBeats" aria-hidden="true">${words.map((word) => `<i class="${strong(word) ? "s" : ""}"></i>`).join("")}</div>
+      <p class="ls-rhythm-words" id="sessionRhythmWords">${words.map((word) => strong(word) ? `<b>${escapeHtml(word.toUpperCase())}</b>` : escapeHtml(word.toLowerCase())).join(" ")}</p>
+    </div>
+    <div class="ls-chips ls-chips-start">
+      <button type="button" data-act="chunk">덩어리만 듣기</button>
+      <button type="button" data-act="slow-sentence">문장 느리게</button>
+    </div>`;
+}
+
+function sessionRecognizedMarkup() {
+  const rec = sessionRec;
+  if (rec.state !== "done") return "";
+  if (!rec.items) return `<p class="ls-note" id="sessionRecNote">${escapeHtml(rec.note)}</p>`;
+  const words = rec.items.filter((item) => item.status !== "extra").map((item) => {
+    const kind = item.status === "ok" ? "ok" : item.status === "weak" ? "weak" : "miss";
+    return `<span class="${kind}">${escapeHtml(item.expected)}</span>`;
+  }).join(" ");
+  return `<div class="ls-recog" id="sessionRecog">
+      <span class="ls-label">참고 · 인식된 문장</span>
+      <p>“${escapeHtml(rec.transcript)}”</p>
+      <p class="ls-recog-words">${words}</p>
+      <p class="ls-muted">초록은 인식됨, 노란색은 다르게 인식됨, 점선은 인식되지 않은 단어예요. 참고용이니 최종 판단은 아래에서 직접 골라 주세요.</p>
+    </div>`;
+}
+
+function sessionSpeakMarkup(lesson) {
+  const s = learningSession;
+  const rec = sessionRec;
+  const recLabel = rec.state === "rec" ? "녹음 끝내기" : rec.state === "done" ? "● 다시 녹음" : "● 녹음 시작";
+  const status = rec.state === "rec" ? "녹음 중… 끝까지 말한 뒤 다시 눌러 주세요."
+    : rec.state === "error" ? rec.note
+    : rec.state === "done" ? "녹음했어요. 원문과 내 목소리를 번갈아 들어 보세요."
+    : "원문을 듣고 바로 따라 말해 보세요. 녹음은 선택이에요.";
+  return `
+    <div class="ls-stage-title"><h3 id="sessionStageTitle" tabindex="-1">따라 말해요</h3><p>원문을 듣고 바로 따라 말한 뒤, 두 소리를 번갈아 들어 보세요.</p></div>
+    <p class="ls-sentence ls-sentence-small" id="sessionSentence">${interactiveSentenceMarkup(lesson.sentence, lesson.phrase)}</p>
+    <div class="ls-panel ls-rec">
+      <div class="ls-row">
+        <button class="ls-ghost" type="button" data-act="play">① 원문 듣기</button>
+        <button class="ls-ghost${rec.state === "rec" ? " recording" : ""}" type="button" id="sessionRecBtn" data-act="rec">${recLabel}</button>
+      </div>
+      <p class="${rec.state === "error" ? "ls-note warn" : "ls-note"}" id="sessionRecStatus" role="status" aria-live="polite">${escapeHtml(status)}</p>
+      ${rec.state === "done" ? `<div class="ls-chips ls-chips-start"><button type="button" data-act="play">원문</button><button type="button" data-act="mine">내 목소리</button></div>` : ""}
+      ${sessionRecognizedMarkup()}
+    </div>
+    <span class="ls-label" id="sessionSelfLabel">원문과 비교하면 어땠나요?</span>
+    <div class="ls-choices" role="group" aria-labelledby="sessionSelfLabel">
+      ${SESSION_SELF_CHOICES.map(([key, title, hint]) => `<button class="ls-choice" type="button" data-act="self" data-self="${key}" aria-pressed="${s.self === key}"><b>${title}</b><span>${hint}</span></button>`).join("")}
+    </div>`;
+}
+
+// 레슨 요약. 더 해 보기 항목은 현재 화면에서 쓸 수 있는 것만 보여 준다.
+function sessionMoreItems() {
+  const level = levels[currentLevel] || {};
+  const daily = Boolean(level.local);
+  const items = [];
+  if (!daily && (level.mediaUrl || level.trackId)) items.push(["audio", "전체 기사 원음으로 듣기", "원문 음성 플레이어로 이동해요"]);
+  items.push(["levels", daily ? "다른 레벨로 해 보기" : "같은 기사 다른 레벨로 보기", daily ? "다음 레벨 문장으로 바꿔요" : "레벨 비교 화면을 열어요"]);
+  if (!daily) items.push(["shadow", "전체 문장 연속 쉐도잉", "쉐도잉 화면에서 처음부터 이어서 따라 말해요"]);
+  return items;
+}
+
+function sessionSummaryMarkup() {
+  const s = learningSession;
+  const chips = (list, empty) => list.length ? `<p class="ls-chip-list">${list.map((text) => `<span>${escapeHtml(text)}</span>`).join("")}</p>` : `<p class="ls-muted">${empty}</p>`;
+  const reviewCount = s.missedWords.length + s.diffChunks.length;
+  return `
+    <div class="ls-stage-title"><h3 id="sessionStageTitle" tabindex="-1">레슨 완료</h3><p>${s.total}문장을 모두 마쳤어요. 오늘 레슨을 이렇게 정리해요.</p></div>
+    <div class="ls-stats" id="sessionStats">
+      <div><strong id="sumDone">${s.done.length} / ${s.total}</strong><span>끝낸 문장</span></div>
+      <div><strong id="sumMissed">${s.missedWords.length}</strong><span>놓친 단어</span></div>
+      <div><strong id="sumChunks">${s.diffChunks.length}</strong><span>다시 볼 덩어리</span></div>
+    </div>
+    <div class="ls-panel"><span class="ls-label">듣기에서 놓친 단어</span>${chips(s.missedWords, "놓친 단어가 없어요.")}</div>
+    <div class="ls-panel"><span class="ls-label">‘조금 달라요’로 고른 덩어리</span>${chips(s.diffChunks, "고른 덩어리가 없어요.")}</div>
+    ${reviewCount ? `<p class="ls-note" id="sessionReviewNote">${reviewCount}개가 내일 복습에 들어갔어요.</p>` : ""}
+    <div class="ls-panel"><span class="ls-label">더 해 보기</span>
+      <div class="ls-more">${sessionMoreItems().map(([key, title, hint]) => `<button type="button" class="ls-more-item" data-act="more" data-more="${key}"><b>${title}</b><span>${hint}</span></button>`).join("")}</div>
+    </div>`;
+}
+
 function applySessionMissedMarks(lesson) {
   const s = learningSession;
   if (!s.typed.trim() || s.subsUsed) return;
@@ -2921,9 +3117,11 @@ function applySessionMissedMarks(lesson) {
 
 function sessionNextLabel() {
   const s = learningSession;
-  if (sessionFinished()) return "처음부터 다시";
+  if (sessionFinished()) return "같은 레슨 다시";
   if (s.step === 0) return "확인하기 →";
   if (s.step === 1) return "소리 익히기 →";
+  if (s.step === 2) return "따라 말하기 →";
+  if (s.self === "again") return "이 문장 다시 →";
   const remaining = s.total - s.done.filter((i) => i !== s.idx).length;
   return remaining <= 1 ? "레슨 마치기 →" : "다음 문장 →";
 }
@@ -2947,21 +3145,17 @@ function drawLearningSession() {
   });
   $("#sessionSteps").setAttribute("aria-label", finished ? "학습 4단계 모두 완료" : `학습 4단계 중 ${s.step + 1}단계 ${SESSION_STEP_NAMES[s.step]}`);
   body.dataset.step = finished ? "done" : String(s.step);
-  if (finished) {
-    body.innerHTML = `
-      <div class="ls-stage-title"><h3 id="sessionStageTitle" tabindex="-1">레슨 완료</h3><p>${s.total}문장을 모두 마쳤어요. 요약과 복습은 곧 이어서 열려요.</p></div>
-      <div class="ls-done-card"><strong>${s.total} / ${s.total}</strong><span>문장 완료</span></div>`;
-  } else if (s.step === 0) {
-    body.innerHTML = sessionListenMarkup(lesson);
-  } else if (s.step === 1) {
+  if (finished) body.innerHTML = sessionSummaryMarkup();
+  else if (s.step === 0) body.innerHTML = sessionListenMarkup(lesson);
+  else if (s.step === 1) {
     body.innerHTML = sessionCheckMarkup(lesson);
     applySessionMissedMarks(lesson);
-  } else {
-    body.innerHTML = `
-      <div class="ls-stage-title"><h3 id="sessionStageTitle" tabindex="-1">소리와 말하기는 다음 단계에서 열려요</h3><p>연결 소리 익히기와 따라 말하기가 이어서 들어올 자리예요. 지금은 다음 문장으로 넘어가 흐름을 먼저 확인해 보세요.</p></div>
-      <p class="ls-sentence ls-sentence-small">${interactiveSentenceMarkup(lesson.sentence, lesson.phrase)}</p>`;
-  }
-  $("#sessionNext").textContent = sessionNextLabel();
+  } else if (s.step === 2) body.innerHTML = sessionSoundMarkup(lesson);
+  else body.innerHTML = sessionSpeakMarkup(lesson);
+  const next = $("#sessionNext");
+  next.textContent = sessionNextLabel();
+  next.disabled = !finished && s.step === 3 && !s.self;
+  $("#sessionSecondary").hidden = !finished;
 }
 
 // 레슨·문장·프로필이 바뀌었을 때만 다시 그린다(입력 중인 글을 지우지 않도록 같은 상태면 건너뜀).
@@ -2997,25 +3191,54 @@ function focusLearningSession() {
   $("#sessionNext")?.focus({ preventScroll: true });
 }
 
+// 문장 하나를 끝낸다: 활동 기록 한 번, 놓친 단어·다시 볼 덩어리를 레슨 요약과 복습 저장소에 넣는다.
+function completeSessionSentence(lesson) {
+  const s = learningSession;
+  if (s.done.includes(s.idx)) return;
+  s.done.push(s.idx);
+  recordStudyActivity(10);
+  const added = [];
+  s.missedCur.forEach((word) => {
+    if (!s.missedWords.includes(word)) s.missedWords.push(word);
+    added.push({ text: word, kind: "word" });
+  });
+  if (s.self === "diff") {
+    if (!s.diffChunks.includes(lesson.phrase)) s.diffChunks.push(lesson.phrase);
+    added.push({ text: lesson.phrase, kind: "chunk" });
+  }
+  addReviewItems(added, s.id, lesson.sentence);
+}
+
 function advanceLearningSession() {
   const s = learningSession;
+  const lesson = lessons()[s.idx];
   window.speechSynthesis?.cancel();
   if (sessionFinished()) {
-    s.done = []; s.idx = 0; s.step = 0; s.typed = ""; s.subsUsed = false; s.subsShown = false;
+    resetSessionLesson();
   } else if (s.step === 0) {
     s.typed = $("#sessionTyped")?.value ?? s.typed;
+    s.missedCur = s.typed.trim() && !s.subsUsed
+      ? [...new Set(sessionMissedFlags(lesson.sentence, s.typed).filter((item) => item.missed).map((item) => item.token))]
+      : [];
     s.step = 1;
   } else if (s.step === 1) {
     s.step = 2;
+  } else if (s.step === 2) {
+    s.step = 3;
+    resetSessionRec();
+  } else if (!s.self) {
+    return;
+  } else if (s.self === "again") {
+    resetSessionSentence();
+    s.step = 0;
   } else {
-    if (!s.done.includes(s.idx)) {
-      s.done.push(s.idx);
-      recordStudyActivity(10);
-    }
+    completeSessionSentence(lesson);
     const nextIdx = Array.from({ length: s.total }, (_, offset) => (s.idx + 1 + offset) % s.total).find((i) => !s.done.includes(i));
     if (nextIdx !== undefined) s.idx = nextIdx;
-    s.step = 0; s.typed = ""; s.subsUsed = false; s.subsShown = false;
+    resetSessionSentence();
+    s.step = 0;
   }
+  if (s.step !== 3) resetSessionRec();
   writeSessionState();
   drawLearningSession();
   focusSessionStage();
@@ -3027,6 +3250,129 @@ function advanceLearningSession() {
   }
 }
 
+// ---- 말하기 단계의 녹음: 기존 getMicrophone/startRecognition/alignWords를 쓰되 세션 화면에만 결과를 낸다 ----
+function sessionMicMessage(error) {
+  const tail = "소리 내어 따라 말한 뒤 아래에서 스스로 골라 주세요.";
+  if (location.protocol === "file:") return `파일 모드에서는 마이크 권한이 불안정해요. start-app.cmd로 실행하거나, ${tail}`;
+  const name = error?.name;
+  if (name === "NotAllowedError" || name === "SecurityError") return `마이크 권한이 꺼져 있어요. 주소창에서 허용하거나, ${tail}`;
+  if (name === "NotFoundError" || name === "OverconstrainedError") return `사용할 수 있는 마이크를 찾지 못했어요. ${tail}`;
+  return `녹음을 시작하지 못했어요. ${tail}`;
+}
+
+function redrawSessionSpeak(focusId) {
+  if (learningSession.step !== 3 || sessionFinished()) return;
+  drawLearningSession();
+  if (focusId) $(`#${focusId}`)?.focus({ preventScroll: true });
+}
+
+async function toggleSessionRecording() {
+  const rec = sessionRec;
+  if (sessionRecorder?.state === "recording") {
+    clearTimeout(sessionRecTimer);
+    sessionRecorder.stop();
+    stopRecognition();
+    return;
+  }
+  window.speechSynthesis?.cancel();
+  try { sessionAudio?.pause(); } catch { /* 재생 중이 아님 */ }
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    rec.state = "error";
+    rec.note = "이 브라우저에서는 녹음을 지원하지 않아요. 소리 내어 따라 말한 뒤 아래에서 스스로 골라 주세요.";
+    redrawSessionSpeak("sessionRecBtn");
+    return;
+  }
+  const token = ++rec.token;
+  try {
+    const stream = await getMicrophone();
+    if (token !== rec.token) return;
+    const mimeType = preferredMimeType();
+    const recorder = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 128000 });
+    const chunks = [];
+    sessionRecorder = recorder;
+    recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+    recorder.onstop = () => {
+      if (token !== rec.token) return;
+      const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+      if (rec.url) URL.revokeObjectURL(rec.url);
+      rec.url = URL.createObjectURL(blob);
+      rec.state = "done";
+      rec.note = "";
+      rec.transcript = "";
+      rec.items = null;
+      redrawSessionSpeak("sessionRecBtn");
+      // 음성 인식 결과는 마지막 조각이 도착할 시간을 조금 준 뒤 참고 정보로만 붙인다.
+      setTimeout(() => {
+        if (token !== rec.token || rec.state !== "done") return;
+        const lesson = lessons()[learningSession.idx];
+        const spoken = normalizeWords(recognitionTranscript);
+        if (spoken.length && lesson) {
+          rec.transcript = recognitionTranscript.trim();
+          rec.items = alignWords(normalizeWords(lesson.sentence), spoken).items;
+        } else {
+          rec.note = (window.SpeechRecognition || window.webkitSpeechRecognition)
+            ? "말한 내용을 인식하지 못했어요. 녹음은 그대로 비교해 볼 수 있어요."
+            : "이 브라우저는 음성 인식을 지원하지 않아 인식 결과는 보여 드리지 않아요. 녹음은 그대로 비교해 볼 수 있어요.";
+        }
+        const active = document.activeElement?.id;
+        redrawSessionSpeak(active === "sessionRecBtn" ? "sessionRecBtn" : "");
+      }, 500);
+    };
+    recognitionTranscript = "";
+    recorder.start(250);
+    startRecognition((text) => {
+      const status = $("#sessionRecStatus");
+      if (status && rec.state === "rec") status.textContent = text ? `인식 중: ${text}` : "듣고 있어요…";
+    });
+    rec.state = "rec";
+    rec.note = "";
+    sessionRecTimer = setTimeout(() => { if (sessionRecorder === recorder && recorder.state === "recording") { recorder.stop(); stopRecognition(); } }, 25000);
+    redrawSessionSpeak("sessionRecBtn");
+  } catch (error) {
+    if (token !== rec.token) return;
+    rec.state = "error";
+    rec.note = sessionMicMessage(error);
+    redrawSessionSpeak("sessionRecBtn");
+  }
+}
+
+function sessionPlayMine(button) {
+  if (!sessionRec.url) return;
+  window.speechSynthesis?.cancel();
+  try { sessionAudio?.pause(); } catch { /* 재생 중이 아님 */ }
+  const audio = new Audio(sessionRec.url);
+  sessionAudio = audio;
+  button?.classList.add("speaking");
+  const done = () => button?.classList.remove("speaking");
+  audio.onended = done;
+  audio.onerror = done;
+  audio.play().catch(done);
+}
+
+function scrollToLessonPicker() {
+  const target = currentContentMode === "daily" ? $("#dailyConversationPage") : $(".hero-grid");
+  target?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function sessionMoreAction(name) {
+  const level = levels[currentLevel] || {};
+  if (name === "audio") {
+    $("#audioPanel")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  } else if (name === "levels") {
+    if (level.local) {
+      const next = [1, 2, 3].map((n) => ((currentLevel - 1 + n) % 3) + 1).find((n) => !$(`#dailyLevelPicker [data-level="${n}"]`)?.disabled) || currentLevel;
+      chooseLearningLevel(next);
+      focusLearningSession();
+    } else {
+      switchView("compare");
+      $(".workspace-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  } else if (name === "shadow") {
+    updateStep(3);
+    $(".workspace-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
 function setupLearningSession() {
   const root = $("#learningSession");
   if (!root) return;
@@ -3034,16 +3380,31 @@ function setupLearningSession() {
     const button = event.target.closest("[data-act]");
     const s = learningSession;
     const lesson = lessons()[s.idx];
-    if (!button || !lesson) return;
-    if (button.dataset.act === "play") speak(lesson.sentence, button, speechRate);
-    else if (button.dataset.act === "slow") speak(lesson.sentence, button, 0.62);
-    else if (button.dataset.act === "subs") {
+    if (!button) return;
+    if (button.dataset.act === "more") { sessionMoreAction(button.dataset.more); return; }
+    if (!lesson) return;
+    const act = button.dataset.act;
+    if (act === "play" || act === "slow" || act === "chunk" || act === "slow-sentence") {
+      try { sessionAudio?.pause(); } catch { /* 재생 중이 아님 */ }
+      if (act === "play") speak(lesson.sentence, button, speechRate);
+      else if (act === "slow" || act === "slow-sentence") speak(lesson.sentence, button, act === "slow" ? 0.62 : 0.6);
+      else speak(lesson.phrase, button, 0.7);
+    } else if (act === "subs") {
       s.typed = $("#sessionTyped")?.value ?? s.typed;
       s.subsUsed = true;
       s.subsShown = !s.subsShown;
       writeSessionState();
       drawLearningSession();
       $("#sessionSubs")?.focus({ preventScroll: true });
+    } else if (act === "rec") {
+      toggleSessionRecording();
+    } else if (act === "mine") {
+      sessionPlayMine(button);
+    } else if (act === "self") {
+      s.self = button.dataset.self;
+      writeSessionState();
+      drawLearningSession();
+      $(`#learningSession [data-self="${s.self}"]`)?.focus({ preventScroll: true });
     }
   });
   root.addEventListener("input", (event) => {
@@ -3052,10 +3413,8 @@ function setupLearningSession() {
     writeSessionState();
   });
   $("#sessionNext").addEventListener("click", advanceLearningSession);
-  $("#sessionPickLesson").addEventListener("click", () => {
-    const target = currentContentMode === "daily" ? $("#dailyConversationPage") : $(".hero-grid");
-    target?.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
+  $("#sessionSecondary").addEventListener("click", scrollToLessonPicker);
+  $("#sessionPickLesson").addEventListener("click", scrollToLessonPicker);
 }
 setupLearningSession();
 

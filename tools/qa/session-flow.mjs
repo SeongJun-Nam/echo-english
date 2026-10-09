@@ -4,6 +4,8 @@ const r = reporter('session-flow');
 const STUB = "window.__spoken = []; try { speechSynthesis.speak = (u) => { window.__spoken.push({ text: u.text, rate: u.rate }); setTimeout(() => u.onend && u.onend(), 5); }; } catch (e) {} true";
 const state = (b) => b.ev("(() => ({ title: document.querySelector('#sessionTitle').textContent, progress: document.querySelector('#sessionProgress').textContent, step: document.querySelector('#sessionBody').dataset.step, now: document.querySelector('#sessionSteps li.now span')?.textContent, next: document.querySelector('#sessionNext').textContent, body: document.querySelector('#sessionBody').innerText }))()");
 const stored = (b) => b.ev("(() => { const k = Object.keys(localStorage).filter(k => k.startsWith('echoSession:')); return k.length ? { key: k[0], data: JSON.parse(localStorage.getItem(k[0])) } : null; })()");
+async function finishSentence(b, self = 'same') { for (let k = 0; k < 3; k++) await b.click('#sessionNext'); await b.click(`[data-self=${self}]`); await b.click('#sessionNext'); }
+const tabsClear = (b) => b.ev("(() => { const t = document.querySelector('#globalModeTabs'); const top = document.querySelector('#learningSession .ls-top').getBoundingClientRect().top; const sticky = getComputedStyle(t).position === 'sticky'; const limit = sticky ? t.getBoundingClientRect().bottom : 0; return { top: Math.round(top), limit: Math.round(limit), sticky }; })()");
 const activityTotal = (b) => b.ev("Object.values(loadStudyActivity()).reduce((a, v) => a + Number(v), 0)");
 
 async function newsRun(width, touch) {
@@ -56,7 +58,32 @@ async function newsRun(width, touch) {
   const act0 = await activityTotal(b);
   await b.click('#sessionNext');
   s = await state(b);
-  r.check(`${tag}: placeholder for 소리/말하기 + 다음 문장`, s.now === '소리' && /다음 단계에서 열려요/.test(s.body) && s.next === '다음 문장 →', JSON.stringify(s).slice(0, 200));
+  const words1 = sentence1.replace(/[.,!?]/g, '').split(/\s+/);
+  const softSet = ['a','an','the','to','of','for','and','or','is','are','was','were','it','this','that','on','in'];
+  const strongCount = words1.filter((w) => !softSet.includes(w.toLowerCase())).length;
+  const notation = await b.ev("document.querySelector('#sessionNotation').textContent");
+  r.check(`${tag}: 소리 step: notation ${notation}, sound explanation, next label`, s.now === '소리' && notation === await b.ev("soundNotation(lessons()[0].phrase)") && notation.includes('‿') && s.body.includes(await b.ev("lessons()[0].sound")) && s.next === '따라 말하기 →');
+  r.check(`${tag}: 소리 step: rhythm bar ${strongCount} strong / ${words1.length} words, weak lowercase + strong bold uppercase`, await b.ev(`(() => { const i = [...document.querySelectorAll('#sessionBeats i')]; const bolds = [...document.querySelectorAll('#sessionRhythmWords b')].map(e => e.textContent); return i.length === ${words1.length} && i.filter(e => e.classList.contains('s')).length === ${strongCount} && bolds.length === ${strongCount} && bolds.every(t => t === t.toUpperCase()) && document.querySelector('#sessionRhythmWords').textContent.includes('to'); })()`));
+  await b.ev('window.__spoken.length = 0; true');
+  await b.click('[data-act=chunk]'); await b.click('[data-act=slow-sentence]');
+  const sp3 = await b.ev('window.__spoken');
+  r.check(`${tag}: 덩어리만 듣기 (phrase) and 문장 느리게 speak (${sp3.map((x) => x.rate.toFixed(2))})`, sp3.length === 2 && sp3[0].text === phrase && sp3[1].text === sentence1 && sp3[1].rate < 0.62);
+  await b.click('#sessionNext');
+  s = await state(b);
+  r.check(`${tag}: 말하기 step shows sentence, primary disabled until self-check`, s.now === '말하기' && s.body.includes(sentence1) && await b.ev("document.querySelector('#sessionNext').disabled") === true && s.next === '다음 문장 →');
+  await b.click('#sessionRecBtn'); await sleep(600);
+  const recMsg = await b.ev("({ text: document.querySelector('#sessionRecStatus').textContent, role: document.querySelector('#sessionRecStatus').getAttribute('role') })");
+  r.check(`${tag}: no microphone -> inline message (${recMsg.text.slice(0, 24)}...), still can continue`, /스스로 골라 주세요/.test(recMsg.text) && recMsg.role === 'status' && await b.ev("document.querySelector('#sessionNext').disabled") === true);
+  await b.click('[data-self=again]');
+  r.check(`${tag}: 다시 해 볼래요 pressed -> label 이 문장 다시, primary enabled`, await b.ev("document.querySelector('[data-self=again]').getAttribute('aria-pressed')") === 'true' && await b.ev("document.querySelector('[data-self=same]').getAttribute('aria-pressed')") === 'false' && (await state(b)).next === '이 문장 다시 →' && await b.ev("document.querySelector('#sessionNext').disabled") === false);
+  const actAgain = await activityTotal(b);
+  await b.click('#sessionNext');
+  s = await state(b);
+  r.check(`${tag}: 다시 해 볼래요 -> back to 듣기, same sentence, not completed`, s.now === '듣기' && /문장 1 \/ 5/.test(s.progress) && await b.ev("learningSession.done.length") === 0 && (await activityTotal(b)) === actAgain && await b.ev("document.querySelector('#sessionTyped').value") === '');
+  await b.ev(`(() => { const t = document.querySelector('#sessionTyped'); t.value = ${JSON.stringify(typed)}; t.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  for (let k = 0; k < 3; k++) await b.click('#sessionNext');
+  await b.click('[data-self=diff]');
+  r.check(`${tag}: 조금 달라요 pressed, label 다음 문장`, await b.ev("document.querySelector('[data-self=diff]').getAttribute('aria-pressed')") === 'true' && (await state(b)).next === '다음 문장 →');
   await b.click('#sessionNext');
   s = await state(b);
   r.check(`${tag}: sentence 2 step 1, activity +10`, /문장 2 \/ 5/.test(s.progress) && s.now === '듣기' && (await activityTotal(b)) === act0 + 10);
@@ -75,22 +102,37 @@ async function newsRun(width, touch) {
   r.check(`${tag}: sentence 2 chunk highlighted (${mark2}) and misses ${JSON.stringify(miss2)} match`, mark2 === phrase2 && JSON.stringify(miss2) === JSON.stringify(exp2));
   // finish the rest
   for (let k = 0; k < 2; k++) await b.click('#sessionNext');
-  for (let i = 0; i < 3; i++) { for (let k = 0; k < 3; k++) await b.click('#sessionNext'); }
+  await b.click('[data-self=same]'); await b.click('#sessionNext');
+  for (let i = 0; i < 3; i++) await finishSentence(b);
   s = await state(b);
-  r.check(`${tag}: all sentences done -> 레슨 완료`, /레슨 완료/.test(s.body) && s.next === '처음부터 다시' && s.step === 'done', JSON.stringify(s).slice(0, 200));
+  r.check(`${tag}: all sentences done -> 레슨 완료`, /레슨 완료/.test(s.body) && s.next === '같은 레슨 다시' && s.step === 'done', JSON.stringify(s).slice(0, 200));
   const act1 = await activityTotal(b);
   r.check(`${tag}: activity recorded once per sentence (total ${act1})`, act1 === 50);
   r.check(`${tag}: streak >= 1`, (await b.ev("calculateStudyStreak(loadStudyActivity())")) >= 1);
+  const missedExpected = await b.ev(`[...new Set([...sessionMissedFlags(lessons()[0].sentence, ${JSON.stringify(typed)}), ...sessionMissedFlags(lessons()[1].sentence, 'they looking')].filter((x) => x.missed).map((x) => x.token))]`);
+  const sum = await b.ev("({ done: document.querySelector('#sumDone').textContent, missed: document.querySelector('#sumMissed').textContent, chunks: document.querySelector('#sumChunks').textContent, title: document.querySelector('#sessionTitle').textContent, chips: [...document.querySelectorAll('.ls-chip-list span')].map(e => e.textContent), note: document.querySelector('#sessionReviewNote')?.textContent, more: [...document.querySelectorAll('[data-more]')].map(e => e.dataset.more) })");
+  r.check(`${tag}: summary counts (${sum.done}, missed ${sum.missed}, chunks ${sum.chunks}) match`, sum.done === '5 / 5' && Number(sum.missed) === missedExpected.length && missedExpected.length > 0 && sum.chunks === '1' && sum.chips.includes(phrase) && missedExpected.every((w) => sum.chips.includes(w)) && sum.title.length > 2 && sum.note === `${missedExpected.length + 1}개가 내일 복습에 들어갔어요.`, JSON.stringify(sum));
+  r.check(`${tag}: 더 해 보기 items for news (${sum.more})`, JSON.stringify(sum.more) === JSON.stringify(['audio', 'levels', 'shadow']));
+  const rev = await b.ev("({ key: Object.keys(localStorage).filter((k) => k.startsWith('echoReview:')), tomorrow: tomorrowKey(), today: todayKey(), items: loadReviewItems() })");
+  r.check(`${tag}: review stored in echoReview:guest, due tomorrow (${rev.items.length} items)`, JSON.stringify(rev.key) === '["echoReview:guest"]' && rev.items.length === missedExpected.length + 1 && rev.items.every((i) => i.due === rev.tomorrow && i.added === rev.today && i.interval === 1 && i.count === 1 && i.lessonId === 'news|bundled|L1') && rev.items.filter((i) => i.kind === 'chunk').length === 1 && rev.items.find((i) => i.kind === 'chunk').text === phrase && rev.tomorrow > rev.today, JSON.stringify(rev).slice(0, 300));
+  await b.click('[data-more=levels]'); await sleep(200);
+  r.check(`${tag}: 더 해 보기 -> 레벨 비교 view opens`, await b.ev("document.querySelector('#compareView').classList.contains('active')"));
+  await b.click('[data-more=shadow]'); await sleep(200);
+  r.check(`${tag}: 더 해 보기 -> 쉐도잉 view opens`, await b.ev("document.querySelector('#shadowView').classList.contains('active')"));
+  await b.click('[data-more=audio]'); await sleep(200);
+  await b.ev("window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }); true");
+  await b.click('#sessionSecondary'); await sleep(900);
+  r.check(`${tag}: 다른 레슨 고르기 scrolls to lesson selection`, await b.ev("Math.abs(document.querySelector('.hero-grid').getBoundingClientRect().top) < 120"));
   await b.open(); await b.ev(STUB);
   s = await state(b);
-  r.check(`${tag}: reload keeps 레슨 완료`, s.step === 'done');
+  r.check(`${tag}: reload keeps 레슨 완료 summary`, s.step === 'done' && await b.ev("document.querySelector('#sumMissed').textContent") === String(missedExpected.length));
   // layout checks
   const lay = await b.ev(`(() => { const d = document.documentElement; return { overflowX: d.scrollWidth - d.clientWidth, minFont: Math.min(...[...document.querySelectorAll('#learningSession *')].filter(e => e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(e => parseFloat(getComputedStyle(e).fontSize))) }; })()`);
   r.check(`${tag}: no horizontal overflow, min font >= 11 (${lay.minFont})`, lay.overflowX <= 0 && lay.minFont >= 11, JSON.stringify(lay));
   // restart
   await b.click('#sessionNext');
   s = await state(b);
-  r.check(`${tag}: 처음부터 다시 resets to sentence 1`, /문장 1 \/ 5/.test(s.progress) && s.step === '0');
+  r.check(`${tag}: 같은 레슨 다시 resets to sentence 1 (session lists cleared, review kept)`, /문장 1 \/ 5/.test(s.progress) && s.step === '0' && await b.ev("learningSession.done.length === 0 && learningSession.missedWords.length === 0 && learningSession.diffChunks.length === 0") && await b.ev("loadReviewItems().length") === missedExpected.length + 1);
   if (width <= 760) {
     await b.ev("window.scrollTo({ top: 0, behavior: 'instant' }); true");
     const geo = await b.ev(`(() => { const f = document.querySelector('.ls-foot'); const fr = f.getBoundingClientRect(); return { pos: getComputedStyle(f).position, bottom: getComputedStyle(f).bottom, footBottom: Math.round(fr.bottom), vh: innerHeight, bodyPad: getComputedStyle(document.querySelector('.ls-body')).paddingBottom }; })()`);
@@ -126,8 +168,16 @@ async function dailyRun(width, touch) {
   r.check(`${tag}: 자막 보기 used -> no wavy marks, no missed status`, s.now === '확인' && (await b.ev("document.querySelectorAll('#sessionSentence .ls-miss').length")) === 0 && !/물결 밑줄/.test(s.body));
   // typed path in daily
   await b.click('#sessionNext'); await b.click('#sessionNext');
+  await b.click('[data-self=same]'); await b.click('#sessionNext');
   s = await state(b);
   r.check(`${tag}: next sentence 2 and synced old panel`, new RegExp(`문장 2 / ${total}`).test(s.progress) && (await b.ev("currentSentence")) === 1 && (await b.ev("document.querySelector('#dailySentenceCounter').textContent")).startsWith('2'));
+  // finish the daily lesson -> summary without audio/shadow items; restart; back to sentence 2
+  for (let i = 1; i < total; i++) await finishSentence(b);
+  const dsum = await b.ev("({ done: document.querySelector('#sumDone').textContent, more: [...document.querySelectorAll('[data-more]')].map(e => e.dataset.more) })");
+  r.check(`${tag}: daily summary (${dsum.done}) hides audio/shadow items, keeps level item`, dsum.done === `${total} / ${total}` && JSON.stringify(dsum.more) === '["levels"]');
+  await b.click('#sessionNext'); await finishSentence(b);
+  s = await state(b);
+  r.check(`${tag}: 같은 레슨 다시 then one sentence -> sentence 2`, new RegExp(`문장 2 / ${total}`).test(s.progress));
   // change level -> new lesson id, session restarts at 1
   const idBefore = await b.ev("learningSession.id");
   await b.click('#dailyLevelPicker [data-level="2"]'); await sleep(300);
@@ -151,8 +201,47 @@ async function dailyRun(width, touch) {
   await sleep(200);
   await b.click('#continueLearning'); await sleep(900);
   const y = await b.ev("Math.round(document.querySelector('#learningSession').getBoundingClientRect().top)");
+  const clr = await tabsClear(b);
+  r.check(`${tag}: session header fully visible below sticky tabs (${JSON.stringify(clr)})`, clr.top >= clr.limit - 1);
   r.check(`${tag}: 이어서 학습 scrolls session into view (top=${y})`, y >= -4 && y < 200 && await b.ev("document.activeElement?.id") === 'sessionNext');
   r.check(`${tag}: no console exceptions`, b.errors.length === 0, b.errors.join(' | '));
+  await b.close();
+}
+
+async function micRun(width, touch) {
+  const tag = `mic@${width}${touch ? '-touch' : ''}`;
+  const b = await launch({ width, height: 900, touch, fakeMic: true });
+  await b.open();
+  await b.ev("localStorage.clear(); true");
+  await b.open(); await b.ev(STUB);
+  for (let k = 0; k < 3; k++) await b.click('#sessionNext');
+  await b.click('#sessionRecBtn'); await sleep(900);
+  r.check(`${tag}: recording starts (button 녹음 끝내기)`, (await b.ev("document.querySelector('#sessionRecBtn').textContent")).includes('녹음 끝내기') && await b.ev("document.querySelector('#sessionRecBtn').classList.contains('recording')"));
+  await sleep(600);
+  await b.click('#sessionRecBtn'); await sleep(1800);
+  const done = await b.ev("({ btn: document.querySelector('#sessionRecBtn').textContent, play: !!document.querySelector('[data-act=mine]'), orig: [...document.querySelectorAll('.ls-chips button')].map(e => e.textContent).join(','), info: !!document.querySelector('#sessionRecog, #sessionRecNote'), url: sessionRec.url.startsWith('blob:'), nextDisabled: document.querySelector('#sessionNext').disabled })");
+  r.check(`${tag}: after recording 원문/내 목소리 buttons + recognition info or note (${JSON.stringify(done)})`, done.btn.includes('다시 녹음') && done.play && done.orig.includes('원문') && done.info && done.url && done.nextDisabled);
+  await b.click('[data-act=mine]'); await sleep(300);
+  await b.click('[data-self=same]');
+  r.check(`${tag}: self-check after recording enables 다음 문장`, await b.ev("document.querySelector('#sessionNext').disabled") === false);
+  await b.click('#sessionNext');
+  r.check(`${tag}: next sentence resets recording state`, await b.ev("sessionRec.state === 'idle' && sessionRec.url === ''") && /문장 2/.test((await state(b)).progress));
+  await b.ev("document.querySelector('#recordButton').click(); true"); await sleep(900);
+  const recOld = await b.ev("document.querySelector('#recordButton').classList.contains('recording')");
+  await b.ev("document.querySelector('#recordButton').click(); true"); await sleep(1800);
+  const oldOk = await b.ev("document.querySelector('#recordedAudio').src.startsWith('blob:') && !document.querySelector('#aiFeedback').hidden");
+  r.check(`${tag}: old #recordButton panel still records (recording=${recOld}, result=${oldOk})`, recOld && oldOk);
+  r.check(`${tag}: no console exceptions`, b.errors.length === 0, b.errors.join(' | '));
+  await b.close();
+}
+
+async function narrowRun() {
+  const b = await launch({ width: 390, height: 900, touch: false });
+  await b.open();
+  await b.ev("window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }); true"); await sleep(200);
+  await b.click('#continueLearning'); await sleep(900);
+  const clr = await tabsClear(b);
+  r.check(`narrow@390 non-touch: session header fully visible (${JSON.stringify(clr)})`, clr.top >= clr.limit - 1);
   await b.close();
 }
 
@@ -160,5 +249,8 @@ await newsRun(1280, false);
 await newsRun(390, true);
 await dailyRun(1280, false);
 await dailyRun(390, true);
+await micRun(1280, false);
+await micRun(390, true);
+await narrowRun();
 const ok = r.summary();
 process.exit(ok ? 0 : 1);

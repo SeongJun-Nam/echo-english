@@ -2672,3 +2672,57 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .touch-mobile .ls-foot { position: sticky; bottom: 0; z-index: 20; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 24px rgba(67, 49, 126, .07); }
 .touch-mobile .ls-foot .ls-cta { max-width: none; }
 @media (prefers-reduced-motion: reduce) { .ls-play.speaking { animation: none; } }
+
+/* ===== R1b · 소리·말하기 단계, 레슨 요약, 휴대폰 스크롤 여백 ===== */
+.learning-session { scroll-margin-top: 16px; }
+@media (max-width: 760px) { .learning-session { scroll-margin-top: 88px; } }
+.touch-mobile .learning-session { scroll-margin-top: 88px; }
+.ls-panel { display: grid; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.ls-muted { color: var(--muted); font-size: 12px; }
+.ls-notation { color: var(--green); font-size: 24px; letter-spacing: .01em; overflow-wrap: anywhere; }
+.ls-beats { display: flex; align-items: flex-end; gap: 6px; height: 34px; }
+.ls-beats i { flex: 1; height: 10px; border-radius: 6px; background: var(--line); }
+.ls-beats i.s { height: 30px; background: var(--green); }
+.ls-rhythm-words { color: var(--muted); font-size: 14px; line-height: 1.7; }
+.ls-rhythm-words b { color: var(--ink); }
+.ls-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.ls-row > * { flex: 1 1 0; }
+.ls-ghost { min-height: 46px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 700; cursor: pointer; }
+.ls-ghost.recording { border-color: var(--ls-bad); color: var(--ls-bad); }
+.ls-ghost.recording::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--ls-bad); animation: lsPulse 1s ease-in-out infinite; }
+.ls-ghost:focus-visible, .ls-choice:focus-visible, .ls-more-item:focus-visible, .ls-chips button:focus-visible, .ls-link:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.ls-note { color: var(--muted); font-size: 12px; line-height: 1.55; }
+.ls-note.warn { padding: 10px 12px; border-radius: 12px; background: #fff5e5; color: #7a5a20; }
+.ls-recog { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; }
+.ls-recog-words span { display: inline-block; margin: 0 2px 2px 0; padding: 0 6px; border-radius: 6px; }
+.ls-recog-words .ok { background: #e3f5ec; color: #1f6a49; }
+.ls-recog-words .weak { background: #fff3d6; color: #7a5200; }
+.ls-recog-words .miss { border: 1px dashed var(--muted); color: var(--muted); }
+.ls-choices { display: grid; gap: 8px; }
+.ls-choice { display: grid; gap: 2px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); text-align: left; cursor: pointer; }
+.ls-choice b { font-size: 15px; }
+.ls-choice span { color: var(--muted); font-size: 12px; }
+.ls-choice[aria-pressed="true"] { border-color: var(--green); background: var(--mint); }
+.ls-cta:disabled { opacity: .4; cursor: default; }
+.ls-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ls-stats div { display: grid; gap: 2px; padding: 14px 8px; border-radius: 16px; background: var(--mint); text-align: center; }
+.ls-stats strong { color: var(--green); font-size: 22px; }
+.ls-stats span { color: var(--muted); font-size: 12px; }
+.ls-chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.ls-chip-list span { padding: 4px 10px; border-radius: 999px; background: var(--mint); color: var(--green); font-size: 13px; font-weight: 700; }
+.ls-more { display: grid; gap: 8px; }
+.ls-more-item { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); text-align: left; cursor: pointer; }
+.ls-more-item b { font-size: 14px; }
+.ls-more-item span { color: var(--muted); font-size: 12px; }
+.ls-secondary { width: 100%; }
+.ls-foot { gap: 8px; }
+.ls-secondary[hidden] { display: none; }
+@media (min-width: 761px) {
+  .ls-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ls-foot:has(.ls-secondary:not([hidden])) { display: flex; flex-direction: row-reverse; justify-content: flex-start; align-items: center; }
+  .ls-foot .ls-secondary { width: auto; min-width: 160px; }
+  .ls-foot:has(.ls-secondary:not([hidden])) .ls-cta { width: auto; flex: 0 1 360px; }
+}
+
+.ls-body .ls-sentence-small { font-size: 20px; color: var(--ink); }
+@media (min-width: 761px) { .ls-body .ls-sentence-small { font-size: 24px; } }
