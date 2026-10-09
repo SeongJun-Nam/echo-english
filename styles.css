@@ -2582,3 +2582,93 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .sound-drill li small, .route-list small, .no-source-audio small, .level-grid small,
 .dictionary-dialog .dialog-status, footer { font-size: 12px; }
 .runtime-banner span { font-size: 12px; }
+
+/* ===== R1a · Learning session (#learningSession) =====
+   Four steps per sentence: 듣기 · 확인 · 소리 · 말하기. Only 듣기/확인 are real in R1a.
+   Tokens reuse --green (purple brand), --mint, --line, --muted, --ink. Min font 11px, body text >= 12px. */
+.learning-session {
+  --ls-bad: #c9473a;
+  --ls-pad: 22px;
+  max-width: 880px;
+  margin: 0 auto 28px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+.learning-session:focus { outline: none; }
+.learning-session { line-height: 1.5; }
+.learning-session p { margin: 0; }
+.ls-top { display: flex; align-items: center; gap: 10px; padding: 16px var(--ls-pad); border-bottom: 1px solid var(--line); min-height: 64px; }
+.ls-title { min-width: 0; flex: 1; }
+.ls-title h2 { margin: 0; font-size: 16px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ls-title p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+.ls-link { flex: 0 0 auto; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--green); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.ls-icon-btn { flex: 0 0 auto; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 17px; cursor: pointer; }
+.ls-icon-btn[hidden] { display: none; }
+.ls-steps-wrap { padding: 14px var(--ls-pad) 0; }
+.ls-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.ls-steps li { display: grid; gap: 5px; text-align: center; color: var(--muted); font-size: 11px; font-weight: 700; }
+.ls-steps li i { display: block; height: 5px; border-radius: 99px; background: var(--line); }
+.ls-steps li.done i { background: var(--green); }
+.ls-steps li.now i { background: color-mix(in srgb, var(--green) 60%, var(--line)); }
+.ls-steps li.now { color: var(--green); }
+.ls-body { display: grid; gap: 14px; align-content: start; padding: 18px var(--ls-pad) 24px; }
+.ls-stage-title { display: grid; gap: 4px; }
+.ls-stage-title h3 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+.ls-stage-title h3:focus { outline: none; }
+.ls-stage-title p { color: var(--muted); font-size: 13px; }
+.ls-listen { display: grid; justify-items: center; gap: 14px; padding: 22px 12px; background: var(--mint); border-radius: 22px; text-align: center; }
+.ls-play { width: 84px; height: 84px; border: 0; border-radius: 50%; background: var(--green); color: #fff; font-size: 28px; cursor: pointer; display: grid; place-items: center; }
+.ls-play.speaking { animation: lsPulse 1s ease-in-out infinite; }
+@keyframes lsPulse { 50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--green) 22%, transparent); } }
+.ls-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.ls-chips-start { justify-content: flex-start; }
+.ls-chips button { min-height: 40px; padding: 6px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer; }
+.ls-chips button[aria-pressed="true"] { border-color: var(--green); color: var(--green); }
+.ls-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; min-height: 20px; align-items: center; }
+.ls-slots i { display: inline-block; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--green) 35%, transparent); }
+.ls-count { color: var(--muted); font-size: 12px; }
+.ls-label { color: var(--muted); font-size: 12px; font-weight: 700; }
+.ls-typed { width: 100%; min-height: 88px; resize: vertical; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; background: var(--card); color: var(--ink); font-family: inherit; font-size: 17px; font-weight: 500; line-height: 1.5; }
+.ls-typed:focus-visible { outline: none; border-color: var(--green); box-shadow: var(--focus-ring); }
+.ls-sentence { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.4; letter-spacing: -.01em; text-wrap: balance; }
+.ls-sentence-shown { font-size: 20px; }
+.ls-sentence-small { font-size: 18px; color: var(--muted); }
+.ls-sentence mark { background: linear-gradient(transparent 62%, color-mix(in srgb, var(--green) 28%, transparent) 62%); color: inherit; padding: 0 1px; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.ls-sentence .word-token { padding: 1px 2px; }
+.ls-sentence .word-token:hover, .ls-sentence .word-token:focus-visible { background: var(--mint); color: var(--green); }
+.ls-sentence .ls-miss { text-decoration: underline wavy var(--ls-bad); text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+.ls-ko { color: var(--muted); font-size: 15px; }
+.ls-chunk-card { display: grid; gap: 6px; padding: 16px; border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: 16px; background: var(--card); }
+.ls-chunk-card strong { font-size: 19px; }
+.ls-chunk-card > p { color: var(--muted); font-size: 14px; }
+.ls-ex { display: grid; gap: 2px; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; }
+.ls-ex span { color: var(--muted); font-size: 12px; }
+.ls-done-card { display: grid; justify-items: center; gap: 4px; padding: 28px 16px; border-radius: 22px; background: var(--mint); text-align: center; }
+.ls-done-card strong { font-size: 32px; color: var(--green); }
+.ls-done-card span { color: var(--muted); font-size: 13px; }
+/* 전역 html, body { overflow-x: hidden }은 스크롤 컨테이너를 만들어 sticky를 막는다. 지원되는 브라우저에서는 clip으로 바꿔 같은 가로 차단을 유지한다. */
+@supports (overflow: clip) {
+  html, body { overflow-x: clip; }
+}
+.ls-foot { display: grid; padding: 14px var(--ls-pad) 18px; border-top: 1px solid var(--line); border-radius: 0 0 22px 22px; background: var(--card); }
+.ls-cta { min-height: 54px; border: 0; border-radius: 16px; background: var(--green); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; width: 100%; }
+.ls-cta:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+@media (min-width: 761px) {
+  .ls-sentence { font-size: 34px; }
+  .ls-sentence-shown { font-size: 22px; }
+  .ls-foot .ls-cta { max-width: 360px; justify-self: end; }
+}
+@media (max-width: 760px) {
+  .learning-session { --ls-pad: 16px; border-radius: 18px; margin-bottom: 20px; }
+  .ls-body { padding-bottom: 20px; }
+  .ls-link { padding-inline: 10px; }
+}
+/* 휴대폰: 주 버튼을 화면 아래에 붙인다(콘텐츠를 가리지 않도록 세션 흐름 안에서 sticky, 홈 표시줄 안전 영역 반영). */
+@media (max-width: 760px) {
+  .ls-foot { position: sticky; bottom: 0; z-index: 20; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 24px rgba(67, 49, 126, .07); }
+}
+.touch-mobile .ls-foot { position: sticky; bottom: 0; z-index: 20; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 24px rgba(67, 49, 126, .07); }
+.touch-mobile .ls-foot .ls-cta { max-width: none; }
+@media (prefers-reduced-motion: reduce) { .ls-play.speaking { animation: none; } }

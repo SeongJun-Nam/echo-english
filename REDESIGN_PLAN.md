@@ -11,8 +11,8 @@
 
 | 단계 | 내용 | 크기 | 상태 |
 |---|---|---|---|
-| R1a | 학습 세션 뼈대 + 듣기·확인 단계 | Large | 진행 중 |
-| R1b | 소리·말하기 단계 + 레슨 요약 + 복습 저장 | Large | 대기 |
+| R1a | 학습 세션 뼈대 + 듣기·확인 단계 | Large | 완료 |
+| R1b | 소리·말하기 단계 + 레슨 요약 + 복습 저장 | Large | 진행 중 |
 | R1c | 기존 학습 탭·일상 회화 스튜디오를 세션으로 정리 | Large | 대기 |
 | R2 | 홈을 오늘의 레슨 하나로, 설정·레슨 고르기 시트, 진도 표기 통일 | Medium | 대기 |
 | R3 | 복습 목록(다음 날) + 홈 복습 카드 + 복습 세션 | Medium | 대기 |
@@ -31,7 +31,7 @@
 - 두 모드 모두 문장 데이터는 `lessons()`(= `levels[currentLevel].lessons`, 항목 `sentence/korean/phrase/meaning/sound/examples/...`), 현재 문장 `currentSentence`.
 - 재사용할 함수: `speak()`, `interactiveSentenceMarkup()`(단어 → 사전), `gradeDictationText()`(단어 단위 채점), `toggleRecording()`/`evaluateSpeech()`/`startRecognition()`(녹음·음성 인식), `playSoundMode()`/`renderSoundLab()`(소리), `renderShadow()`/`playShadowSequence()`(전체 쉐도잉), `recordStudyActivity()`, `renderMotivation()`, `saveDictationLog()`, `vocabularyDueEntries()`/`renderReviewQueue()`.
 - 중복 정의: `renderVocabularySection`·`openVocabularySection`이 두 번씩 정의되어 뒤의 것이 이김(R4에서 정리).
-- 검증 도구(세션 scratchpad): `headless-audit.mjs`+`summarize.mjs`(15조합 레이아웃), `profile-flow.mjs`(38), `dictation-flow.mjs`(8), `smoke.mjs`, `shot.mjs`, `fullshot.mjs`. 세션이 바뀌어 scratchpad가 없으면 같은 기능을 새로 작성한다.
+- 검증 도구: 저장소 `tools/qa/` (세션 temp 폴더는 며칠 뒤 지워져 10-09에 이전). `node tools/qa/layout-check.mjs`(15조합: 넘침·한글 음절 끊김·11px 미만·두 줄 라벨·숨은 가로 스크롤), `session-flow.mjs`, `profile-flow.mjs`, `dictation-flow.mjs`, `shot.mjs`/`fullshot.mjs`(스크린샷). 로컬 서버 http://127.0.0.1:8765 필요. `build-pages.ps1`은 파일을 명시해 복사하므로 tools는 배포되지 않음.
 
 ## 단계별 지시
 

@@ -521,6 +521,11 @@ function dictationLogStorageKey() {
   return profile ? "echoDictationLog:" + encodeURIComponent(profile.email) : "echoDictationLog:guest";
 }
 
+function learningSessionStorageKey() {
+  const profile = loadUserProfile();
+  return profile ? "echoSession:" + encodeURIComponent(profile.email) : "echoSession:guest";
+}
+
 function readJsonObject(key) {
   try {
     const value = JSON.parse(localStorage.getItem(key) || "{}");
@@ -559,13 +564,13 @@ function migrateLegacyDictationLog() {
   } catch { /* 저장소 접근 실패 시 옮기지 않는다 */ }
 }
 
-const GUEST_DATA_KEYS = ["echoStudyActivity:guest", "echoVocabulary:guest", "echoDictationLog:guest"];
+const GUEST_DATA_KEYS = ["echoStudyActivity:guest", "echoVocabulary:guest", "echoDictationLog:guest", "echoSession:guest"];
 
 function guestDataExists() {
   return GUEST_DATA_KEYS.some((key) => Object.keys(readJsonObject(key)).length > 0);
 }
 
-// 한 프로필(또는 게스트)의 활동·단어장·받아쓰기 기록을 다른 이메일 프로필로 합쳐 옮기고 원본 키를 지운다.
+// 한 프로필(또는 게스트)의 활동·단어장·받아쓰기·학습 세션 기록을 다른 이메일 프로필로 합쳐 옮기고 원본 키를 지운다.
 function migrateProfileData(fromSuffix, toEmail) {
   const toSuffix = encodeURIComponent(toEmail);
   if (fromSuffix === toSuffix) return false;
@@ -583,7 +588,11 @@ function migrateProfileData(fromSuffix, toEmail) {
     const dictKey = "echoDictationLog:" + toSuffix;
     localStorage.setItem(dictKey, JSON.stringify(mergeDictationEntries(readJsonObject(dictKey), readJsonObject("echoDictationLog:" + fromSuffix))));
 
-    ["echoStudyActivity:", "echoVocabulary:", "echoDictationLog:"].forEach((prefix) => localStorage.removeItem(prefix + fromSuffix));
+    // 학습 세션 진행: 대상 프로필에 이미 있는 레슨 기록은 두고, 없는 레슨만 가져온다.
+    const sessionKey = "echoSession:" + toSuffix;
+    localStorage.setItem(sessionKey, JSON.stringify({ ...readJsonObject("echoSession:" + fromSuffix), ...readJsonObject(sessionKey) }));
+
+    ["echoStudyActivity:", "echoVocabulary:", "echoDictationLog:", "echoSession:"].forEach((prefix) => localStorage.removeItem(prefix + fromSuffix));
     return true;
   } catch {
     return false;
@@ -1323,6 +1332,7 @@ function renderDailyPage() {
   $("#dailyLicenseType").textContent = source.license;
   $("#dailyLicenseUpdate").textContent = source.update;
   $("#dailyLicenseLink").href = source.url;
+  renderLearningSession();
 }
 
 async function setContentMode(mode, { chooseFirst = false } = {}) {
@@ -1333,6 +1343,7 @@ async function setContentMode(mode, { chooseFirst = false } = {}) {
   setCategoryOptions(currentContentMode);
   syncModeSwitcher();
   syncAppModePage();
+  renderLearningSession();
   if (currentContentMode === "daily") {
     await refreshDailyConversation();
     applyLocalPack(selectedLocalPack, currentLevel);
@@ -1901,6 +1912,7 @@ function renderLevel(resetSentence = false) {
   renderSentence();
   renderShadow();
   syncDictationSession();
+  renderLearningSession();
 }
 
 function renderSentence() {
@@ -2782,9 +2794,274 @@ $("#shadowArticleSelect").addEventListener("change", (event) => chooseLearningCo
 $("#refreshCatalog").addEventListener("click", () => loadCatalog());
 $("#copyRunCommand").addEventListener("click", async (event) => { try { await navigator.clipboard.writeText("start-app.cmd"); event.currentTarget.textContent = "복사됨 ✓"; } catch { event.currentTarget.textContent = "폴더에서 start-app.cmd 실행"; } });
 
+// ---- 학습 세션 (R1a): 문장마다 듣기 → 확인 → 소리 → 말하기. 이번 단계는 듣기·확인까지, 소리·말하기는 자리만 둔다. ----
+const SESSION_STEP_NAMES = ["듣기", "확인", "소리", "말하기"];
+const SESSION_STORE_LIMIT = 40;
+const learningSession = { id: "", profileKey: "", total: 0, idx: 0, step: 0, done: [], typed: "", subsUsed: false, subsShown: false, renderKey: "" };
+
+// 레슨 식별자: 뉴스는 기사 주소(level.base, 내장 레슨이면 bundled), 일상 회화는 팩 id + 날짜, 그리고 레벨.
+function sessionLessonId() {
+  const level = levels[currentLevel] || {};
+  if (level.local) return `daily|${selectedLocalPack}|${localPacks[selectedLocalPack]?.dailyDate || selectedDailyDate}|L${currentLevel}`;
+  return `news|${level.base || "bundled"}|L${currentLevel}`;
+}
+
+function sessionFinished() {
+  return learningSession.total > 0 && learningSession.done.length >= learningSession.total;
+}
+
+function writeSessionState() {
+  const s = learningSession;
+  if (!s.id) return;
+  try {
+    const key = learningSessionStorageKey();
+    const store = readJsonObject(key);
+    store[s.id] = { idx: s.idx, step: s.step, done: s.done, typed: s.typed, subsUsed: s.subsUsed, n: s.total, updated: Date.now() };
+    const ids = Object.keys(store);
+    if (ids.length > SESSION_STORE_LIMIT) {
+      ids.sort((a, b) => Number(store[a]?.updated || 0) - Number(store[b]?.updated || 0)).slice(0, ids.length - SESSION_STORE_LIMIT).forEach((id) => delete store[id]);
+    }
+    localStorage.setItem(key, JSON.stringify(store));
+  } catch { /* 저장소를 쓸 수 없으면 이번 방문에만 기억한다 */ }
+}
+
+function restoreSessionState(id, total) {
+  const s = learningSession;
+  const saved = readJsonObject(learningSessionStorageKey())[id];
+  s.id = id;
+  s.profileKey = learningSessionStorageKey();
+  s.total = total;
+  s.idx = 0; s.step = 0; s.done = []; s.typed = ""; s.subsUsed = false; s.subsShown = false;
+  if (!saved || typeof saved !== "object" || Number(saved.n) !== total) return;
+  const whole = (value) => Number.isInteger(value) && value >= 0 && value < total;
+  s.done = [...new Set((Array.isArray(saved.done) ? saved.done : []).filter(whole))];
+  s.idx = whole(saved.idx) ? saved.idx : 0;
+  s.step = [0, 1, 2].includes(saved.step) ? saved.step : 0;
+  s.typed = typeof saved.typed === "string" ? saved.typed.slice(0, 600) : "";
+  s.subsUsed = saved.subsUsed === true;
+}
+
+// 학습자가 적은 글과 비교해 문장의 단어마다 놓쳤는지(missed) 표시한다. gradeDictationText 결과를 단어 위치에 맞춘다.
+function sessionMissedFlags(sentence, typed) {
+  const words = sentence.trim().split(/\s+/).filter(Boolean);
+  const targetOps = gradeDictationText(sentence, typed).ops.filter((op) => op.type !== "extra");
+  let cursor = 0;
+  return words.map((word) => {
+    const count = dictationTokens(word).length;
+    const slice = targetOps.slice(cursor, cursor + count);
+    cursor += count;
+    return { word, token: cleanToken(word), missed: slice.some((op) => op.type !== "ok") };
+  }).filter((item) => item.token);
+}
+
+// 예문은 문장·덩어리를 그대로 되풀이한 항목을 건너뛰고 처음 나오는 것을 쓴다.
+function sessionExample(lesson) {
+  const same = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+  return (lesson.examples || []).find(([en]) => en && !same(en, lesson.sentence) && !same(en, lesson.phrase)) || null;
+}
+
+function sessionListenMarkup(lesson) {
+  const s = learningSession;
+  const words = lesson.sentence.trim().split(/\s+/).filter(Boolean);
+  const stage = s.subsShown
+    ? `<p class="ls-sentence ls-sentence-shown">${interactiveSentenceMarkup(lesson.sentence, lesson.phrase)}</p>`
+    : `<div class="ls-slots" role="img" aria-label="${words.length}단어">${words.map((w) => `<i style="width:${Math.max(14, cleanToken(w).length * 7)}px"></i>`).join("")}</div>`;
+  return `
+    <div class="ls-stage-title"><h3 id="sessionStageTitle" tabindex="-1">먼저 들어 보세요</h3><p>문장과 번역은 아직 숨겨 둡니다. 들린 단어만 적어도 돼요.</p></div>
+    <div class="ls-listen">
+      <button class="ls-play" id="sessionPlay" type="button" data-act="play" aria-label="문장 듣기">▶</button>
+      <div class="ls-chips">
+        <button type="button" data-act="slow">느리게</button>
+        <button type="button" id="sessionSubs" data-act="subs" aria-pressed="${s.subsShown}">${s.subsShown ? "자막 숨기기" : "자막 보기"}</button>
+      </div>
+      ${stage}
+      <p class="ls-count">${words.length}단어${s.subsUsed ? " · 자막을 본 문장은 놓친 단어를 표시하지 않아요" : ""}</p>
+    </div>
+    <label class="ls-label" for="sessionTyped">들린 대로 적기 (선택)</label>
+    <textarea class="ls-typed" id="sessionTyped" rows="3" maxlength="600" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type what you hear…">${escapeHtml(s.typed)}</textarea>`;
+}
+
+function sessionCheckMarkup(lesson) {
+  const s = learningSession;
+  const graded = Boolean(s.typed.trim()) && !s.subsUsed;
+  const missedCount = graded ? sessionMissedFlags(lesson.sentence, s.typed).filter((item) => item.missed).length : 0;
+  const sentenceMarkup = interactiveSentenceMarkup(lesson.sentence, lesson.phrase);
+  const status = graded
+    ? (missedCount ? `물결 밑줄 ${missedCount}개가 놓친 단어예요.` : "모든 단어를 들었어요.")
+    : sentenceMarkup.includes("<mark>") ? "보라 밑줄이 이 문장의 핵심 덩어리예요." : "이 문장의 핵심 덩어리는 아래 카드에서 확인해요.";
+  const example = sessionExample(lesson);
+  return `
+    <div class="ls-stage-title"><h3 id="sessionStageTitle" tabindex="-1">들은 문장을 확인해요</h3><p id="sessionStatus">${status}</p></div>
+    <p class="ls-sentence" id="sessionSentence">${sentenceMarkup}</p>
+    <p class="ls-ko">${escapeHtml(lesson.korean)}</p>
+    <div class="ls-chips ls-chips-start">
+      <button type="button" data-act="play">다시 듣기</button>
+      <button type="button" data-act="slow">느리게</button>
+    </div>
+    <div class="ls-chunk-card">
+      <span class="ls-label">핵심 덩어리</span>
+      <strong>${escapeHtml(lesson.phrase)}</strong>
+      <p>${escapeHtml(lesson.meaning)}</p>
+      ${example ? `<div class="ls-ex"><p>${escapeHtml(example[0])}</p><span>${escapeHtml(example[1] || "")}</span></div>` : ""}
+    </div>`;
+}
+
+function applySessionMissedMarks(lesson) {
+  const s = learningSession;
+  if (!s.typed.trim() || s.subsUsed) return;
+  const flags = sessionMissedFlags(lesson.sentence, s.typed);
+  const buttons = $$("#sessionSentence .word-token");
+  if (buttons.length !== flags.length) return;
+  buttons.forEach((button, index) => {
+    if (!flags[index].missed) return;
+    button.classList.add("ls-miss");
+    button.dataset.missed = "true";
+  });
+}
+
+function sessionNextLabel() {
+  const s = learningSession;
+  if (sessionFinished()) return "처음부터 다시";
+  if (s.step === 0) return "확인하기 →";
+  if (s.step === 1) return "소리 익히기 →";
+  const remaining = s.total - s.done.filter((i) => i !== s.idx).length;
+  return remaining <= 1 ? "레슨 마치기 →" : "다음 문장 →";
+}
+
+function drawLearningSession() {
+  const s = learningSession;
+  const body = $("#sessionBody");
+  if (!body) return;
+  const level = levels[currentLevel] || {};
+  const finished = sessionFinished();
+  const lesson = lessons()[s.idx];
+  s.renderKey = [s.id, s.profileKey, s.total, s.idx, s.step, finished, lesson?.sentence].join("|");
+  $("#sessionTitle").textContent = level.title || "Biodegradable tampons";
+  $("#sessionProgress").textContent = finished ? `레슨 완료 · ${s.total}문장` : `문장 ${s.idx + 1} / ${s.total} · Level ${currentLevel}`;
+  const stepIndex = finished ? 4 : s.step;
+  $$("#sessionSteps li").forEach((item, index) => {
+    item.classList.toggle("done", index < stepIndex);
+    item.classList.toggle("now", index === stepIndex);
+    if (index === stepIndex) item.setAttribute("aria-current", "step");
+    else item.removeAttribute("aria-current");
+  });
+  $("#sessionSteps").setAttribute("aria-label", finished ? "학습 4단계 모두 완료" : `학습 4단계 중 ${s.step + 1}단계 ${SESSION_STEP_NAMES[s.step]}`);
+  body.dataset.step = finished ? "done" : String(s.step);
+  if (finished) {
+    body.innerHTML = `
+      <div class="ls-stage-title"><h3 id="sessionStageTitle" tabindex="-1">레슨 완료</h3><p>${s.total}문장을 모두 마쳤어요. 요약과 복습은 곧 이어서 열려요.</p></div>
+      <div class="ls-done-card"><strong>${s.total} / ${s.total}</strong><span>문장 완료</span></div>`;
+  } else if (s.step === 0) {
+    body.innerHTML = sessionListenMarkup(lesson);
+  } else if (s.step === 1) {
+    body.innerHTML = sessionCheckMarkup(lesson);
+    applySessionMissedMarks(lesson);
+  } else {
+    body.innerHTML = `
+      <div class="ls-stage-title"><h3 id="sessionStageTitle" tabindex="-1">소리와 말하기는 다음 단계에서 열려요</h3><p>연결 소리 익히기와 따라 말하기가 이어서 들어올 자리예요. 지금은 다음 문장으로 넘어가 흐름을 먼저 확인해 보세요.</p></div>
+      <p class="ls-sentence ls-sentence-small">${interactiveSentenceMarkup(lesson.sentence, lesson.phrase)}</p>`;
+  }
+  $("#sessionNext").textContent = sessionNextLabel();
+}
+
+// 레슨·문장·프로필이 바뀌었을 때만 다시 그린다(입력 중인 글을 지우지 않도록 같은 상태면 건너뜀).
+function renderLearningSession(force = false) {
+  const s = learningSession;
+  if (!$("#learningSession")) return;
+  const list = lessons();
+  if (!list?.length) return;
+  const id = sessionLessonId();
+  const profileKey = learningSessionStorageKey();
+  const changed = force || id !== s.id || profileKey !== s.profileKey || list.length !== s.total;
+  if (changed) {
+    window.speechSynthesis?.cancel();
+    restoreSessionState(id, list.length);
+  }
+  s.idx = Math.min(s.idx, list.length - 1);
+  const key = [s.id, s.profileKey, s.total, s.idx, s.step, sessionFinished(), list[s.idx]?.sentence].join("|");
+  if (!changed && key === s.renderKey) return;
+  drawLearningSession();
+}
+
+function focusSessionStage() {
+  const root = $("#learningSession");
+  if (root && root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: "start" });
+  $("#sessionStageTitle")?.focus({ preventScroll: true });
+}
+
+function focusLearningSession() {
+  const root = $("#learningSession");
+  if (!root) return;
+  renderLearningSession();
+  root.scrollIntoView({ behavior: "smooth", block: "start" });
+  $("#sessionNext")?.focus({ preventScroll: true });
+}
+
+function advanceLearningSession() {
+  const s = learningSession;
+  window.speechSynthesis?.cancel();
+  if (sessionFinished()) {
+    s.done = []; s.idx = 0; s.step = 0; s.typed = ""; s.subsUsed = false; s.subsShown = false;
+  } else if (s.step === 0) {
+    s.typed = $("#sessionTyped")?.value ?? s.typed;
+    s.step = 1;
+  } else if (s.step === 1) {
+    s.step = 2;
+  } else {
+    if (!s.done.includes(s.idx)) {
+      s.done.push(s.idx);
+      recordStudyActivity(10);
+    }
+    const nextIdx = Array.from({ length: s.total }, (_, offset) => (s.idx + 1 + offset) % s.total).find((i) => !s.done.includes(i));
+    if (nextIdx !== undefined) s.idx = nextIdx;
+    s.step = 0; s.typed = ""; s.subsUsed = false; s.subsShown = false;
+  }
+  writeSessionState();
+  drawLearningSession();
+  focusSessionStage();
+  // 기존 학습 화면도 같은 문장을 가리키게 맞춘다(R1c에서 기존 화면이 없어지면 제거).
+  if (!sessionFinished() && currentSentence !== s.idx) {
+    currentSentence = s.idx;
+    renderSentence();
+    if (currentContentMode === "daily") renderDailyPage();
+  }
+}
+
+function setupLearningSession() {
+  const root = $("#learningSession");
+  if (!root) return;
+  root.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-act]");
+    const s = learningSession;
+    const lesson = lessons()[s.idx];
+    if (!button || !lesson) return;
+    if (button.dataset.act === "play") speak(lesson.sentence, button, speechRate);
+    else if (button.dataset.act === "slow") speak(lesson.sentence, button, 0.62);
+    else if (button.dataset.act === "subs") {
+      s.typed = $("#sessionTyped")?.value ?? s.typed;
+      s.subsUsed = true;
+      s.subsShown = !s.subsShown;
+      writeSessionState();
+      drawLearningSession();
+      $("#sessionSubs")?.focus({ preventScroll: true });
+    }
+  });
+  root.addEventListener("input", (event) => {
+    if (event.target.id !== "sessionTyped") return;
+    learningSession.typed = event.target.value;
+    writeSessionState();
+  });
+  $("#sessionNext").addEventListener("click", advanceLearningSession);
+  $("#sessionPickLesson").addEventListener("click", () => {
+    const target = currentContentMode === "daily" ? $("#dailyConversationPage") : $(".hero-grid");
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}
+setupLearningSession();
+
 $("#continueLearning")?.addEventListener("click", () => {
   recordStudyActivity(10);
-  $(".workspace-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  focusLearningSession();
 });
 
 function setAuthFieldError(input, message) {
@@ -2832,6 +3109,7 @@ function openAuthDialog() {
 // 프로필이 바뀐 뒤 프로필별 데이터에 의존하는 화면을 다시 그린다.
 function refreshProfileViews() {
   renderMotivation();
+  renderLearningSession();
   renderReviewQueue();
   if (!$("#vocabularySection")?.hidden) renderVocabularySection();
 }
@@ -2925,7 +3203,7 @@ function expandSelectionToWordBoundaries(selection, anchor) {
 
 function handlePhraseSelection() {
   const selection = window.getSelection();
-  const anchor = selection?.anchorNode?.parentElement?.closest(".sentence-en, .daily-sentence");
+  const anchor = selection?.anchorNode?.parentElement?.closest(".sentence-en, .daily-sentence, .ls-sentence");
   const selectedText = expandSelectionToWordBoundaries(selection, anchor);
   if (!anchor || selectedText.split(" ").filter(Boolean).length < 2 || selectedText.length > 80) return;
   selection.removeAllRanges();

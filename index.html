@@ -47,6 +47,29 @@
         <button id="copyRunCommand" type="button">실행 명령 복사</button>
       </div>
 
+      <section class="learning-session" id="learningSession" aria-labelledby="sessionTitle" tabindex="-1">
+        <header class="ls-top">
+          <div class="ls-title">
+            <h2 id="sessionTitle">레슨을 불러오는 중…</h2>
+            <p id="sessionProgress">문장 1 / 5</p>
+          </div>
+          <button class="ls-link" id="sessionPickLesson" type="button">레슨 고르기 ↓</button>
+          <button class="ls-icon-btn" id="sessionSettings" type="button" aria-label="학습 설정" hidden>⚙</button>
+        </header>
+        <div class="ls-steps-wrap">
+          <ol class="ls-steps" id="sessionSteps" aria-label="학습 4단계">
+            <li><i></i><span>듣기</span></li>
+            <li><i></i><span>확인</span></li>
+            <li><i></i><span>소리</span></li>
+            <li><i></i><span>말하기</span></li>
+          </ol>
+        </div>
+        <div class="ls-body" id="sessionBody"></div>
+        <div class="ls-foot">
+          <button class="ls-cta" id="sessionNext" type="button">확인하기 →</button>
+        </div>
+      </section>
+
       <section class="hero-grid" id="learn">
         <article class="source-card">
           <div class="content-browser">

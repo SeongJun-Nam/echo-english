@@ -457,3 +457,10 @@
 - 예약: 사용자는 "사용량 99.5% 직전에 4시간 11분 뒤 재실행"을 요청했으나 사용량 비율을 알 수 없음 → (1) 요청 시각 기준 4시간 11분 뒤(2026-10-09 13:17) 1회 실행 예약, (2) 언제 끊겨도 충전 후 1시간 안에 이어지도록 매시간 이어서 실행 예약(둘 다 세션 한정, 최대 7일). 작업 중이면 아무것도 하지 않도록 지시.
 - R1a 진행 중.
 - 예약 변경(사용자 요청 "5시간 뒤 자동 실행 반복"): 위 1회+매시간 예약은 만들지 않고, 5시간 간격 반복 1개로 대체(CronCreate `7 0,5,10,14,19 * * *`, 첫 실행 14:07, 10:07→14:07만 4시간 간격). 세션 한정·최대 7일, 모든 단계 완료 시 스스로 삭제.
+
+### R1a · 학습 세션 뼈대 + 듣기·확인 (완료)
+
+- 구현(Sonnet): `index.html`에 `#learningSession`(모드 탭 바로 아래, 뉴스·일상 회화 공통). 4단계 막대, 듣기(재생·느리게·자막 보기·단어 칸·들린 대로 적기), 확인(`interactiveSentenceMarkup` 단어 사전 유지, `gradeDictationText`로 놓친 단어 물결 밑줄, 덩어리 강조, 번역, 덩어리 카드), 소리·말하기 자리표시와 레슨 완료 자리표시. 상태는 프로필별 `echoSession:<email>`/`:guest`에 레슨 id(`news|기사|L레벨`, `daily|팩|날짜|L레벨`)별 저장, 새로고침 후 이어짐, `migrateProfileData`에 포함. 문장 완료 시 `recordStudyActivity`. 휴대폰에서 하단 버튼 sticky를 위해 `html, body { overflow-x: clip }`(@supports) 적용. `renderLevel`·`renderDailyPage`·`setContentMode`·`refreshProfileViews`에 연결, `#continueLearning`은 세션으로 이동.
+- 문제·복구: 9/30에 만든 검증 스크립트(layout-audit.js, 38개 프로필 흐름 등)가 세션 temp 폴더 정리로 사라져 Sonnet이 새로 작성(프로필 15개, 레이아웃은 3폭·한글 끊김 검사 없음). Opus가 원래 15조합 레이아웃 검사를 대화 기록에서 복원해 `tools/qa/layout-check.mjs`+`layout-audit.js`로 저장소에 두고, Sonnet 스크립트도 `tools/qa/`로 이전.
+- 검증(Opus): layout-check 15조합 PASS(넘침·음절 끊김·작은 글자 0, 360px 세션 제목 말줄임만 표시), session-flow 78/78(두 모드·1280/390 터치, 놓친 단어=wants,to, 자막 보기 시 표시 안 함, 새로고침 재개, 5문장 완료, 활동 +50, 예외 0), dictation-flow 8/8, profile-flow 15/15. 스크린샷 390 터치 듣기·확인, 1280 확인 단계가 시안과 일치.
+- 남은 것(R1b로): 휴대폰에서 sticky 모드 탭이 세션 머리글을 가림(스크롤 이동 시), 프로필 흐름 검사를 이전 38개 수준으로 복원, `#continueLearning` 클릭 시 활동 +10 기록(R2), 기존 탭·일상 스튜디오와 문장 위치가 어긋날 수 있음(R1c).
