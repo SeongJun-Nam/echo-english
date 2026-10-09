@@ -505,3 +505,16 @@
 - 중단·재개: 사용량 한도로 중단 → 18:41 재개해 같은 에이전트가 마무리.
 - 검증(Opus): layout-check·contrast-check·card-depth PASS, review 73/73, session 239/239, profile 42/42, dictation 8/8, smoke 4/4, dead-code PASS. 전후 비교 스크린샷으로 복습 문장 간격·설정 목소리 표시 개선 확인.
 - 남은 것(R5로): 쉐도잉 도구 안내 "초록 버튼 하나로 전체 문장을 진행합니다" — 버튼이 보라로 바뀌어 문구가 틀림.
+
+### R5 · 전체 회귀 검수와 마무리 (완료)
+
+- 구현(Sonnet): 쉐도잉 도구 안내의 "초록 버튼" 문구(index.html 171, app.js 1615·1641)를 색 없는 문구로 수정. 다른 색 언급(인식 범례 초록/노랑, 보라 밑줄)은 실제 색과 일치 확인.
+- Opus: 캐시 버전 `20261009-redesign-1`(index.html 2곳, service-worker.js 3곳), `build-pages.ps1`로 `pages-dist` 생성(tools 미포함 확인).
+- 최종 검증(Opus, tools/qa): layout-check PASS(15조합), contrast-check PASS(38상태), card-depth PASS, session-flow 239/239, review-flow 73/73, profile-flow 42/42, dictation-flow 8/8, smoke 4/4, dead-code PASS. 전체 화면 전후 비교: PC 1,822px·휴대폰 3,374px 길이에 첫 문장이 중간쯤 있던 화면 → 홈이 한 화면에 들어가고 "레슨 시작"이 첫 화면에 보임.
+- 예약(CronCreate b75c9430) 모든 단계 완료로 삭제. 배포·원격 push 하지 않음(사용자 확인 대기, 원격 저장소 없음).
+
+### 남은 리스크 (재설계 전체)
+- 실제 음성 인식 결과 경로(말하기 단계 "인식된 문장")는 헤드리스에서 검증 불가 — 실제 브라우저 확인 필요. 실기기 iPhone/Android 터치·TTS·마이크 미검증.
+- 실서버 카탈로그(`/api`)와 라이브 뉴스 레슨 경로는 정적 서버라 번들 레슨으로만 검증. 라이브 뉴스 레슨은 번역·뜻이 일반 문구.
+- 번들 1번 문장 phrase("want to find")와 본문("wants to find") 불일치로 강조 없음(데이터). 쉐도잉 도구의 어두운 플레이어는 예전 레이아웃이 가장 많이 남은 부분.
+- 단어장·사전 대화상자 일부 색은 토큰화되지 않은 고정값(대비는 통과).

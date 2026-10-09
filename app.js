@@ -1612,7 +1612,7 @@ function stopShadowSequence() {
   const player = $("#generatedPlayer");
   if (!player) return;
   player.classList.remove("listening", "repeating", "complete");
-  $("#sequenceButton").textContent = "초록 버튼 하나로 전체 문장을 진행합니다";
+  $("#sequenceButton").textContent = "가운데 재생 버튼 하나로 전체 문장을 이어서 진행해요";
   $("#shadowMainAction")?.setAttribute("aria-label", "전체 쉐도잉 시작");
   $("#shadowPhase").textContent = "준비";
   $("#turnLabel").textContent = "LISTEN & REPEAT";
@@ -1638,7 +1638,7 @@ async function playShadowSequence() {
   const player = $("#generatedPlayer");
   sequenceRunning = true;
   player.classList.remove("complete");
-  $("#sequenceButton").textContent = "초록 버튼을 다시 누르면 멈춤";
+  $("#sequenceButton").textContent = "재생 버튼을 다시 누르면 멈춰요";
   $("#shadowMainAction")?.setAttribute("aria-label", "연속 쉐도잉 멈춤");
   for (let index = 0; index < lessons().length; index += 1) {
     if (token !== sequenceRunId) return;
