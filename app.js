@@ -362,18 +362,15 @@ function optionMarkup(options) {
 }
 
 function localLessonFromRow(row) {
-  const [sentence, korean, phrase, meaning, sound, verb, pattern, difficulty] = row;
+  const [sentence, korean, phrase, meaning, sound, , pattern, difficulty] = row;
   return {
     sentence,
     korean,
     phrase,
     meaning,
     sound,
-    verb,
     pattern,
     difficulty,
-    naturalNote: `${verb} 같은 기본동사로 먼저 말문을 열고, ${phrase}를 한 덩어리로 붙여 말하세요.`,
-    listeningPlan: difficulty === "쉬움" ? "자막 없이 1번 듣고 바로 따라 말하기" : difficulty === "적당함" ? "자막 없이 2번 듣고 문장 확인 후 쉐도잉" : "앞에서 끝까지 천천히 읽은 뒤 3번 반복 쉐도잉",
     examples: [
       [sentence, "오늘 기준 문장"],
       [sentence.replace(/\.$/, "?"), "질문형으로 바꿔 말하기"],
@@ -1193,7 +1190,7 @@ function renderTtsVoicePanel() {
   if (!select) return;
   const englishVoices = sortedEnglishVoices();
   const currentValue = selectedVoiceURI;
-  select.innerHTML = '<option value="auto">Auto · Samantha (US English)</option>';
+  select.innerHTML = '<option value="auto">자동 선택 (이 기기에서 가장 자연스러운 음성)</option>';
   englishVoices.forEach((voice) => {
     const option = new Option(`${voice.name} · ${voice.lang}${voice.localService ? "" : " · online"}`, voice.voiceURI);
     select.add(option);
@@ -1203,15 +1200,20 @@ function renderTtsVoicePanel() {
     selectedVoiceURI = "auto";
     localStorage.setItem("echoTtsVoice", "auto");
   }
+  // 실제로 쓰는 음성 한 줄만 보여 준다. 기본으로 삼는 Samantha가 없을 때만 짧은 안내를 붙인다.
   const voice = preferredVoice();
-  $("#ttsVoiceName").textContent = voice ? `${voice.name} · ${voice.lang}` : "기본 브라우저 영어 음성";
-  $("#ttsVoiceNote").textContent = voice
-    ? selectedVoiceURI === "auto"
-      ? isDefaultTtsVoice(voice)
-        ? "기본 TTS는 Google US English 5 (Natural)로 고정되어 있습니다. 다른 목소리를 직접 고를 수도 있어요."
-        : "Google US English 5 (Natural)이 이 브라우저에 없어서 가장 가까운 영어 음성을 사용합니다."
-      : "선택한 목소리를 저장했습니다. 다음 실행 때도 같은 음성을 사용합니다."
-    : "영어 음성 목록을 아직 불러오지 못했습니다. 잠시 후 자동으로 다시 확인합니다.";
+  $("#ttsVoiceName").textContent = voice ? `${voice.name.split(" - ")[0]} · ${voiceLanguageLabel(voice.lang)}` : "기본 브라우저 영어 음성";
+  const note = !voice ? "영어 음성 목록을 아직 불러오지 못했어요. 잠시 후 다시 확인해요."
+    : selectedVoiceURI !== "auto" ? "선택한 목소리를 저장했어요. 다음에도 같은 음성을 써요."
+    : isDefaultTtsVoice(voice) ? ""
+    : "기본으로 쓰는 Samantha 음성이 이 기기에 없어서 가장 가까운 영어 음성을 써요.";
+  $("#ttsVoiceNote").textContent = note;
+  $("#ttsVoiceNote").hidden = !note;
+}
+
+function voiceLanguageLabel(lang) {
+  const labels = { "en-us": "미국 영어", "en-gb": "영국 영어", "en-au": "호주 영어", "en-in": "인도 영어", "en-ca": "캐나다 영어", "en-ie": "아일랜드 영어", "en-za": "남아공 영어", "en-nz": "뉴질랜드 영어" };
+  return labels[String(lang || "").toLowerCase().replace("_", "-")] || String(lang || "영어");
 }
 
 function refreshTtsVoices() {
@@ -1226,6 +1228,7 @@ function setupTtsVoices() {
   if (!("speechSynthesis" in window)) {
     $("#ttsVoiceName").textContent = "이 브라우저는 TTS를 지원하지 않습니다.";
     $("#ttsVoiceNote").textContent = "Chrome 또는 Edge에서 실행하면 음성 재생이 가장 안정적입니다.";
+    $("#ttsVoiceNote").hidden = false;
     $("#ttsVoiceSelect").disabled = true;
     $("#ttsPreviewButton").disabled = true;
     return;
@@ -1287,28 +1290,16 @@ function derivePhrase(sentence) {
   return words.slice(start, Math.min(words.length, start + 3)).join(" ");
 }
 
-function deriveCoreVerb(sentence) {
-  const words = normalizeWords(sentence);
-  const core = ["get", "have", "had", "make", "makes", "made", "give", "gives", "take", "takes", "go", "come", "keep", "let", "work", "works", "see", "seen", "want", "need"];
-  const found = words.find((word) => core.includes(word));
-  const map = { had: "have", makes: "make", made: "make", gives: "give", takes: "take", works: "work", seen: "see", want: "want", need: "need" };
-  return map[found] || found || "chunk";
-}
-
 function lessonFromSourceSentence(sentence) {
   const phrase = derivePhrase(sentence);
-  const verb = deriveCoreVerb(sentence);
   return {
     sentence,
     korean: "선택한 News in Levels 원문의 정확한 문장입니다.",
     phrase,
     meaning: "기사 문맥에서 이 덩어리의 쓰임을 확인해 보세요.",
     sound: `${phrase.split(/\s+/).join("‿")}를 끊지 말고 한 호흡으로 연결해 보세요.`,
-    verb,
-    pattern: verb === "chunk" ? "뉴스 핵심 덩어리" : `기본동사 ${verb}`,
+    pattern: "뉴스 핵심 덩어리",
     difficulty: normalizeWords(sentence).length <= 8 ? "쉬움" : normalizeWords(sentence).length <= 14 ? "적당함" : "어려움",
-    naturalNote: "뉴스 문장도 먼저 자주 쓰는 덩어리와 기본동사를 잡고, 나머지는 의미 흐름으로 붙이세요.",
-    listeningPlan: "자막 없이 먼저 듣고, 들린 단어를 확인한 뒤 문장을 앞에서부터 다시 읽으세요.",
     examples: [[sentence, "선택한 기사의 실제 문장"], [phrase, "핵심 덩어리만 분리해서 연습"]]
   };
 }

@@ -494,3 +494,14 @@
 - 구현(Sonnet): `dueReviewItems()`가 `echoReview`(due≤오늘, retired 제외)와 저장 단어(`vocabularyDueEntries`)를 합침. 홈 오늘 복습 카드에 개수·최대 3개·외 N개·복습 시작. `#reviewSession`(최대 10개): 듣기(설정 속도, 문장으로 듣기) → 보기(뜻, 출처 문장 강조, 저장 단어는 품사·뜻) → 따라 말하기 안내 → 기억났어요/다시 볼래요(선택 전 다음 비활성). 일정 `scheduleReview`: 다시 볼래요=1일, 기억났어요=1→3→7→14, 14 이상에서 기억나면 retired. 저장 단어도 같은 규칙(예전 2/4/8/16/30 배수 규칙 대체, 기존 간격은 다음 단계로 매핑). 종료 화면(복습 수·기억남·다시 볼 것·다음 복습일, 오늘 레슨 미완료면 레슨 시작). 복습 세션 완료 시 활동 1회 기록. 조금 달라요 덩어리에 lesson meaning 저장(라이브 뉴스의 일반 문구는 저장 안 함). 병합 규칙: 이른 due·큰 interval·count 합산·둘 다 retired일 때만 retired. 예전 사전 시절 `#reviewDialog`/`renderReviewQueue`/`openReviewQueue` 제거로 복습 진입점 하나.
 - 검증(Opus): layout-check PASS(430 홈 대신 390 터치 복습 세션), review-flow 73/73(신규: 손님·프로필, 1280·390 터치, 날짜·간격 계산, 은퇴, 종료 화면, 활동 1회, 키 분리), session-flow 239/239, profile-flow 42/42, dictation-flow 8/8, smoke 4/4, dead-code PASS. 스크린샷 390 터치 홈 복습 카드·복습 항목 확인.
 - 남은 것(R4로): 복습 항목의 출처 문장 단어 간격이 고르지 않게 벌어져 보임.
+
+### R4 · 중단과 재개
+
+- R4 진행 중 Sonnet 서브에이전트가 사용량 한도(429, 18:40 재설정)로 중단. 작업 트리에 styles.css 부분 수정(+117/−348)과 검사 스크립트 3개(card-depth, contrast-check, states) 남음, app.js 문법 정상. 18:41 재설정 후 같은 에이전트로 이어서 진행.
+
+### R4 · 시각 정리 (완료)
+
+- 구현(Sonnet): 라벨 색 보라 하나(`--coral`/`--yellow` 제거), 의미색 토큰 `--ok`/`--bad`/`--warn`(+soft), `--muted` 진하게. 그림자는 오늘의 레슨 카드·주 버튼·대화상자에만, 설정 시트 안쪽 카드 → 구분선, 쉐도잉 플레이어 안쪽 알약 → 평평한 라벨, 레벨 비교 카드 단색. `deriveCoreVerb`와 미사용 필드 삭제. 설정 시트 목소리: 실제 사용 음성 한 줄("Microsoft David · 미국 영어"), 자동 옵션 "자동 선택 (이 기기에서 가장 자연스러운 음성)", Samantha 없을 때만 안내. 복습 문장 단어 간격(단어 버튼 좌우 패딩 2px 중복 + 14px 강제)을 수정. 죽은 CSS(사이드바·brand·nav-item 등 14개 토큰과 중복 규칙) 제거: styles.css 83,753B→73,980B(−11.7%), 규칙 850→775. QA 추가: `states.mjs`(공용 화면 상태), `contrast-check.mjs`(18px 미만 글자 4.5:1, 38상태), `card-depth.mjs`(카드 중첩 1단·허용 그림자).
+- 중단·재개: 사용량 한도로 중단 → 18:41 재개해 같은 에이전트가 마무리.
+- 검증(Opus): layout-check·contrast-check·card-depth PASS, review 73/73, session 239/239, profile 42/42, dictation 8/8, smoke 4/4, dead-code PASS. 전후 비교 스크린샷으로 복습 문장 간격·설정 목소리 표시 개선 확인.
+- 남은 것(R5로): 쉐도잉 도구 안내 "초록 버튼 하나로 전체 문장을 진행합니다" — 버튼이 보라로 바뀌어 문구가 틀림.
