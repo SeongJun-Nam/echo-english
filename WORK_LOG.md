@@ -518,3 +518,11 @@
 - 실서버 카탈로그(`/api`)와 라이브 뉴스 레슨 경로는 정적 서버라 번들 레슨으로만 검증. 라이브 뉴스 레슨은 번역·뜻이 일반 문구.
 - 번들 1번 문장 phrase("want to find")와 본문("wants to find") 불일치로 강조 없음(데이터). 쉐도잉 도구의 어두운 플레이어는 예전 레이아웃이 가장 많이 남은 부분.
 - 단어장·사전 대화상자 일부 색은 토큰화되지 않은 고정값(대비는 통과).
+
+## 2026-10-10 · Small · 재설계 배포
+
+- 배포: `npx.cmd wrangler pages deploy pages-dist --project-name echo-english --branch main --commit-hash 364d28b` (wrangler 4.149.0). Preview `https://7c503f77.echo-english-db6.pages.dev`, 운영 `https://echo-english-db6.pages.dev`.
+- 원격 검증: 두 주소 HTTP 200, 캐시 `20261009-redesign-1`, `learningSession`·`reviewSession`·`lessonSheet`·`settingsSheet` 존재, 예전 `globalModeTabs`·`hero-grid` 없음, app.js에 `scheduleReview`·`dueReviewItems`. Pages는 `/api/health`에 index.html(200, text/html)을 돌려주지만 앱은 JSON `ok:true`일 때만 서버로 인정하므로 내장 레슨 모드로 정상 동작.
+- 운영 스모크: `tools/qa/cdp.mjs`에 `ECHO_URL` 환경 변수 지원 추가 후 `ECHO_URL=https://echo-english-db6.pages.dev/... node tools/qa/smoke.mjs` → 4/4(1280·390 터치, 두 모드, 예외 0).
+- push: 원격 저장소 없음(사용자가 10-07 생성 취소) → 하지 않음.
+- 남은 리스크: 실기기에서 녹음·음성 인식·TTS 확인 필요. 기존 방문자는 서비스워커 교체 후(재방문 또는 새로고침) 새 화면이 보일 수 있음.

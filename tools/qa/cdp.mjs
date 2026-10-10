@@ -26,7 +26,7 @@ export async function launch({ width = 1280, height = 900, touch = false, fakeMi
   const api = {
     send, ev, errors, logs, touch,
     async viewport(w, h = height) { await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false }); },
-    async open(url = 'http://127.0.0.1:8765/', { pre } = {}) {
+    async open(url = (process.env.ECHO_URL || 'http://127.0.0.1:8765/'), { pre } = {}) {
       await send('Page.navigate', { url });
       for (let i = 0; i < 100; i++) { await sleep(200); try { if (await ev("document.readyState === 'complete' && typeof renderLevel === 'function' && !!document.querySelector('#sessionBody')?.innerHTML")) break; } catch {} }
       if (touch) await ev("document.documentElement.classList.add('touch-mobile')");
