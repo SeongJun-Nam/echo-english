@@ -553,3 +553,62 @@
 - 검증: headless Chrome에서 1440px와 390px 각각 피커 열기 → 여행 필터 → hotel 선택 → 홈 갱신 → 세션 확인 단계까지 진행했다. JS 오류 0, 가로 넘침 없음. taste lint --app 0/0, inspect --app 0 FAIL / 1 WARN(기존 인사말 크기).
 - 아티팩트: https://claude.ai/artifact/MPEnvuNV6Yo2f2fYMxGauj (Version 2)
 - 남은 리스크: 실제 앱(정적 배포)은 여전히 번들 레슨 1개뿐이다. F1(레슨 추가와 오프라인 분야 필터)은 커밋하지 않은 부분 작업으로 남아 있다.
+
+## 2026-11-07 · Medium · Supanova 전용 학습 웹 샘플 (기능 UX 재설계 포함) — 시작
+
+- 요청: taste skill 없이 Supanova만으로 언어 학습 웹사이트용 디자인을 적용한 샘플을 다시 만든다. 지금까지의 앱 기능을 기준으로 가장 좋은 UI/UX 흐름도 함께 설계한다.
+- 앱에 있는 기능(index.html 기준): 홈(연속 학습·주간·복습), 4단계 세션, 복습 세션, 연습 도구(레벨 비교·연속 쉐도잉·받아쓰기 전체/빈칸/단어 고르기·기사 원음), 단어장, 사전 팝업, 레슨 시트(뉴스/데일리), 설정(속도), 프로필.
+- TODO: 1) 정보 구조 결정 2) 샘플 작성 3) headless 흐름 검증 4) 게시와 기록.
+
+## 2026-11-08 · Medium · taste skill 단독 학습자 UI 샘플 (기존 디자인 무관, 처음부터) — 시작
+
+- 요청: Supanova 없이 taste skill만으로, 기존 디자인에 구애받지 않고 학습자 화면을 처음부터 다시 만든다. 직전의 "Supanova 전용 샘플"(11-07 시작 기록)은 결과물 없이 멈췄고, 이번 요청으로 대체해 진행하지 않는다.
+- 분류: Medium(단일 HTML 샘플, 앱 코드·배포 변경 없음). 미커밋 F1~F3 작업 트리는 건드리지 않는다.
+- TODO: 1) 데이터·작업 목록과 화면 질문 정하기 2) draw.mjs --app 스타일 고르기 3) 샘플 작성(app.js의 실제 Echo 레슨 문장 사용) 4) lint/inspect --app 검사와 스크린샷 검토 5) 게시와 기록.
+- 결과(2026-11-08): 샘플 완성, 아티팩트 https://claude.ai/artifact/EUG6Sf9FURm7vY8Hh1Qb5D (Version 1). 원본은 세션 scratchpad `echo/index.src.html`이며, 빌드할 때 skill의 charts.js와 app.js에서 뽑은 레슨 JSON을 끼워 넣었다. 앱 코드 변경 없음.
+- 스타일: taste `draw.mjs --app --kind workspace`, achromatic-ledger(seed 463613891)를 골랐다. editorial-greeting은 지난 샘플(11-07)에서 썼으므로 새로 시작하는 의미로 제외했다. 앱의 얼굴은 청회색 바탕(#f2f4f7)과 한 가지 데이터 색(#1d5fbf)이다. 이 색은 지금 하는 칸, 덩어리 밑줄, 가장 자주 놓친 소리에만 쓴다. 보라 브랜드색은 쓰지 않았다. 고유 요소는 "장면 사다리"(장면 1~5 × Level 1~3, 칸마다 4단계 표시)다. 앱의 실제 데이터에서 같은 문장 번호는 같은 장면이라는 점을 활용했다.
+- 화면(해시 경로): 오늘(#home), 학습(#learn, 듣기→확인→소리→말하기, 단어를 누르면 사전 팝업, 말하기 뒤 놓친 단어를 스스로 표시하면 복습에 들어감), 복습(#review, 목록과 상세 화면, 기억함/또 놓침으로 간격 3·7·14일), 연습 도구(#practice, 레벨 비교 전체 표·연속 쉐도잉·받아쓰기 3방식·기사 원음), 단어장(#vocab), 레슨 고르기(#lessons, 레슨 11개), 설정(#prefs. `settings`는 claude.ai 예약어라 이름을 바꿈). 듣기는 브라우저 speechSynthesis를 쓴다. 학습 기록은 표본이고 모든 수치는 기록에서 계산한다(console.assert 3개).
+- 검증: lint --app 0 FAIL / 4 WARN. inspect --app은 7개 화면 × 1440·768·390에서 모두 0 FAIL이다. 남긴 WARN은 다음과 같다. 홈 no-data-hue(데이터 색은 차트가 아닌 사다리·소리 목록에 있음), 학습·복습 ragged-row(오른쪽 보조 열과 목록-상세 화면은 높이가 내용을 따름, 상세는 sticky), 단어장 390 numeric-align(휴대폰에서는 표가 두 줄 목록이 됨). headless Chrome CDP 흐름 테스트 14단계를 통과했다(문장 끝내기 → 홈 수치 갱신 12→13, 연속 4→5, 사전 추가, 복습 6→5, 받아쓰기 정답·오답 비교(LCS), 레슨 전환, 설정 저장, 기록 지우기 → 빈 상태). JS 오류 0, 가로 넘침 없음. 다크 모드 스크린샷도 확인했다.
+- 실패와 복구: 1차에서 숨긴 화면의 h1이 DOM 앞에 있어 inspect가 no-title FAIL을 냄 → 활성 화면을 main 맨 앞으로 옮겨 해결. 문장을 끝낸 뒤 안내 문구가 다음 장면 번호를 보여 주던 버그 수정. 받아쓰기가 위치 비교라 단어 하나만 빠져도 뒤가 다 틀리던 문제 → LCS 정렬로 수정. 레벨 비교 화면의 빈 공간(hero-void) → 장면 × 레벨 전체 표로 바꿔 채움. draw.mjs가 프로젝트에 만든 `.taste-skill/`은 scratchpad로 옮기고 저장소에서는 지웠다.
+- 남은 리스크: 아티팩트 안에서는 마이크가 막혀 녹음이 안 된다(대신 안내 문구를 보여 주고 놓친 단어 표시로 진행). 사전은 샘플 단어 약 100개뿐이다. 이름(지윤)과 학습 기록·날짜는 예시다. 실제 앱 반영은 별도 작업이고, F1~F3 미커밋 작업은 그대로다.
+
+## 2026-11-08 — Small: taste 샘플 색상을 따뜻한 톤으로
+
+- 목표: 사용자 요청("색상 테마만 좀 따뜻했으면")에 따라 taste 학습 화면 샘플의 색만 바꾼다. 구성·문구·기능은 그대로.
+- 1차 시도(실패): 크림 바탕 #f5f0e8 + 테라코타 #c2410c. taste inspect가 7개 화면 모두 `palette-cream` WARN을 냈다. 크림+테라코타 조합은 스킬이 금지하는 팔레트(`palette-claude` FAIL 조건)에 가까워 버림.
+- 최종: 채도 낮은 웜 스톤 바탕 #f1efec, 표면 #fffffd, 갈색 기운의 잉크 #1d1a17·회색 #5c554d, 데이터 색은 앰버 #a35a00(다크 #e8a54b). 다크 모드는 웜 블랙 #14110e. 바탕이 따뜻해지면서 "4일 지남" 빨강의 대비가 4.4:1로 떨어져 --negative를 #b31d24로 진하게 바꿈. 패치 스크립트: scratchpad patch6-warm.mjs → patch7-stone.mjs.
+- 검증: lint 0 FAIL / 4 WARN(이전과 같음), inspect 7개 화면 0 FAIL, 남은 WARN은 이전과 같은 3가지(home no-data-hue, learn·review ragged-row, vocab 390 numeric-align). CDP 흐름 테스트 1440·390 통과, JS 오류 0, 가로 넘침 없음. 라이트·다크 스크린샷 확인.
+- 게시: https://claude.ai/artifact/M5Fe3wGgQXi3mF7fvF88TC (따뜻한 버전). 이전 청회색 버전 https://claude.ai/artifact/EUG6Sf9FURm7vY8Hh1Qb5D 은 비교용으로 그대로 둠.
+- 남은 리스크: 기존 Echo 브랜드 보라색과는 여전히 무관. 실제 앱 코드와 미커밋 F1~F3 변경은 건드리지 않음.
+
+## 2026-11-08 — Small: 진행 표시를 검정 대신 따뜻한 색으로
+
+- 목표: 사용자 요청("글 말고 Progress를 나타내는 그래프 등에는 검정색을 쓰지 않고 따뜻한 색")에 따라 글자와 버튼은 그대로 두고, 진행 표시만 검정 계열이 아닌 따뜻한 색으로 바꾼다.
+- 수행: 새 토큰 `--progress`를 추가했다(라이트 #c4842c 꿀색, 다크 #a87a3e). 장면 사다리의 끝낸 단계 막대(`.cell .marks i.on`)와 이번 주 막대그래프(`--chart-1`)에 적용했다. 지금 하는 칸은 더 진한 앰버 #a35a00과 테두리로 계속 구분된다. 자주 놓치는 소리 막대는 원래 검정을 쓰지 않아서 그대로 두었다.
+- 검증: lint 0 FAIL. inspect 7개 화면 0 FAIL. 그래프에 색이 생기면서 home의 no-data-hue WARN이 사라졌고, 남은 WARN은 learn·review ragged-row와 vocab 390 numeric-align이다. CDP 흐름 테스트 통과, JS 오류 0. 라이트·다크 스크린샷을 확인했다.
+- 게시: https://claude.ai/artifact/M5Fe3wGgQXi3mF7fvF88TC 에 같은 주소로 갱신했다.
+- 남은 리스크: 꿀색 막대는 흰 배경과의 대비가 약 3.1:1로 그래픽 기준(3:1)을 겨우 넘는다. 사다리 칸마다 "끝냄·아직" 글자가 함께 있어 색만으로 정보를 전하지는 않는다.
+
+## 2026-11-08 — Small: 이번 주 그래프 선형 시안
+
+- 목표: 사용자 요청("왼쪽 하단에 막대 그래프 말고 선형으로 이어지는 느낌... 시안 보여줘")에 따라 오늘 화면의 "이번 주" 막대그래프를 선 그래프로 바꾼 시안을 따로 만든다. 본 샘플(M5Fe3wGgQXi3mF7fvF88TC)은 바꾸지 않았다.
+- 수행: scratchpad patch8-line.mjs로 index.line.src.html을 만들었다. 이번 주 카드에 [누적 | 하루별] 전환을 넣었다(기본은 누적).
+  - 누적: 끝낸 문장 누적 선(꿀색, 면 채움, 끝 값 표시)과 목표 속도 선(하루 목표 × 날짜, 회색)을 겹치고 범례를 단다.
+  - 하루별: 하루 문장 수 선과 하루 목표 기준선.
+  - 날짜 범위는 부제로 옮겨 카드 높이를 맞췄다.
+- 실패와 복구:
+  - 처음에는 오른쪽 위에 전환 버튼과 날짜를 세로로 쌓았다. 카드가 높아져 옆 카드("자주 놓치는 소리")에 빈 띠가 생겼다(panel-void WARN). 날짜를 부제로 옮겨 해결했다.
+  - charts.js의 `dash` 옵션은 범례에만 점선을 그리고, 선 자체는 실선으로 그린다.
+- 검증: inspect home 0 FAIL / 0 WARN. 전환 테스트(390·1440)는 aria-label이 바뀌고 aria-pressed가 갱신되는 것을 확인했다. 기존 14단계 흐름 테스트 통과, JS 오류 0. 라이트·다크 스크린샷을 확인했다.
+- 게시: https://claude.ai/artifact/9uNoJLyVQppP2h7wuaMfBJ (시안. 본 샘플 반영은 사용자 선택 후)
+
+## 2026-11-08 — Small: 이번 주 막대그래프 끝 라운드 처리 + 샘플 커밋
+
+- 목표: 선 그래프 시안(9uNoJLyVQppP2h7wuaMfBJ)은 사용자 판단으로 채택하지 않고, 막대그래프를 유지한다. 막대 끝을 둥글게 한 뒤 커밋한다.
+- 수행:
+  - 샘플 charts.js의 `bars()`에 `radius` 옵션을 추가했다(기본 0, 기존 동작 유지). radius가 있으면 위쪽 두 모서리만 둥근 path로 그리고, 아래는 축에 붙인다. 반지름은 막대 너비의 절반과 막대 높이를 넘지 않는다.
+  - 이번 주 그래프에 `radius: 8`을 적용했다. 6px은 너무 티가 나지 않아 8px로 올렸다.
+  - 저장소에 `samples/taste-learner/`를 새로 만들었다: index.html(단독 실행 빌드본), index.src.html, charts.js, data.json, build.mjs. `node build.mjs index.src.html charts.js data.json index.html`로 다시 빌드한 결과가 커밋본과 같다는 것을 확인했다.
+- 검증: inspect home 0 FAIL / 0 WARN. CDP 흐름 테스트 통과, JS 오류 0. 라이트 스크린샷을 확인했다.
+- 게시: https://claude.ai/artifact/M5Fe3wGgQXi3mF7fvF88TC Version 3.
+- Git 확인: 이 저장소에는 원격(remote)이 없다(`git remote -v` 결과 비어 있음). GitHub 계정의 저장소 목록에도 Echo 프로젝트는 없다. 즉 프로젝트는 이 PC에만 있으므로 로컬 삭제는 하지 않았다. 커밋하지 않은 F1~F3 변경(app.js, index.html, styles.css, tools/qa 3개, design-review-20260928.md, tools/qa/news-flow.mjs)은 이번 커밋에 넣지 않았다.

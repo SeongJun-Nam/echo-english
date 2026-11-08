@@ -1,0 +1,1683 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echo 학습 화면</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Achromatic ledger (seed 463613891). Face: a warm stone ground (#f1efec) and the one chart hue, amber (#a35a00)
+   on the main data element: the scene ladder's current cell, the chunk being learned, the row now playing.
+   Grid (home): a centred 1100px column, 12 columns of 77px and 11 gutters of 16px: 12*77 + 11*16 = 1100.
+   Tiles 4 x 3 cols: 4*263 + 3*16 = 1100. Row 9 + 3: 821 + 16 + 263 = 1100. Row 6 + 6: 542 + 16 + 542 = 1100. */
+:root {
+  --ground: #f1efec; --surface: #fffffd; --raised: #ebe8e4; --active: #e4e0db;
+  --border: #e2ded8; --rule: #ebe8e4; --control: #cfc9c1;
+  --text: #1d1a17; --muted: #5c554d; --faint: #655d55;
+  --accent: #22201c; --primary: #22201c; --primary-ink: #fffffd; --secondary: #e5e2dd;
+  --hue: #a35a00; --hue-pale: #f2dfc4;
+  --positive: #2e7d32; --negative: #b31d24; --warning: #92400e;
+  --pill-positive-bg: #dcfae5; --pill-positive-ink: #04250e;
+  --pill-negative-bg: #ffedea; --pill-negative-ink: #831c1e;
+  --pill-warning-bg: #fffbeb; --pill-warning-ink: #92400e;
+  --pill-neutral-bg: #e8e5e0; --pill-neutral-ink: #3b362f;
+  --chart-1: #c4842c; --progress: #c4842c; --chart-2: #8c857b; --chart-3: #a35a00; --chart-muted: #cfc9c1;
+  --grid: #e8e5e0; --axis-ink: #5c554d; --ink: #1d1a17; --chart-span: 0.06;
+  --font: "Geist", "IBM Plex Sans KR", system-ui, sans-serif;
+  --fs-title: 24px; --fs-section: 16px; --fs-kpi: 30px; --fs-body: 14px; --fs-small: 12px; --fs-sentence: 28px;
+  --sidebar-width: 256px; --pad: 32px; --gap: 16px; --card-pad: 20px;
+  --radius-card: 8px; --radius-control: 6px; --control-height: 36px; --row-height: 44px; --nav-row: 32px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); --t-press: 120ms; --t-hover: 150ms; --t-ui: 200ms;
+  --well: #f6f5f3; --well-2: #f9f9f7; --secondary-hover: #dbd6cf; --primary-hover: #3a352f; --control-hover: #b3aca2; --input-border: #e2ded8;
+  --hue-ink: #6b3b00; --avatar-bg: #efdcc2; --avatar-ink: #6b3b00; --notice-border: #fde68a; --mark: #22201c;
+  color-scheme: light;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4.5 2.5 8 6l-3.5 3.5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ground: #14110e; --surface: #1c1814; --raised: #25201b; --active: #2d2721; --border: #342d26; --rule: #241f1a; --control: #4d443a;
+  --text: #f5efe6; --muted: #bdb2a4; --faint: #a09586; --accent: #f5efe6; --primary: #f5efe6; --primary-ink: #14110e; --secondary: #2b251f;
+  --hue: #e8a54b; --hue-pale: #3a2a14; --hue-ink: #f3cf9c; --positive: #3fc07a; --negative: #e5566f; --warning: #e5a93b;
+  --pill-positive-bg: #172a1d; --pill-positive-ink: #3fc07a; --pill-negative-bg: #2c1a20; --pill-negative-ink: #e5566f;
+  --pill-warning-bg: #2b2414; --pill-warning-ink: #e5a93b; --pill-neutral-bg: #2a241e; --pill-neutral-ink: #ebe3d8;
+  --chart-1: #a87a3e; --progress: #a87a3e; --chart-2: #948a7d; --chart-3: #e8a54b; --chart-muted: #4f463c; --grid: #2b251f; --axis-ink: #bdb2a4; --ink: #f5efe6; --chart-span: 0.12;
+  --well: #1a1612; --well-2: #181410; --secondary-hover: #38302a; --primary-hover: #e2d9cc; --control-hover: #706556; --input-border: #40372e;
+  --avatar-bg: #36280f; --avatar-ink: #f3cf9c; --notice-border: #5c4a1a; --mark: #f5efe6; color-scheme: dark; } }
+:root[data-theme="dark"] { --ground: #14110e; --surface: #1c1814; --raised: #25201b; --active: #2d2721; --border: #342d26; --rule: #241f1a; --control: #4d443a;
+  --text: #f5efe6; --muted: #bdb2a4; --faint: #a09586; --accent: #f5efe6; --primary: #f5efe6; --primary-ink: #14110e; --secondary: #2b251f;
+  --hue: #e8a54b; --hue-pale: #3a2a14; --hue-ink: #f3cf9c; --positive: #3fc07a; --negative: #e5566f; --warning: #e5a93b;
+  --pill-positive-bg: #172a1d; --pill-positive-ink: #3fc07a; --pill-negative-bg: #2c1a20; --pill-negative-ink: #e5566f;
+  --pill-warning-bg: #2b2414; --pill-warning-ink: #e5a93b; --pill-neutral-bg: #2a241e; --pill-neutral-ink: #ebe3d8;
+  --chart-1: #a87a3e; --progress: #a87a3e; --chart-2: #948a7d; --chart-3: #e8a54b; --chart-muted: #4f463c; --grid: #2b251f; --axis-ink: #bdb2a4; --ink: #f5efe6; --chart-span: 0.12;
+  --well: #1a1612; --well-2: #181410; --secondary-hover: #38302a; --primary-hover: #e2d9cc; --control-hover: #706556; --input-border: #40372e;
+  --avatar-bg: #36280f; --avatar-ink: #f3cf9c; --notice-border: #5c4a1a; --mark: #f5efe6; color-scheme: dark; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--text); font: var(--fs-body)/20px var(--font); -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: break-word; }
+h1, h2, h3, p, figure, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+svg { display: block; }
+button, input, select { font: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--hue); outline-offset: 2px; border-radius: 4px; }
+.num, table, .kpi-value { font-variant-numeric: tabular-nums; }
+[lang="en"] { word-break: normal; }
+.phone-only { display: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* shell: open plane */
+.app { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); min-height: 100svh; }
+.sidebar { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; gap: 2px; padding: 20px 12px 16px; overflow: auto; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; height: 32px; font-weight: 700; font-size: 16px; }
+.brand svg { width: 22px; height: 22px; }
+.scope { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 8px; padding: 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); }
+.scope b { display: block; font-weight: 500; }
+.scope span { display: block; font-size: var(--fs-small); color: var(--muted); line-height: 16px; }
+.group-label { margin: 20px 8px 6px; font-size: var(--fs-small); color: var(--faint); }
+.nav-item { display: flex; align-items: center; gap: 10px; height: var(--nav-row); padding: 0 8px; border-radius: 8px; color: var(--muted); transition: background-color var(--t-hover) ease, color var(--t-hover) ease; }
+.nav-item svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.nav-item:hover { background: var(--raised); color: var(--text); }
+.nav-item[aria-current="page"] { background: var(--active); color: var(--text); }
+.nav-item .count { margin-left: auto; font-size: var(--fs-small); color: var(--text); font-variant-numeric: tabular-nums; }
+.sidebar .bottom { margin-top: auto; display: grid; gap: 2px; }
+.user { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; }
+.user:hover { background: var(--raised); }
+.avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--avatar-bg); color: var(--avatar-ink); font-weight: 500; font-size: var(--fs-small); flex: none; }
+.user b { display: block; font-weight: 500; } .user span { display: block; font-size: var(--fs-small); color: var(--muted); line-height: 16px; }
+.canvas { min-width: 0; padding-block: 32px 64px; padding-left: max(var(--pad), env(safe-area-inset-left, 0px)); padding-right: max(var(--pad), env(safe-area-inset-right, 0px)); }
+.topbar { display: none; }
+.wrap { max-width: 1100px; margin: 0 auto; }
+.wrap.wide { max-width: 1240px; }
+
+/* title row */
+.title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.title-row h1 { font-size: var(--fs-title); line-height: 32px; font-weight: 500; letter-spacing: -0.01em; }
+.title-row .sub { margin-top: 4px; color: var(--muted); font-size: var(--fs-body); }
+.title-row .actions { display: flex; gap: 8px; align-items: center; flex: none; }
+.crumb { color: var(--muted); margin-bottom: 4px; display: flex; gap: 6px; align-items: center; }
+.crumb a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+
+/* panels and grid */
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); }
+.grid.top { align-items: start; }
+.s3 { grid-column: span 3; } .s4 { grid-column: span 4; } .s6 { grid-column: span 6; } .s8 { grid-column: span 8; } .s9 { grid-column: span 9; } .s12 { grid-column: 1 / -1; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: var(--card-pad); min-width: 0; display: flex; flex-direction: column; }
+.panel > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.panel h2 { font-size: var(--fs-section); line-height: 22px; font-weight: 500; }
+.panel h3 { font-size: var(--fs-body); line-height: 20px; font-weight: 500; }
+.meta { color: var(--muted); font-size: var(--fs-small); line-height: 16px; }
+.panel header .meta { margin-top: 2px; }
+.card-link { display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; background: none; color: var(--text); font-weight: 500; cursor: pointer; white-space: nowrap; text-underline-offset: 3px; }
+.card-link::after { content: ""; width: 12px; height: 12px; flex: none; background: currentColor; -webkit-mask: var(--chevron) center / 12px no-repeat; mask: var(--chevron) center / 12px no-repeat; }
+.card-link:hover { text-decoration: underline; }
+.foot { margin-top: auto; padding-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* tiles: count tiles, regular weight figures */
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 16px; min-height: 128px; display: flex; flex-direction: column; }
+.tile .label { color: var(--muted); }
+.kpi-value { margin-top: 8px; font-size: var(--fs-kpi); line-height: 36px; font-weight: 400; letter-spacing: -0.01em; }
+.kpi-value small { font-size: var(--fs-body); color: var(--muted); margin-left: 3px; letter-spacing: 0; }
+.tile .caption { margin-top: auto; color: var(--muted); font-size: var(--fs-small); line-height: 16px; }
+
+/* the scene ladder: scenes down, levels across, four step marks per cell */
+.ladder { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 112px); column-gap: 8px; }
+.ladder .lh { font-size: var(--fs-small); color: var(--muted); padding: 0 0 8px; }
+.ladder .lh.c { text-align: left; padding-left: 10px; }
+.ladder .scene { display: flex; align-items: center; gap: 12px; min-height: 60px; border-top: 1px solid var(--rule); padding-right: 8px; min-width: 0; }
+.ladder .scene .no { color: var(--muted); font-variant-numeric: tabular-nums; width: 14px; flex: none; }
+.ladder .scene .txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ladder .cellwrap { border-top: 1px solid var(--rule); display: flex; align-items: center; }
+.cell { width: 100%; height: 40px; border: 1px solid transparent; border-radius: 6px; background: transparent; padding: 0 10px; display: grid; align-content: center; gap: 5px; text-align: left; cursor: pointer; transition: border-color var(--t-hover) ease, transform var(--t-press) var(--ease-out); }
+.cell:hover { border-color: var(--control); }
+.cell:active { transform: translateY(1px); }
+.cell .marks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+.cell .marks i { height: 6px; border-radius: 2px; background: var(--raised); }
+.cell .marks i.on { background: var(--progress); }
+.cell .state { font-size: var(--fs-small); line-height: 14px; color: var(--muted); }
+.cell.done .state { color: var(--text); }
+.cell.now { border-color: var(--hue); }
+.cell.now .marks i.on { background: var(--hue); }
+.cell.now .state { color: var(--hue); font-weight: 500; }
+
+/* rows */
+.row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 0; }
+.row + .row { border-top: 1px solid var(--rule); }
+.rowcards { display: grid; gap: 8px; }
+.rowcard { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 63px; padding: 10px 12px; border-radius: 6px; background: var(--well); border: 1px solid var(--border); text-align: left; width: 100%; cursor: pointer; transition: border-color var(--t-hover) ease; }
+.rowcard:hover { border-color: var(--control); }
+.rowcard b { display: block; font-weight: 500; }
+.rowcard .meta { display: block; margin-top: 2px; }
+.rowcard .when { font-size: var(--fs-small); color: var(--muted); white-space: nowrap; flex: none; }
+.rowcard .when.late { color: var(--negative); }
+
+/* controls */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--control-height); padding: 0 14px; border-radius: var(--radius-control); border: 1px solid transparent; background: var(--secondary); font-weight: 500; cursor: pointer; white-space: nowrap; transition: background-color var(--t-hover) ease, transform var(--t-press) var(--ease-out); }
+.btn:hover { background: var(--secondary-hover); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--primary); color: var(--primary-ink); }
+.btn.primary:hover { background: var(--primary-hover); }
+.btn.outline { background: var(--surface); border-color: var(--control); }
+.btn.outline:hover { background: var(--raised); }
+.btn.ghost { background: transparent; }
+.btn.ghost:hover { background: var(--raised); }
+.btn.danger { background: var(--surface); border-color: var(--control); color: var(--negative); }
+.btn[disabled] { cursor: not-allowed; color: var(--muted); background: var(--raised); }
+.btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.btn.icon { width: var(--control-height); padding: 0; }
+.segmented { display: inline-flex; width: max-content; max-width: 100%; padding: 2px; border-radius: 8px; background: var(--raised); }
+.segmented button { height: 30px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.segmented button[aria-pressed="true"] { background: var(--surface); color: var(--text); outline: 1px solid var(--border); outline-offset: -1px; }
+.tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--border); margin-bottom: var(--gap); overflow-x: auto; }
+.tabs button { position: relative; padding: 10px 0; border: 0; background: none; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--text); }
+.tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--text); }
+.tabs .n { color: var(--muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.field { display: grid; gap: 8px; }
+.field label, .field .lbl { font-weight: 500; }
+.hint { color: var(--muted); font-size: var(--fs-small); line-height: 16px; }
+.input, select.input { height: 40px; padding: 0 12px; border: 1px solid var(--input-border); border-radius: 10px; background: var(--surface); width: 100%; }
+.input::placeholder { color: var(--faint); }
+.stepper { display: inline-flex; align-items: center; gap: 4px; }
+.stepper output { min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 500; }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 999px; font-size: var(--fs-small); font-weight: 500; background: var(--pill-neutral-bg); color: var(--pill-neutral-ink); white-space: nowrap; flex: none; }
+.pill.pos { background: var(--pill-positive-bg); color: var(--pill-positive-ink); }
+.pill.neg { background: var(--pill-negative-bg); color: var(--pill-negative-ink); }
+.pill.warn { background: var(--pill-warning-bg); color: var(--pill-warning-ink); }
+.pill.hue { background: var(--hue-pale); color: var(--hue-ink); }
+.empty { display: grid; place-items: center; min-height: 64px; padding: 16px; border: 1px dashed var(--control); border-radius: 8px; color: var(--muted); text-align: center; }
+.notice { padding: 10px 12px; border-radius: 8px; background: var(--pill-warning-bg); border: 1px solid var(--notice-border); color: var(--pill-warning-ink); font-size: var(--fs-small); line-height: 18px; }
+.stamp { color: var(--muted); font-size: var(--fs-small); }
+
+/* tables */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { height: 36px; padding: 0 12px; text-align: left; font-weight: 400; font-size: var(--fs-small); color: var(--muted); border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 12px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+th:first-child, td:first-child { padding-left: 0; } th:last-child, td:last-child { padding-right: 0; }
+tbody tr:last-child td { border-bottom: 0; }
+th.n, td.n { text-align: right; }
+td .sub { display: block; font-size: var(--fs-small); color: var(--muted); line-height: 16px; margin-top: 2px; }
+td.dash { color: var(--muted); }
+
+/* session */
+.session { display: grid; grid-template-columns: minmax(0, 1fr) 384px; gap: var(--gap); align-items: start; }
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 8px; background: var(--raised); margin-bottom: 20px; }
+.steps button { height: 36px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.steps button svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.75; }
+.steps button.done { color: var(--text); }
+.steps button[aria-current="step"] { background: var(--surface); color: var(--text); font-weight: 500; outline: 1px solid var(--border); outline-offset: -1px; }
+.sentence { font-size: var(--fs-sentence); line-height: 38px; letter-spacing: -0.015em; font-weight: 400; }
+.sentence .w { border: 0; background: none; padding: 0 1px; margin: 0 -1px; border-radius: 4px; cursor: pointer; font: inherit; letter-spacing: inherit; line-height: inherit; }
+.sentence .w:hover { background: var(--raised); }
+.sentence .chunk, .hl { text-decoration: underline 2px var(--hue); text-underline-offset: 7px; }
+.sentence .w.missed { color: var(--negative); text-decoration: underline wavy var(--negative) 1px; text-underline-offset: 6px; }
+.sentence.hidden-text { color: transparent; user-select: none; }
+.hidden-cover { display: grid; gap: 4px; min-height: 76px; align-content: center; }
+.ko { margin-top: 10px; color: var(--muted); font-size: 16px; line-height: 24px; }
+.step-body { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--rule); display: grid; gap: 16px; }
+.step-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.kv { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 8px 16px; }
+.kv dt { color: var(--muted); }
+.chunk-big, .panel h2.chunk-big { font-size: var(--fs-title); line-height: 32px; }
+.stress b { font-weight: 700; }
+.rec-state { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.rec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--negative); }
+.levels { display: grid; gap: 0; }
+.lvl { padding: 12px 0; border-top: 1px solid var(--rule); display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 8px; }
+.lvl:first-child { border-top: 0; padding-top: 0; }
+.lvl .tag { color: var(--muted); font-size: var(--fs-small); line-height: 20px; }
+.lvl.cur .tag { color: var(--hue); font-weight: 500; }
+.lvl .meta { grid-column: 2; }
+.rail { display: grid; gap: var(--gap); }
+.lesson-list .row { cursor: pointer; }
+.lesson-list .row[aria-current="true"] .t { font-weight: 500; }
+.lesson-list .row .t { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* review */
+.inbox { display: grid; grid-template-columns: minmax(0, 1fr) 384px; gap: var(--gap); align-items: start; }
+.inbox > #qDetail, .session > .rail { position: sticky; top: 24px; }
+.qrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px; border-radius: 6px; cursor: pointer; border: 0; background: none; text-align: left; width: 100%; }
+.qrow:hover { background: var(--well); }
+.qrow[aria-selected="true"] { background: var(--active); }
+.qrow + .qrow { margin-top: 2px; }
+.qrow .meta { grid-column: 1; }
+.qrow .when { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-size: var(--fs-small); color: var(--muted); white-space: nowrap; }
+.qrow .when.late { color: var(--negative); }
+.qgroup { margin: 16px 0 6px; font-size: var(--fs-small); color: var(--muted); }
+.qgroup:first-child { margin-top: 0; }
+
+/* practice */
+.cmpgrid { display: grid; grid-template-columns: 32px repeat(3, minmax(0, 1fr)); column-gap: 16px; }
+.cmpgrid .ch { font-size: var(--fs-small); color: var(--muted); padding-bottom: 8px; }
+.cmpgrid .ch.cur { color: var(--hue); font-weight: 500; }
+.cmpgrid .cs { color: var(--muted); padding-top: 14px; border-top: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+.cmpgrid .cc { padding: 12px 0 8px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 6px; }
+.cmpgrid .cc .en { font-size: 15px; line-height: 22px; }
+.cmpgrid .cc.cur .en { color: var(--hue-ink); }
+.cmpgrid .cf { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cmp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.cmp article { padding: 16px; border-radius: 8px; background: var(--well); display: flex; flex-direction: column; gap: 10px; }
+.cmp article.cur { background: var(--hue-pale); }
+.cmp .en { font-size: 18px; line-height: 27px; }
+.cmp .foot { padding-top: 4px; }
+.playlist .row.playing .t { color: var(--hue); font-weight: 500; }
+.playlist .row .no { width: 18px; color: var(--muted); font-variant-numeric: tabular-nums; flex: none; }
+.playlist .row .t { flex: 1; min-width: 0; }
+.dict-result { font-size: 18px; line-height: 30px; }
+.dict-result .ok { color: var(--text); }
+.dict-result .bad { color: var(--negative); text-decoration: underline wavy var(--negative) 1px; text-underline-offset: 5px; }
+.dict-result .gap { color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--control); background: var(--surface); cursor: pointer; transition: transform var(--t-press) var(--ease-out), border-color var(--t-hover) ease; }
+.chip:hover { border-color: var(--control-hover); }
+.chip:active { transform: translateY(1px); }
+.chip[aria-pressed="true"] { background: var(--active); border-color: var(--active); color: var(--muted); }
+.picked { min-height: 44px; padding: 8px 12px; border-radius: 8px; background: var(--well); font-size: 18px; line-height: 28px; }
+.ctl-row { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: end; }
+.blank { display: inline-block; min-width: 4ch; border-bottom: 2px solid var(--hue); color: transparent; }
+
+/* settings */
+.set-sec { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 32px; padding: 32px 0; border-top: 1px solid var(--border); }
+.set-sec:first-of-type { border-top: 0; padding-top: 0; }
+.set-sec .label-col h2 { font-size: var(--fs-section); line-height: 22px; font-weight: 500; margin-top: 6px; }
+.set-sec .label-col p { margin-top: 4px; color: var(--muted); }
+.set-panel { background: var(--well-2); border-radius: 16px; padding: 16px; display: grid; gap: 16px; border: 1px solid var(--rule); }
+.preview { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: grid; gap: 6px; }
+.saved { color: var(--positive); font-size: var(--fs-small); }
+
+/* dictionary popover (floats, so it carries a shadow) */
+.pop { position: absolute; z-index: 30; width: 280px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; box-shadow: 0 8px 24px rgba(40, 28, 16, .12); display: grid; gap: 8px; } /* taste-skill-ignore: a popover floats */
+.pop .word { font-size: 18px; font-weight: 500; }
+
+/* bars from charts.js */
+.chart { position: relative; min-width: 0; }
+
+/* tablet and phone */
+@media (max-width: 1180px) {
+  .session, .inbox { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 960px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; background: var(--surface); transform: translateX(-100%); visibility: hidden; transition: transform var(--t-ui) var(--ease-out), visibility 0s linear var(--t-ui); }
+  .sidebar.open { transform: none; visibility: visible; transition: transform var(--t-ui) var(--ease-out); }
+  .sidebar .close { display: inline-flex !important; }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 21; background: var(--ground); }
+  .sidebar { padding-top: calc(20px + env(safe-area-inset-top, 0px)); padding-left: max(12px, env(safe-area-inset-left, 0px)); }
+  .topbar { display: flex; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; height: 48px; align-items: center; gap: 8px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: var(--ground); border-bottom: 1px solid var(--border); }
+  .topbar .name { font-weight: 500; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topbar .btn { height: 36px; }
+  .canvas { padding-block: 24px 48px; --pad: 24px; }
+  .grid > .s3, .grid > .s9 { grid-column: span 6; }
+  .grid > .s9.ladder-panel { grid-column: 1 / -1; }
+  .grid > .s3.review-panel { grid-column: 1 / -1; }
+  .set-sec { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+@media (max-width: 640px) {
+  .canvas { padding-block: 20px 40px; --pad: 16px; }
+  .grid > * { grid-column: 1 / -1 !important; }
+  .grid.tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid.tiles > * { grid-column: auto !important; }
+  .tile { min-height: 112px; }
+  .title-row { flex-wrap: wrap; align-items: flex-start; }
+  .title-row .actions { width: 100%; }
+  .title-row h1 { font-size: 22px; line-height: 30px; }
+  .ladder { grid-template-columns: minmax(0, 1fr) repeat(3, 64px); column-gap: 4px; }
+  .ladder .scene .txt { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 13px; line-height: 18px; }
+  .ladder .scene { min-height: 56px; gap: 8px; }
+  .cell { padding: 0 6px; height: 44px; }
+  .sentence { font-size: 22px; line-height: 31px; }
+  .steps button { font-size: 13px; gap: 4px; }
+  .cmp { grid-template-columns: minmax(0, 1fr); }
+  .cmpgrid { grid-template-columns: minmax(0, 1fr); }
+  .cmpgrid .ch { display: none; }
+  .cmpgrid .cs { padding-top: 16px; font-weight: 500; color: var(--text); }
+  .cmpgrid .cs::before { content: "장면 "; }
+  .cmpgrid .cc { border-top: 0; padding: 4px 0 4px 12px; border-left: 2px solid var(--rule); margin-top: 6px; }
+  .cmpgrid .cc.cur { border-left-color: var(--hue); }
+  .kv { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .kv dd { margin-bottom: 8px; }
+  .segmented { display: flex; width: 100%; }
+  .segmented button { flex: 1; padding: 0 6px; }
+  table.stack thead { display: none; }
+  table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; width: 100%; }
+  table.stack tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  table.stack tbody tr:last-child { border-bottom: 0; }
+  table.stack td { padding: 0; border: 0; text-align: left; }
+  table.stack td.lead { grid-column: 1; }
+  table.stack td.end { grid-column: 2; grid-row: 1 / span 3; align-self: center; text-align: right; }
+  table.stack td.sec { grid-column: 1; font-size: var(--fs-small); color: var(--muted); line-height: 16px; }
+  table.stack td.sec { font-size: 13px; line-height: 18px; }
+  table.stack td.sec[data-l]::before { content: attr(data-l) " "; }
+  table.stack td.desk-only { display: none; }
+  .phone-only { display: inline; }
+  .pop { width: calc(100vw - 32px); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="탐색">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <a class="brand" href="#home" aria-label="Echo 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="3" fill="var(--mark)"/><path d="M12 6.5a7 7 0 0 1 0 11M16 3.5a11 11 0 0 1 0 17" fill="none" stroke="var(--mark)" stroke-width="2" stroke-linecap="round"/></svg>
+        Echo
+      </a>
+      <button class="btn ghost icon close" style="display:none" type="button" id="menuClose" aria-label="메뉴 닫기"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+    </div>
+    <a class="scope" href="#lessons">
+      <span style="min-width:0"><b id="scopeTitle" lang="en" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</b><span id="scopeMeta"></span></span>
+      <span class="meta" style="flex:none">바꾸기</span>
+    </a>
+    <nav aria-label="화면">
+      <a class="nav-item" href="#home" data-route="home"><svg viewBox="0 0 16 16"><path d="M2.5 7 8 2.5 13.5 7v6.5h-4v-4h-3v4h-4z"/></svg>오늘</a>
+      <a class="nav-item" href="#learn" data-route="learn"><svg viewBox="0 0 16 16"><path d="M5 3.5v9l7-4.5z"/></svg>학습</a>
+      <a class="nav-item" href="#review" data-route="review"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.5h-2.5"/></svg>복습<span class="count" id="navDue"></span></a>
+      <a class="nav-item" href="#practice" data-route="practice"><svg viewBox="0 0 16 16"><path d="M2.5 8h1M5 5.5v5M7.5 3v10M10 5.5v5M12.5 7v2"/></svg>연습 도구</a>
+      <p class="group-label">모아 둔 것</p>
+      <a class="nav-item" href="#vocab" data-route="vocab"><svg viewBox="0 0 16 16"><path d="M3 2.5h8.5a1 1 0 0 1 1 1v10H4a1 1 0 0 1-1-1zM3 11.5h9.5M6 5.5h4"/></svg>단어장</a>
+      <a class="nav-item" href="#lessons" data-route="lessons"><svg viewBox="0 0 16 16"><path d="M2.5 3h3v10h-3zM7 3h3v10H7zM11.5 3.5l2.5.7-2.3 8.8-2.5-.7"/></svg>레슨 고르기</a>
+    </nav>
+    <div class="bottom">
+      <a class="nav-item" href="#prefs" data-route="prefs"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg>설정</a>
+      <a class="user" href="#prefs-profile"><span class="avatar" id="avatar">지</span><span><b id="userName">지윤</b><span id="userMeta">Level 2에서 학습 중</span></span></a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="btn ghost icon" type="button" id="menuOpen" aria-label="메뉴 열기" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 16 16"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button>
+      <span class="name" id="topName">오늘</span>
+      <a class="btn primary" href="#learn" id="topAction">이어서 하기</a>
+    </header>
+
+    <main class="canvas">
+      <!-- 오늘 -->
+      <section id="v-home" data-view="home" class="wrap" hidden>
+        <div class="title-row">
+          <div>
+            <h1 id="homeTitle"></h1>
+            <p class="sub" id="homeSub"></p>
+          </div>
+        </div>
+        <div class="grid tiles" style="margin-bottom:16px">
+          <div class="tile s3"><span class="label">연속 학습</span><span class="kpi-value num" id="kStreak"></span><span class="caption" id="kStreakCap"></span></div>
+          <div class="tile s3"><span class="label">오늘 목표</span><span class="kpi-value num" id="kGoal"></span><span class="caption" id="kGoalCap"></span></div>
+          <div class="tile s3"><span class="label">이번 주 끝낸 문장</span><span class="kpi-value num" id="kWeek"></span><span class="caption" id="kWeekCap"></span></div>
+          <div class="tile s3"><span class="label">단어장</span><span class="kpi-value num" id="kVocab"></span><span class="caption" id="kVocabCap"></span></div>
+        </div>
+        <div class="grid" style="margin-bottom:16px">
+          <section class="panel s9 ladder-panel" aria-labelledby="ladderTitle">
+            <header>
+              <div style="min-width:0">
+                <h2 id="ladderTitle" lang="en">—</h2>
+                <p class="meta" id="ladderMeta"></p>
+              </div>
+              <a class="btn primary" href="#learn" id="continueBtn">이어서 하기</a>
+            </header>
+            <div class="ladder" id="ladder" role="table" aria-label="장면과 레벨별 진행"></div>
+            <div class="foot"><span class="meta">한 장면을 Level 1·2·3 세 번 다른 길이로 말해요. 칸을 누르면 그 문장으로 가요.</span><a class="card-link" href="#lessons">다른 레슨</a></div>
+          </section>
+          <section class="panel s3 review-panel" aria-labelledby="dueTitle">
+            <header>
+              <div><h2 id="dueTitle">오늘 복습</h2><p class="meta" id="dueMeta"></p></div>
+              <span class="pill num" id="dueCount">0</span>
+            </header>
+            <div class="rowcards" id="dueList"></div>
+            <div class="foot"><a class="btn" href="#review" id="dueStart">복습 시작</a><a class="card-link" href="#vocab">단어장</a></div>
+          </section>
+        </div>
+        <div class="grid">
+          <section class="panel s6" aria-labelledby="weekTitle">
+            <header><div><h2 id="weekTitle">이번 주</h2><p class="meta" id="weekMeta"></p></div><span class="meta" id="weekRange"></span></header>
+            <div class="chart" id="weekChart" style="height:180px"></div>
+          </section>
+          <section class="panel s6" aria-labelledby="soundTitle">
+            <header><div><h2 id="soundTitle">자주 놓치는 소리</h2><p class="meta" id="soundMeta"></p></div><a class="card-link" href="#practice-dictation">받아쓰기로 연습</a></header>
+            <div id="soundList"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 학습 -->
+      <section id="v-learn" data-view="learn" class="wrap wide" hidden>
+        <div class="title-row">
+          <div style="min-width:0">
+            <p class="crumb"><a href="#lessons">레슨</a><span aria-hidden="true">/</span><span id="learnCrumb" lang="en">—</span></p>
+            <h1 id="learnTitle"></h1>
+            <p class="sub" id="learnSub"></p>
+          </div>
+          <div class="actions">
+            <div class="segmented" role="group" aria-label="레벨" id="levelSeg"></div>
+          </div>
+        </div>
+        <div class="session">
+          <div style="display:grid;gap:16px;min-width:0">
+            <section class="panel" aria-labelledby="learnTitle">
+              <div class="steps" id="steps" role="list" aria-label="학습 단계"></div>
+              <div id="sentenceBox"></div>
+              <div class="step-body" id="stepBody"></div>
+            </section>
+            <section class="panel lesson-list" aria-labelledby="listTitle">
+              <header><div><h2 id="listTitle">이 레슨의 문장</h2><p class="meta" id="listMeta"></p></div></header>
+              <div id="sceneRows"></div>
+            </section>
+          </div>
+          <aside class="rail">
+            <section class="panel" aria-labelledby="otherLv">
+              <header><div><h2 id="otherLv">같은 장면, 다른 레벨</h2><p class="meta">길이가 늘어도 덩어리는 같아요</p></div></header>
+              <div class="levels" id="levelsBox"></div>
+            </section>
+            <section class="panel" aria-labelledby="exTitle">
+              <header><div><h2 id="exTitle">이 덩어리가 쓰인 다른 문장</h2><p class="meta" id="exMeta"></p></div></header>
+              <div id="exBox"></div>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 복습 -->
+      <section id="v-review" data-view="review" class="wrap wide" hidden>
+        <div class="title-row">
+          <div><h1>복습</h1><p class="sub" id="reviewSub"></p></div>
+        </div>
+        <div class="inbox">
+          <section class="panel" aria-label="복습할 덩어리">
+            <div id="queue"></div>
+          </section>
+          <section class="panel" aria-labelledby="qTitle" id="qDetail"></section>
+        </div>
+      </section>
+
+      <!-- 연습 도구 -->
+      <section id="v-practice" data-view="practice" class="wrap wide" hidden>
+        <div class="title-row">
+          <div><h1>연습 도구</h1><p class="sub" id="practiceSub"></p></div>
+        </div>
+        <div class="tabs" role="tablist" aria-label="연습 도구" id="ptabs">
+          <button role="tab" type="button" data-tab="compare">레벨 비교</button>
+          <button role="tab" type="button" data-tab="shadow">연속 쉐도잉</button>
+          <button role="tab" type="button" data-tab="dictation">받아쓰기</button>
+          <button role="tab" type="button" data-tab="audio">기사 원음</button>
+        </div>
+        <div id="ppanel"></div>
+      </section>
+
+      <!-- 단어장 -->
+      <section id="v-vocab" data-view="vocab" class="wrap wide" hidden>
+        <div class="title-row">
+          <div><h1>단어장</h1><p class="sub" id="vocabSub"></p></div>
+          <div class="actions"><input class="input" type="search" id="vocabSearch" placeholder="덩어리나 뜻 찾기" aria-label="단어장 검색" style="width:240px;height:36px"></div>
+        </div>
+        <section class="panel" aria-label="단어장 목록">
+          <div class="tabs" role="tablist" aria-label="단어장 보기" id="vtabs" style="margin-top:-8px"></div>
+          <div class="table-wrap"><table class="stack" id="vocabTable"></table></div>
+        </section>
+      </section>
+
+      <!-- 레슨 고르기 -->
+      <section id="v-lessons" data-view="lessons" class="wrap wide" hidden>
+        <div class="title-row">
+          <div><h1>레슨 고르기</h1><p class="sub" id="lessonsSub"></p></div>
+        </div>
+        <section class="panel" aria-label="레슨 목록">
+          <div class="tabs" role="tablist" aria-label="분야" id="ltabs" style="margin-top:-8px"></div>
+          <div class="table-wrap"><table class="stack" id="lessonTable"></table></div>
+        </section>
+      </section>
+
+      <!-- 설정 -->
+      <section id="v-settings" data-view="prefs" class="wrap" hidden>
+        <div class="title-row">
+          <div><h1 id="setTitle">설정</h1><p class="sub">바꾸면 바로 저장돼요</p></div>
+          <span class="saved" id="savedStamp" aria-live="polite"></span>
+        </div>
+        <div class="tabs" role="tablist" aria-label="설정 영역" id="stabs">
+          <button role="tab" type="button" data-s="listen">듣기와 목표</button>
+          <button role="tab" type="button" data-s="profile">프로필</button>
+          <button role="tab" type="button" data-s="data">학습 기록</button>
+        </div>
+        <div id="spanel"></div>
+      </section>
+    </main>
+  </div>
+</div>
+<div class="pop" id="pop" role="dialog" aria-modal="false" aria-labelledby="popWord" hidden></div>
+
+<script>
+// tasteskill / charts.js — small, dependency-free charts for app screens, drawn in SVG from your data.
+// They follow references/app-screens.md: one question per chart, one series that matters, 3–5 quiet
+// horizontal gridlines, round ticks that top out above the largest value, 2px straight lines with no
+// markers, square bars, no gradients, a bare tooltip, tabular figures. Colours come from CSS variables:
+//   --chart-1 … --chart-4 (series), --chart-muted (other series), --chart-mark (a marked period; ink by default),
+//   --chart-span (the opacity of a shaded span: about .06 on light, .12 on dark), --chart-track (a time strip's track),
+//   --grid, --axis-ink, --ink, --surface, --raised, --rule, --negative
+// Usage (after this file loads):
+//   Charts.line(el, { labels: ['1 Oct', …], series: [{ name: 'Requests', values: [...] }], format: Charts.fmt.compact })
+//   Charts.bars(el, { labels, values, highlight: 6, format })        one bar (or [indices]) may carry the accent; dim: [indices]
+//   Charts.diverging(el, { labels, up, down, above: 'Sold', below: 'Bought', mark: [3, 9], markLabel: 'Car charged' })
+//   Charts.ring(el, { value: 0.72, label: '72%', sub: 'of capacity' }) a progress ring with its total inside
+//   Charts.barList(el, [{ label: 'Berlin', value: 412 }, …], { format, thin })  a ranked list where the row is the bar
+//   Charts.plan(el, [{ label: 'Groceries', planned: 600, spent: 412, committed: 60 }, …], { scale: 'row' | 'plan' })  planned against spent
+//   Charts.bullet(el, [{ label: 'Bonds', value: 0.31, target: 0.25 }, …])   share against a target
+//   Charts.timeline(el, rows, kinds, { days, today, weekends })      who is away when, each kind of booking its own mark
+//   Charts.matrix(el, rows, { cols, comfort: 2, today })             slack against a minimum, team by day
+//   Charts.timeStrip(el, rows, { open: '08:00', close: '15:00', compareLabel: 'Last Sunday' })  when, within the day
+// line, bars and diverging take annotations: [{ at: index, label: 'Deploy a3f09c1', short: 'a3f09c1' }] or spans
+// [{ from, to, label: 'Cloud' }]. Their labels sit in rows above the plot, measured once the fonts have loaded, and no
+// leader line crosses another label; the rows are reserved only when a label exists. reference: { value, label }, its
+// label set where no series passes.
+// line takes step: true for a balance that only changes on given days; today: index (the forecast after it is dashed)
+// with todayLabel: 'Now 20:34' (set clear of the line); endLabel: true (the last value at the line's end); max: caps a
+// flat series with one spike (the peak is labelled); yTicks: fixed ticks for a bounded quantity (0–100%); tickFormat:
+// axis labels apart from the tooltip format; xAt: the indices to label. Without xAt the x labels keep one step.
+// diverging, timeline, matrix and timeStrip return { svg, legend }, and line returns { legend } for two series or more:
+// the legend is drawn from the same style objects as the marks, so a swatch is always the mark scaled down. Put it in
+// the card's header, or pass legend: element (or a selector) to have it filled.
+// Numbers follow the page's language (<html lang>). Every chart gets role="img" and an aria-label that states what it shows.
+(() => {
+  const NS = 'http://www.w3.org/2000/svg', MINUS = '\u2212', ROW = 14, LANE = (rows) => 8 + rows * ROW + (rows ? 4 : 0);
+  const css = (el, name, fb) => getComputedStyle(el).getPropertyValue(name).trim() || fb;
+  const cssNum = (el, name, fb) => { const v = parseFloat(css(el, name, '')); return Number.isFinite(v) ? v : fb; };
+  const svg = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) if (v != null) n.setAttribute(k, v); if (parent) parent.appendChild(n); return n; };
+  const text = (parent, str, attrs) => { const t = svg('text', attrs, parent); t.textContent = str; return t; };
+  const titled = (parent, str) => { svg('title', {}, parent).textContent = str; return parent; };
+  // numbers follow the page's language (<html lang>), so separators match the rest of the screen
+  const nf = (o) => new Intl.NumberFormat(document.documentElement.lang || 'en', o);
+  // every text value that reaches innerHTML goes through esc: a label from a database is text, never markup
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const fmt = {
+    int: (v) => nf({ maximumFractionDigits: 0 }).format(v),
+    dec: (d) => (v) => nf({ minimumFractionDigits: d, maximumFractionDigits: d }).format(v),
+    pct: (d = 1) => (v) => nf({ style: 'percent', minimumFractionDigits: d, maximumFractionDigits: d }).format(v),
+    money: (cur = 'EUR', d = 0) => (v) => nf({ style: 'currency', currency: cur, minimumFractionDigits: d, maximumFractionDigits: d }).format(v),
+    compact: (v) => nf({ notation: 'compact', maximumFractionDigits: 1 }).format(v),
+    ms: (v) => `${nf({ maximumFractionDigits: 0 }).format(v)} ms`,
+    // a sign on every change, with a true minus: fmt.signed() → '+2', '0', '−1'; fmt.signed(fmt.dec(1)) → '+0.4'
+    signed: (f = (v) => nf({ maximumFractionDigits: 0 }).format(v)) => (v) => (v > 0 ? '+' : v < 0 ? MINUS : '') + f(Math.abs(v)),
+    // minutes since midnight as a 24-hour time: 680 → '11:20'
+    clock: (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`, // taste-skill-ignore: a clock, not a counter
+  };
+  const minutes = (t) => (t == null || t === '' ? null : typeof t === 'number' ? t : (([hh, mm]) => hh * 60 + (mm || 0))(String(t).split(':').map(Number)));
+  // Round ticks (steps of 1, 2, 2.5 or 5 × 10^n) whose top sits above the largest value.
+  function ticks(min, max, count = 4) {
+    if (max === min) max = min + 1;
+    const raw = (max - min) / count, mag = 10 ** Math.floor(Math.log10(raw));
+    const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) || 10 * mag;
+    const lo = Math.floor(min / step) * step; let hi = Math.ceil(max / step) * step; if (hi <= max) hi += step;
+    const out = []; for (let v = lo; v <= hi + step / 2; v += step) out.push(+v.toFixed(10));
+    return out;
+  }
+  // x labels keep one step all the way: every k-th label, with k chosen so the labels fit the width, and a step that
+  // lands on the last label when one gives enough labels. Never a forced end label that breaks the step. Clock labels
+  // ('08:30') step in whole hours (or halves and quarters) from a round time, so a half-hourly axis reads 06:00, 09:00.
+  function xPicks(labels, span, at) {
+    const n = labels.length;
+    if (at) return at.filter((i) => i >= 0 && i < n);
+    if (n <= 1) return n ? [0] : [];
+    const longest = Math.max(...labels.map((l) => String(l).length));
+    const cap = Math.max(2, Math.min(8, Math.floor(span / (longest * 7 + 18))));
+    if (n <= cap) return [...Array(n).keys()];
+    const mins = labels.every((l) => /^\d{1,2}:\d{2}$/.test(String(l))) ? labels.map(minutes) : null;
+    const d = mins ? mins[1] - mins[0] : 0;
+    let first = null, land = null;
+    for (let k = 1; k < n; k++) {
+      const stepM = k * d, clock = mins && d > 0;
+      if (clock && (stepM >= 60 ? ![1, 2, 3, 4, 6, 12].includes(stepM / 60) : 60 % stepM !== 0)) continue;
+      // start on a round time: a multiple of the step (09:00 for three hours), or a whole hour for shorter steps
+      let s = clock ? mins.findIndex((m) => m % Math.max(60, stepM) === 0) : 0;
+      if (s < 0) s = Math.max(0, mins.findIndex((m) => m % 60 === 0));
+      const count = Math.floor((n - 1 - s) / k) + 1;
+      if (count > cap) continue;
+      if (first == null) first = { k, s };
+      if ((n - 1 - s) % k === 0) { land = { k, s, count }; break; }
+    }
+    const pick = land && land.count >= Math.max(3, Math.ceil(cap * 0.6)) ? land : first || { k: n - 1, s: 0 };
+    const out = []; for (let i = pick.s; i < n; i += pick.k) out.push(i);
+    return out;
+  }
+  // colours: tokens resolved to rgb, so a mark can be mixed with the surface (a pale fill, a darker step)
+  const swatchProbe = document.createElement('span'); swatchProbe.style.display = 'none';
+  const rgb = (el, value) => {
+    el.appendChild(swatchProbe); swatchProbe.style.color = ''; swatchProbe.style.color = value;
+    const c = getComputedStyle(swatchProbe).color; swatchProbe.remove();
+    const m = c.match(/-?[\d.]+/g); if (!m || m.length < 3) return null;
+    return c.startsWith('color(') ? m.slice(0, 3).map((v) => Math.round(+v * 255)) : m.slice(0, 3).map(Number);
+  };
+  const mix = (el, a, b, t) => { const p = rgb(el, a), q = rgb(el, b); return p && q ? `rgb(${p.map((v, i) => Math.round(v * t + q[i] * (1 - t))).join(',')})` : a; };
+  // text width, measured in the chart's own face (falls back to an estimate when the chart is hidden)
+  const measure = (s, str, size = 11, weight = 400) => { const t = text(s, str, { x: -999, y: -999, 'font-size': size, 'font-weight': weight, visibility: 'hidden' }); let wd = 0; try { wd = t.getComputedTextLength(); } catch {} t.remove(); return wd > 0 ? wd : String(str).length * size * 0.56; };
+  const fit = (s, str, max, size, weight) => { str = String(str); if (measure(s, str, size, weight) <= max) return str; while (str.length > 1 && measure(s, str + '\u2026', size, weight) > max) str = str.slice(0, -1); return str.trimEnd() + '\u2026'; };
+  function frame(el, h) {
+    el.innerHTML = '';
+    const w = Math.max(240, el.clientWidth || 600);
+    const s = svg('svg', { viewBox: `0 0 ${w} ${h}`, width: '100%', height: h, role: 'img', style: 'display:block;overflow:visible;font-variant-numeric:tabular-nums' }, el);
+    return { s, w, h };
+  }
+  function tooltip(el) {
+    let t = el.querySelector('.chart-tip');
+    if (!t) { t = document.createElement('div'); t.className = 'chart-tip'; t.style.cssText = 'position:absolute;pointer-events:none;padding:6px 8px;font:inherit;font-size:12px;line-height:1.35;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity 120ms ease;background:var(--surface,#fff);color:var(--ink,#111);border:1px solid var(--grid,#e5e7eb)'; if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; el.appendChild(t); }
+    return t;
+  }
+  function axes(g, el, { w, h, padL, padB, yt, y, labels, x, band = false, at = null, tick, avoid = null }) {
+    const grid = css(el, '--grid', '#e8e8e8'), ink = css(el, '--axis-ink', '#6b6b6b'), s = g.ownerSVGElement;
+    for (const v of yt) {
+      const yy = y(v);
+      svg('line', { x1: padL, x2: w, y1: yy, y2: yy, stroke: grid, 'stroke-width': 1, 'shape-rendering': 'crispEdges' }, g);
+      text(g, tick(v), { x: padL - 8, y: yy + 4, 'text-anchor': 'end', 'font-size': 12, fill: ink });
+    }
+    const n = labels.length;
+    for (const i of xPicks(labels, w - padL, at)) {
+      const lab = String(labels[i]), tw = measure(s, lab, 12), xx = x(i);
+      // the first and last labels are pulled inside the plot; none runs past either edge
+      let left = band ? xx - tw / 2 : i === 0 ? xx : i === n - 1 ? xx - tw : xx - tw / 2;
+      left = Math.max(band ? 0 : padL, Math.min(w - tw, left));
+      if (avoid && left < avoid[1] + 8 && left + tw > avoid[0] - 8) continue;
+      text(g, lab, { x: left, y: h - padB + 18, 'font-size': 12, fill: ink });
+    }
+  }
+  // Annotation labels sit in rows above the plot, never on the data. A label sits beside the top of its own leader
+  // line, right of it or left of it, in one of three rows. A place is free when no other label in that row overlaps
+  // it, no leader line passes through it, and its own leader passes through no label below it. The layout is searched
+  // (close markers often need the first label on the left so the next leader runs clear): full labels first, then
+  // short forms (`short`), and only then is a label dropped to its marker's tooltip, with a note in the console.
+  function lane(s, items, w, maxRows = 3) {
+    const gap = 6, rank = (it) => (it.fixed != null ? 0 : it.span ? 1 : 2);
+    // fixed captions first, then spans, then markers from left to right
+    const order = [...items].sort((a, b) => rank(a) - rank(b) || (a.x ?? a.x0) - (b.x ?? b.x0));
+    const opts = order.map((it) => {
+      const out = [];
+      for (const str of [it.label, it.short].filter(Boolean)) {
+        const tw = measure(s, str, 11) + (it.glyph ? 9 : 0), mid = it.span ? (it.x0 + it.x1) / 2 : 0;
+        const cands = it.fixed != null ? [[it.fixed, it.fixed + tw]] : it.span ? [[mid - tw / 2, mid + tw / 2], [it.x0, it.x0 + tw], [it.x1 - tw, it.x1]] : [[it.x + 4, it.x + 4 + tw], [it.x - 4 - tw, it.x - 4]];
+        for (let row = 0; row < maxRows; row++) for (const [x0, x1] of cands) if (x0 >= 0 && x1 <= w) out.push({ ...it, text: str, isShort: str !== it.label, row, x0, x1 });
+      }
+      return out;
+    });
+    const free = (c, placed) => placed.every((p) => p.dropped || (!(p.row === c.row && c.x0 < p.x1 + gap && c.x1 > p.x0 - gap)
+      && !(p.leader != null && p.row >= c.row && p.leader > c.x0 - 3 && p.leader < c.x1 + 3)
+      && !(c.leader != null && p.row <= c.row && c.leader > p.x0 - 3 && c.leader < p.x1 + 3)));
+    let best = null, steps = 0;
+    const solve = (i, placed, allowShort, allowDrop) => {
+      if (++steps > 20000) return false;
+      if (i === order.length) { best = placed.slice(); return true; }
+      for (const c of opts[i]) { if ((c.isShort && !allowShort) || !free(c, placed)) continue; placed.push(c); if (solve(i + 1, placed, allowShort, allowDrop)) return true; placed.pop(); }
+      if (allowDrop) { placed.push({ ...order[i], dropped: true }); if (solve(i + 1, placed, allowShort, allowDrop)) return true; placed.pop(); }
+      return false;
+    };
+    for (const [sh, dr] of [[false, false], [true, false], [true, true]]) { steps = 0; if (solve(0, [], sh, dr)) break; }
+    const placed = (best || []).filter((p) => !p.dropped), dropped = (best || order.map((it) => ({ ...it, dropped: true }))).filter((p) => p.dropped);
+    return { placed, dropped, rows: placed.length ? Math.max(...placed.map((p) => p.row)) + 1 : 0 };
+  }
+  function prepNotes(s, annotations = [], x, w, extra = []) {
+    const items = [];
+    for (const a of annotations || []) {
+      if (a.from != null) items.push({ span: true, x0: Math.min(x(a.from), x(a.to)), x1: Math.max(x(a.from), x(a.to)), label: a.label, short: a.short, colour: a.colour });
+      else if (a.at != null) items.push({ x: x(a.at), at: a.at, leader: x(a.at), label: a.label, short: a.short, colour: a.colour });
+    }
+    items.push(...extra);
+    return { items, ...lane(s, items.filter((it) => it.label), w) };
+  }
+  // shaded spans go under the data; marker lines and the label rows over it
+  function notesUnder(g, el, N, { padT, h, padB }) {
+    const ink = css(el, '--axis-ink', '#6b6b6b'), op = cssNum(el, '--chart-span', 0.07);
+    for (const it of N.items) if (it.span) svg('rect', { x: it.x0, y: padT, width: it.x1 - it.x0, height: h - padT - padB, fill: ink, opacity: op }, g);
+  }
+  function notesOver(g, el, N, { padT, h, padB }) {
+    const ink = css(el, '--axis-ink', '#6b6b6b');
+    // a marker line runs to the plot's foot, or stops above the bar it points at (it.end)
+    for (const it of N.items) if (it.leader != null && !it.drawn) svg('line', { x1: it.leader, x2: it.leader, y1: padT, y2: Math.max(padT, it.end ?? h - padB), stroke: ink, 'stroke-width': 1, opacity: 0.45, 'shape-rendering': 'crispEdges' }, g);
+    for (const p of N.placed) {
+      const base = padT - 9 - p.row * ROW;
+      if (p.leader != null) svg('line', { x1: p.leader, x2: p.leader, y1: base - 8, y2: padT, stroke: ink, 'stroke-width': 1, opacity: 0.45, 'shape-rendering': 'crispEdges' }, g);
+      if (p.glyph) svg('path', { d: p.glyph === 'up' ? `M${p.x0} ${base - 1}l3 -6l3 6z` : `M${p.x0} ${base - 7}l3 6l3 -6z`, fill: ink }, g);
+      text(g, p.text, { x: p.x0 + (p.glyph ? 9 : 0), y: base, 'font-size': 11, fill: p.colour || ink });
+    }
+    const el2 = g.ownerSVGElement.parentNode; el2._warned = el2._warned || new Set();
+    for (const d of N.dropped) {
+      if (d.leader != null) { const hit = svg('line', { x1: d.leader, x2: d.leader, y1: padT, y2: h - padB, stroke: 'transparent', 'stroke-width': 8 }, g); titled(hit, d.label, {}); }
+      if (!el2._warned.has(d.label)) { el2._warned.add(d.label); console.warn(`Charts: no room above the plot for "${d.label}". Give it a short form (short) or label fewer markers.`); }
+    }
+  }
+  // does a label box touch a drawn line? polylines are [[x, y], …]; a box is { x0, x1, y0, y1 }
+  function hits(b, lines) {
+    for (const pts of lines) for (let k = 1; k < pts.length; k++) {
+      const a = pts[k - 1], c = pts[k]; if (!a || !c) continue;
+      if (a[0] === c[0]) { if (a[0] >= b.x0 - 3 && a[0] <= b.x1 + 3 && Math.max(a[1], c[1]) >= b.y0 - 3 && Math.min(a[1], c[1]) <= b.y1 + 3) return true; continue; }
+      const lo = Math.max(b.x0 - 3, Math.min(a[0], c[0])), hi = Math.min(b.x1 + 3, Math.max(a[0], c[0]));
+      for (let xx = lo; xx <= hi; xx += 2) { const yy = a[1] + ((xx - a[0]) / (c[0] - a[0])) * (c[1] - a[1]); if (yy >= b.y0 - 3 && yy <= b.y1 + 3) return true; }
+    }
+    return false;
+  }
+  const boxHits = (b, boxes) => boxes.some((r) => b.x0 < r.x1 + 3 && b.x1 > r.x0 - 3 && b.y0 < r.y1 + 3 && b.y1 > r.y0 - 3);
+  // a reference line (a budget, an SLO) with its label at an end where no series passes
+  function references(g, el, refs, { y, padL, w, lines = [], boxes = [] }) {
+    const ink = css(el, '--axis-ink', '#6b6b6b'), s = g.ownerSVGElement;
+    for (const r of [].concat(refs || [])) {
+      const yy = y(r.value);
+      svg('line', { x1: padL, x2: w, y1: yy, y2: yy, stroke: ink, 'stroke-width': 1, 'stroke-dasharray': '4 4', opacity: 0.7 }, g);
+      if (!r.label) continue;
+      const tw = measure(s, r.label, 11), right = r.at !== 'left';
+      const cand = [[right, -5], [right, 13], [!right, -5], [!right, 13]].map(([rt, dy]) => ({ x0: rt ? w - tw : padL + 4, x1: rt ? w : padL + 4 + tw, y0: yy + dy - 9, y1: yy + dy + 2, base: yy + dy }));
+      const b = cand.find((c) => !hits(c, lines) && !boxHits(c, boxes)) || cand[0];
+      text(g, r.label, { x: b.x0, y: b.base, 'font-size': 11, fill: ink });
+    }
+  }
+  // One style object per kind of mark draws both the mark and its legend swatch, so the two cannot drift apart.
+  function paintRect(parent, st, x, y, w, h, r = 0) {
+    let fill = st.fill || 'none';
+    if (st.hatch) {
+      const s = parent.ownerSVGElement || parent, id = 'h' + Math.random().toString(36).slice(2, 8);
+      const p = svg('pattern', { id, width: 5, height: 5, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, svg('defs', {}, s));
+      svg('rect', { width: 5, height: 5, fill: st.fill }, p); svg('line', { x1: 0, y1: 0, x2: 0, y2: 5, stroke: st.hatch, 'stroke-width': 1.2 }, p);
+      fill = `url(#${id})`;
+    }
+    const inset = st.stroke ? (st.width || 1) / 2 : 0;
+    const n = svg('rect', { x: x + inset, y: y + inset, width: Math.max(0, w - inset * 2), height: Math.max(0, h - inset * 2), rx: r, fill, stroke: st.stroke, 'stroke-width': st.stroke ? st.width || 1 : null, 'stroke-dasharray': st.dash, opacity: st.opacity, 'shape-rendering': r ? null : 'crispEdges' }, parent);
+    if (st.edge) svg('rect', { x, y, width: 3, height: h, rx: Math.min(r, 1.5), fill: st.edge }, parent);
+    return n;
+  }
+  const legendCss = ':where(.chart-legend){list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;line-height:16px;color:var(--muted,#5f6368)}:where(.chart-legend li){display:inline-flex;align-items:center;gap:6px;white-space:nowrap}:where(.chart-legend svg){flex:none;overflow:visible}@media (max-width:480px){:where(.chart-legend){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}';
+  function legendEl(items, target) {
+    if (!document.getElementById('charts-legend-css')) { const st = document.createElement('style'); st.id = 'charts-legend-css'; st.textContent = legendCss; document.head.appendChild(st); }
+    const ul = document.createElement('ul'); ul.className = 'chart-legend';
+    for (const it of items) {
+      const li = document.createElement('li'), sw = svg('svg', { width: it.w || 14, height: 12, 'aria-hidden': 'true' });
+      it.draw(sw); li.append(sw, document.createTextNode(it.label)); ul.appendChild(li);
+    }
+    const t = typeof target === 'string' ? document.querySelector(target) : target;
+    if (t) t.replaceChildren(ul);
+    return ul;
+  }
+  const rectSwatch = (st, w = 14, h = 10, r = 2) => (sw) => paintRect(sw, st, 0, (12 - h) / 2, w, h, r);
+  // charts are laid out with measured text: draw again once the page's fonts have arrived
+  function settle(draw) { if (document.fonts) { document.fonts.ready.then(draw); document.fonts.addEventListener?.('loadingdone', draw, { once: true }); } }
+  const heightOf = (h) => (typeof h === 'function' ? h() : h);
+
+  function line(el, { labels, series, format = fmt.int, tickFormat = null, height = 220, fill = false, min, max, step = false, annotations, reference, today = null, todayLabel = 'Today', endLabel = false, yTicks = null, xAt = null, legend = null }) {
+    el._fmt = format;
+    const colourOf = (sr, k) => sr.colour || (k === 0 ? css(el, '--chart-1', '#2f6fdf') : css(el, `--chart-${k + 1}`, css(el, '--chart-muted', '#a3a3a3')));
+    const draw = () => {
+      const { s, w, h } = frame(el, heightOf(height));
+      const all = series.flatMap((x) => x.values.filter((v) => v != null)).concat([].concat(reference || []).map((r) => r.value));
+      // max caps the range (a flat series with one spike): values above it are clipped and their peak labelled
+      const top = max ?? Math.max(...all);
+      const yt = yTicks || ticks(min ?? Math.min(0, ...all), top, 4);
+      const tick = tickFormat || format;
+      const lastVal = series[0].values.filter((v) => v != null).at(-1);
+      const padL = 12 + Math.max(...yt.map((v) => measure(s, tick(v), 12))), padB = 26, padR = endLabel ? 10 + measure(s, format(lastVal), 12, 600) : 0;
+      const x = (i) => padL + (i * (w - padL - padR)) / Math.max(1, labels.length - 1);
+      // the peaks clipped by max are labelled in the rows above the plot, where the line leaves it
+      const peaks = [];
+      series.forEach((sr, k) => sr.values.forEach((v, i) => { if (v != null && v > yt.at(-1) && (i === 0 || sr.values[i - 1] == null || sr.values[i - 1] <= yt.at(-1))) { let j = i, peak = v; while (j < sr.values.length && sr.values[j] != null && sr.values[j] > yt.at(-1)) { peak = Math.max(peak, sr.values[j]); j++; } peaks.push({ x: x(i), label: format(peak) + ' at ' + labels[i], colour: colourOf(sr, k) }); } }));
+      const scale = (N) => { const padT = LANE(N.rows); return { padT, y: (v) => padT + (h - padT - padB) * (1 - (v - yt[0]) / (yt.at(-1) - yt[0])) }; };
+      const linesAt = (y) => series.map((sr) => { const out = []; sr.values.forEach((v, i) => { if (v == null) { out.push(null); return; } const p = [x(i), y(Math.min(v, yt.at(-1)))]; const prev = out.at(-1); if (step && prev) out.push([p[0], prev[1]]); out.push(p); }); return out; }).concat([].concat(reference || []).map((r) => [[padL, y(r.value)], [w, y(r.value)]]));
+      let N = prepNotes(s, annotations, x, w, peaks), { padT, y } = scale(N), todayBox = null;
+      // the today label goes inside the plot on whichever side of its line no series crosses; failing that, above
+      if (today != null && todayLabel) {
+        const cut = x(today), tw = measure(s, todayLabel, 11), lines = linesAt(y);
+        const cand = [[cut + 4, h - padB - 6], [cut - 4 - tw, h - padB - 6], [cut + 4, padT + 11], [cut - 4 - tw, padT + 11]].map(([x0, b]) => ({ x0, x1: x0 + tw, y0: b - 9, y1: b + 2, base: b }));
+        todayBox = cand.find((b) => b.x0 >= padL && b.x1 <= w && !hits(b, lines)) || null;
+        if (!todayBox) { N = prepNotes(s, annotations, x, w, [...peaks, { x: cut, leader: cut, drawn: true, label: todayLabel }]); ({ padT, y } = scale(N)); }
+      }
+      const g = svg('g', {}, s);
+      axes(g, el, { w, h, padL, padB, yt, y, labels, x, at: xAt, tick });
+      notesUnder(g, el, N, { padT, h, padB });
+      series.forEach((sr, k) => {
+        const col = colourOf(sr, k);
+        const pts = sr.values.map((v, i) => (v == null ? null : [x(i), y(Math.min(v, yt.at(-1)))]));
+        // step: a balance that only changes on given days holds its value until the next one
+        const d = pts.reduce((acc, p, i) => (p ? acc + (acc && pts[i - 1] ? (step ? `L${p[0].toFixed(1)} ${pts[i - 1][1].toFixed(1)}L` : 'L') : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1) : acc), '');
+        if (fill && k === 0) { const first = pts.find(Boolean), last = [...pts].reverse().find(Boolean); svg('path', { d: `${d}L${last[0]} ${y(yt[0])}L${first[0]} ${y(yt[0])}Z`, fill: col, opacity: 0.12 }, g); }
+        if (today == null) svg('path', { d, fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, g);
+        else {
+          // a forecast: the line after today is dashed, so a projection never reads as a fact
+          const cut = x(today), id = 'c' + k + Math.random().toString(36).slice(2, 8);
+          const defs = svg('defs', {}, g);
+          const a = svg('clipPath', { id: id + 'a' }, defs); svg('rect', { x: 0, y: 0, width: cut, height: h }, a);
+          const b = svg('clipPath', { id: id + 'b' }, defs); svg('rect', { x: cut, y: 0, width: w, height: h }, b);
+          svg('path', { d, fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-linejoin': 'round', 'clip-path': 'url(#' + id + 'a)' }, g);
+          svg('path', { d, fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-dasharray': '5 4', opacity: 0.8, 'clip-path': 'url(#' + id + 'b)' }, g);
+          if (k === 0) { svg('line', { x1: cut, x2: cut, y1: padT, y2: h - padB, stroke: css(el, '--axis-ink', '#6b6b6b'), 'stroke-width': 1, opacity: 0.4 }, g); if (todayBox) text(g, todayLabel, { x: todayBox.x0, y: todayBox.base, 'font-size': 11, fill: css(el, '--axis-ink', '#6b6b6b') }); }
+        }
+        if (endLabel && k === 0) { const li = sr.values.map((v, i) => (v == null ? -1 : i)).filter((i) => i >= 0).at(-1); text(g, format(sr.values[li]), { x: x(li) + 6, y: y(Math.min(sr.values[li], yt.at(-1))) + 4, 'font-size': 12, 'font-weight': 600, fill: css(el, '--ink', '#111') }); }
+      });
+      references(g, el, reference, { y, padL, w, lines: linesAt(y).slice(0, series.length) });
+      notesOver(g, el, N, { padT, h, padB });
+      // hover: a rule, a dot per series and a bare tooltip
+      const tip = tooltip(el), rule = svg('line', { y1: padT, y2: h - padB, stroke: css(el, '--axis-ink', '#6b6b6b'), 'stroke-width': 1, opacity: 0 }, g);
+      const dots = series.map((sr, k) => svg('circle', { r: 3.5, fill: css(el, '--surface', '#fff'), stroke: colourOf(sr, k), 'stroke-width': 2, opacity: 0 }, g));
+      const hit = svg('rect', { x: padL, y: padT, width: w - padL, height: h - padT - padB, fill: 'transparent' }, s);
+      const move = (ev) => { const r = s.getBoundingClientRect(); const px = ((ev.clientX - r.left) / r.width) * w; const i = Math.max(0, Math.min(labels.length - 1, Math.round(((px - padL) / (w - padL - padR)) * (labels.length - 1)))); rule.setAttribute('x1', x(i)); rule.setAttribute('x2', x(i)); rule.setAttribute('opacity', 0.35); series.forEach((sr, k) => { const v = sr.values[i]; dots[k].setAttribute('cx', x(i)); dots[k].setAttribute('cy', v == null ? -99 : y(Math.min(v, yt.at(-1)))); dots[k].setAttribute('opacity', v == null ? 0 : 1); }); tip.innerHTML = `<div style="opacity:.7">${esc(labels[i])}</div>` + series.map((sr) => `<div><b style="font-weight:600">${sr.values[i] == null ? '–' : esc(format(sr.values[i]))}</b> ${series.length > 1 ? esc(sr.name) : ''}</div>`).join(''); const left = Math.min((x(i) / w) * r.width + 12, r.width - tip.offsetWidth - 4); tip.style.left = `${Math.max(0, left)}px`; tip.style.top = '0px'; tip.style.opacity = 1; };
+      hit.addEventListener('pointermove', move); hit.addEventListener('pointerleave', () => { tip.style.opacity = 0; rule.setAttribute('opacity', 0); dots.forEach((d) => d.setAttribute('opacity', 0)); });
+      const last = series[0].values.filter((v) => v != null).at(-1);
+      s.setAttribute('aria-label', `${series.map((x) => x.name).join(', ')}, ${labels[0]} to ${labels.at(-1)}; latest ${last == null ? 'no data' : format(last)}`);
+    };
+    draw(); watch(el, draw); settle(draw);
+    const lg = series.length > 1 ? legendEl(series.map((sr, k) => ({ label: sr.name, w: 16, draw: (sw) => svg('line', { x1: 0, x2: 16, y1: 6, y2: 6, stroke: colourOf(sr, k), 'stroke-width': 2, 'stroke-dasharray': sr.dash ? '4 3' : null }, sw) })), legend) : null;
+    return { legend: lg };
+  }
+  function bars(el, { labels, values, format = fmt.int, tickFormat = null, height = 200, highlight = null, dim = [], colour, mutedColour, annotations, reference, xAt = null, radius = 0 }) {
+    el._fmt = format;
+    const lit = (i) => highlight == null || (Array.isArray(highlight) ? highlight.includes(i) : highlight === i);
+    const draw = () => {
+      const { s, w, h } = frame(el, heightOf(height));
+      const yt = ticks(0, Math.max(...values, ...[].concat(reference || []).map((r) => r.value)), 4), tick = tickFormat || format;
+      const padL = 12 + Math.max(...yt.map((v) => measure(s, tick(v), 12))), padB = 26;
+      const band = (w - padL) / values.length, bw = Math.max(2, band * 0.62);
+      const x = (i) => padL + band * i + band / 2;
+      const N = prepNotes(s, annotations, x, w), padT = LANE(N.rows);
+      const y = (v) => padT + (h - padT - padB) * (1 - v / yt.at(-1));
+      const g = svg('g', {}, s);
+      axes(g, el, { w, h, padL, padB, yt, y, labels, x, band: true, at: xAt, tick });
+      notesUnder(g, el, N, { padT, h, padB });
+      for (const it of N.items) if (it.at != null && values[it.at] != null) it.end = y(values[it.at]) - 4;
+      const main = colour || css(el, '--chart-1', '#2f6fdf'), muted = mutedColour || css(el, '--chart-muted', '#c9c9c9');
+      values.forEach((v, i) => { const x0 = x(i) - bw / 2, x1 = x0 + bw, yt = y(v), yb = y(0), r0 = Math.min(radius, bw / 2, Math.max(0, yb - yt)); const attrs = { fill: lit(i) ? main : muted, opacity: dim.includes(i) ? 0.45 : null }; const r = r0 > 0 ? svg('path', { d: `M${x0},${yb}V${yt + r0}A${r0},${r0} 0 0 1 ${x0 + r0},${yt}H${x1 - r0}A${r0},${r0} 0 0 1 ${x1},${yt + r0}V${yb}Z`, ...attrs }, g) : svg('rect', { x: x0, y: yt, width: bw, height: Math.max(0, yb - yt), ...attrs, 'shape-rendering': 'crispEdges' }, g); titled(r, `${labels[i]}: ${format(v)}`, {}); });
+      references(g, el, reference, { y, padL, w, boxes: values.map((v, i) => ({ x0: x(i) - bw / 2, x1: x(i) + bw / 2, y0: y(v), y1: y(0) })) });
+      notesOver(g, el, N, { padT, h, padB });
+      s.setAttribute('aria-label', `${labels.length} bars from ${labels[0]} to ${labels.at(-1)}; highest ${format(Math.max(...values))}`);
+    };
+    draw(); watch(el, draw); settle(draw);
+  }
+  // Two directions on one scale: what went out above the zero line and what came in below it (sold and bought,
+  // income and spend). The axis says which is which, with signed ticks and a caption on each side of zero.
+  // mark: [indices] draws those periods in a second tone with their own legend entry (the nights the car charged).
+  function diverging(el, { labels, up, down, values, above = 'Above', below = 'Below', mark = [], markLabel = null, markSide = 'below', partial = null, format = fmt.int, tickFormat = null, height = 200, annotations, reference, xAt = null, legend = null }) {
+    if (values) { up = values.map((v) => Math.max(0, v || 0)); down = values.map((v) => Math.max(0, -(v || 0))); }
+    up = up || labels.map(() => 0); down = down || labels.map(() => 0);
+    const st = { above: { fill: css(el, '--chart-1', '#2f6fdf') }, below: { fill: css(el, '--chart-muted', '#c9c9c9') }, mark: { fill: css(el, '--chart-mark', css(el, '--ink', '#111')) } };
+    const marked = (i, side) => mark.includes(i) && (markSide === 'both' || markSide === side);
+    const tick = (v) => (v > 0 ? '+' : v < 0 ? MINUS : '') + (tickFormat || format)(Math.abs(v));
+    const draw = () => {
+      const { s, w, h } = frame(el, heightOf(height));
+      const hiUp = Math.max(0, ...up), hiDown = Math.max(0, ...down);
+      const yt = ticks(-hiDown, hiUp || 1, 4); const stp = yt[1] - yt[0]; if (hiDown > 0 && yt[0] >= -hiDown) yt.unshift(+(yt[0] - stp).toFixed(10));
+      const padL = 12 + Math.max(...yt.map((v) => measure(s, tick(v), 12))), padB = 26;
+      const band = (w - padL) / labels.length, bw = Math.max(2, band * 0.62);
+      const x = (i) => padL + band * i + band / 2;
+      // the caption for the upper side opens the label rows above the plot; the lower one sits under the plot, at left
+      const N = prepNotes(s, annotations, x, w, [{ fixed: padL, glyph: 'up', label: above }]), padT = LANE(N.rows);
+      const y = (v) => padT + (h - padT - padB) * (1 - (v - yt[0]) / (yt.at(-1) - yt[0]));
+      const g = svg('g', {}, s), ink = css(el, '--axis-ink', '#6b6b6b');
+      const bwid = measure(s, below, 11) + 9;
+      axes(g, el, { w, h, padL, padB, yt, y, labels, x, band: true, at: xAt, tick, avoid: [padL, padL + bwid] });
+      svg('path', { d: `M${padL} ${h - padB + 11}l3 6l3 -6z`, fill: ink }, g); text(g, below, { x: padL + 9, y: h - padB + 18, 'font-size': 11, fill: ink });
+      notesUnder(g, el, N, { padT, h, padB });
+      for (const it of N.items) if (it.at != null) it.end = y(up[it.at] || 0) - 4;
+      labels.forEach((lab, i) => {
+        const o = partial === i ? 0.5 : null;
+        if (up[i] > 0) { const r = paintRect(g, { ...(marked(i, 'above') ? st.mark : st.above), opacity: o }, x(i) - bw / 2, y(up[i]), bw, Math.max(0, y(0) - y(up[i]) - 1)); titled(r, `${lab}: ${above} ${format(up[i])}`, {}); }
+        if (down[i] > 0) { const r = paintRect(g, { ...(marked(i, 'below') ? st.mark : st.below), opacity: o }, x(i) - bw / 2, y(0) + 1, bw, Math.max(0, y(-down[i]) - y(0) - 1)); titled(r, `${lab}: ${below} ${format(down[i])}`, {}); }
+      });
+      svg('line', { x1: padL, x2: w, y1: y(0), y2: y(0), stroke: ink, 'stroke-width': 1, opacity: 0.8, 'shape-rendering': 'crispEdges' }, g);
+      references(g, el, reference, { y, padL, w, boxes: labels.map((_, i) => ({ x0: x(i) - bw / 2, x1: x(i) + bw / 2, y0: y(up[i]), y1: y(-down[i]) })) });
+      notesOver(g, el, N, { padT, h, padB });
+      s.setAttribute('aria-label', `${above} above the line and ${below} below it, ${labels[0]} to ${labels.at(-1)}`);
+    };
+    draw(); watch(el, draw); settle(draw);
+    const items = [];
+    if (up.some((v) => v > 0)) items.push({ label: above, draw: rectSwatch(st.above) });
+    if (down.some((v) => v > 0)) items.push({ label: below, draw: rectSwatch(st.below) });
+    if (mark.length && markLabel) items.push({ label: markLabel, draw: rectSwatch(st.mark) });
+    return { get svg() { return el.querySelector(':scope > svg'); }, legend: legendEl(items, legend) };
+  }
+  function ring(el, { value, label, sub, size = 132, stroke = 8, colour }) {
+    el.innerHTML = '';
+    const r = (size - stroke) / 2, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, value));
+    const wrap = document.createElement('div'); wrap.style.cssText = `position:relative;width:${size}px;height:${size}px`;
+    const s = svg('svg', { viewBox: `0 0 ${size} ${size}`, width: size, height: size, role: 'img', 'aria-label': `${label}${sub ? ' ' + sub : ''}` }, wrap);
+    svg('circle', { cx: size / 2, cy: size / 2, r, fill: 'none', stroke: css(el, '--grid', '#e8e8e8'), 'stroke-width': stroke }, s);
+    svg('circle', { cx: size / 2, cy: size / 2, r, fill: 'none', stroke: colour || css(el, '--chart-1', '#2f6fdf'), 'stroke-width': stroke, 'stroke-dasharray': `${c * v} ${c}`, transform: `rotate(-90 ${size / 2} ${size / 2})` }, s);
+    const t = document.createElement('div'); t.style.cssText = 'position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-variant-numeric:tabular-nums';
+    t.innerHTML = `<div style="font-size:${Math.round(size / 5.5)}px;font-weight:600;line-height:1">${esc(label)}</div>${sub ? `<div style="font-size:12px;opacity:.7;margin-top:4px">${esc(sub)}</div>` : ''}`;
+    wrap.appendChild(t); el.appendChild(wrap);
+  }
+  // A ranked list. By default the row's fill is the bar (a one-figure list); thin: true puts a 2px grey bar under each
+  // label instead, ink for the top item, for a ranked list of money in a narrow card.
+  function barList(el, rows, { format = fmt.int, colour, thin = false } = {}) {
+    el.innerHTML = '';
+    const max = Math.max(...rows.map((r) => r.value)) || 1;
+    const list = document.createElement('ol'); list.style.cssText = `list-style:none;margin:0;padding:0;display:grid;gap:${thin ? 10 : 2}px;font-variant-numeric:tabular-nums`;
+    const valueCol = Math.max(...rows.map((r) => String(format(r.value)).length)) + 1;
+    rows.forEach((r, k) => {
+      const li = document.createElement('li'); li.style.cssText = 'display:grid;grid-template-columns:minmax(0,1fr) ' + valueCol + 'ch;align-items:center;column-gap:12px';
+      const a = document.createElement('span'); a.textContent = r.label; a.style.cssText = 'position:relative;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+      const b = document.createElement('span'); b.textContent = format(r.value); b.style.cssText = 'font-weight:500;text-align:right';
+      if (thin) {
+        const bar = document.createElement('span'); bar.style.cssText = `grid-column:1 / -1;height:2px;margin-top:4px;width:${(r.value / max) * 100}%;background:${k === 0 ? colour || 'var(--ink,#111)' : 'var(--chart-muted,#c9c9c9)'}`;
+        li.append(a, b, bar);
+      } else {
+        const track = document.createElement('span'); track.style.cssText = 'position:relative;padding:10px 12px;border-radius:6px;isolation:isolate;min-width:0';
+        const bar = document.createElement('span'); bar.style.cssText = `position:absolute;inset:0 auto 0 0;width:${(r.value / max) * 100}%;background:${colour || 'var(--bar-fill, color-mix(in srgb, var(--chart-1, #2f6fdf) 12%, transparent))'};border-radius:inherit;z-index:-1`;
+        track.append(bar, a); li.append(track, b);
+      }
+      list.appendChild(li);
+    });
+    el.appendChild(list);
+  }
+  // Planned against spent: the track is the plan, the fill what is spent, a lighter segment what is
+  // already committed (bills to come), and an overrun past the track's end in the negative colour.
+  // One row per category: label and figures on one line, the 8px track under them.
+  function plan(el, rows, { format = fmt.money('EUR', 0), scale = 'row', note = (r) => r.spent > r.planned ? `${format(r.spent - r.planned)} over` : `${format(r.planned - r.spent - (r.committed || 0))} left` } = {}) {
+    el.innerHTML = '';
+    const list = document.createElement('ul'); list.style.cssText = 'list-style:none;margin:0;padding:0;display:grid;gap:14px;font-variant-numeric:tabular-nums';
+    const max = Math.max(...rows.map((r) => Math.max(r.planned, r.spent + (r.committed || 0))));
+    for (const r of rows) {
+      const over = r.spent > r.planned;
+      const li = document.createElement('li');
+      const top = document.createElement('div'); top.style.cssText = 'display:flex;justify-content:space-between;gap:12px;margin-bottom:6px';
+      top.innerHTML = `<span>${esc(r.label)}</span><span><b style="font-weight:500">${esc(format(r.spent))}</b> <span style="color:var(--muted,#5f6368)">of ${esc(format(r.planned))} · </span><span style="color:${over ? 'var(--negative,#c4242a)' : 'var(--muted,#5f6368)'}">${esc(note(r))}</span></span>`;
+      // scale 'row': each track is full width and shows the share used (rows in a grid compare); 'plan': as long as its plan
+      const room = over ? 100 / (1 + Math.max(0.06, (r.spent - r.planned) / r.planned)) : 100;
+      const track = document.createElement('div'); track.style.cssText = 'position:relative;height:8px;border-radius:999px;background:var(--rule,#eceeef);overflow:visible;width:' + (scale === 'plan' ? (r.planned / max) * room : room) + '%';
+      const pct = (v) => (v / r.planned) * 100;
+      const spent = Math.min(r.spent, r.planned);
+      track.innerHTML = `<span style="position:absolute;inset:0 auto 0 0;width:${pct(spent)}%;border-radius:999px;background:var(--chart-1,#2f6fdf)"></span>`
+        + (r.committed ? `<span style="position:absolute;top:0;bottom:0;left:${pct(spent)}%;width:${Math.min(pct(r.committed), 100 - pct(spent))}%;background:var(--chart-1,#2f6fdf);opacity:.35"></span>` : '')
+        + (over ? `<span style="position:absolute;top:-3px;bottom:-3px;left:100%;width:1px;background:var(--text,#111)"></span><span style="position:absolute;top:0;bottom:0;left:calc(100% + 2px);width:max(12px, ${pct(r.spent - r.planned)}%);border-radius:0 999px 999px 0;background:var(--negative,#c4242a)"></span>` : '');
+      track.setAttribute('role', 'img'); track.setAttribute('aria-label', `${r.label}: ${format(r.spent)} of ${format(r.planned)}${r.committed ? `, ${format(r.committed)} committed` : ''}${over ? ', over plan' : ''}`);
+      li.append(top, track); list.appendChild(li);
+    }
+    el.appendChild(list);
+  }
+  // Share against a target: one row per part, the current share as a bar and a 1px tick at the target,
+  // so drift reads at a glance (never two stacked bars to compare).
+  function bullet(el, rows, { format = fmt.pct(1), max = Math.max(...rows.map((r) => Math.max(r.value, r.target))) * 1.15 } = {}) {
+    el.innerHTML = '';
+    const list = document.createElement('ul'); list.style.cssText = 'list-style:none;margin:0;padding:0;display:grid;gap:12px;font-variant-numeric:tabular-nums';
+    for (const r of rows) {
+      const drift = r.value - r.target;
+      const li = document.createElement('li'); li.style.cssText = 'display:grid;grid-template-columns:minmax(90px,30%) 1fr auto;align-items:center;gap:12px';
+      li.innerHTML = `<span>${esc(r.label)}</span><span style="position:relative;height:10px;background:var(--rule,#eceeef);border-radius:2px"><span style="position:absolute;inset:0 auto 0 0;width:${(r.value / max) * 100}%;background:var(--chart-1,#2f6fdf);border-radius:2px"></span><span style="position:absolute;top:-4px;bottom:-4px;left:${(r.target / max) * 100}%;width:2px;margin-left:-1px;background:var(--text,#111)"></span></span><span><b style="font-weight:500">${esc(format(r.value))}</b> <span style="color:${Math.abs(drift) >= (r.tolerance ?? 0.02) ? 'var(--negative,#c4242a)' : 'var(--muted,#5f6368)'}">${drift >= 0 ? '+' : '−'}${esc(format(Math.abs(drift)))} vs ${esc(format(r.target))}</span></span>`;
+      li.setAttribute('aria-label', `${r.label}: ${format(r.value)}, target ${format(r.target)}`);
+      list.appendChild(li);
+    }
+    el.appendChild(list);
+  }
+  // shared by the row charts (timeline, matrix, time strip): a label column with an optional grey subline.
+  // A subline needs a 40-44px row pitch; one-line labels sit on 32px.
+  function rowLabel(g, s, el, r, { y0, pitch, lw }) {
+    const ink = css(el, '--ink', '#111'), muted = css(el, '--axis-ink', '#6b6b6b');
+    if (r.sub) { text(g, fit(s, r.label, lw - 12, 14), { x: 0, y: y0 + pitch / 2 - 3, 'font-size': 14, fill: ink }); text(g, fit(s, r.sub, lw - 12, 12), { x: 0, y: y0 + pitch / 2 + 13, 'font-size': 12, fill: muted }); }
+    else text(g, fit(s, r.label, lw - 12, 14), { x: 0, y: y0 + pitch / 2 + 5, 'font-size': 14, fill: ink });
+  }
+  const dayText = (d) => (typeof d === 'object' && d ? d.label : String(d));
+  // day headers: the full label when every one fits its column, else the short form ('19'), else every k-th short
+  // label with today always shown and its neighbours left out, so no two headers ever touch
+  function dayHeads(g, s, el, days, { x0, cw, y, today }) {
+    const ink = css(el, '--ink', '#111'), muted = css(el, '--axis-ink', '#6b6b6b');
+    const full = days.map(dayText), short = days.map((d) => (typeof d === 'object' && d ? d.short || dayText(d) : dayText(d).split(' ').at(-1)));
+    const wide = (labs) => Math.max(...labs.map((t) => measure(s, t, 12))) + 6;
+    const labs = wide(full) <= cw ? full : short, k = Math.max(1, Math.ceil(wide(labs) / cw));
+    labs.forEach((t, i) => {
+      if (i !== today && (i % k || (today != null && k > 1 && Math.abs(i - today) < k))) return;
+      text(g, t, { x: x0 + i * cw + cw / 2, y, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': i === today ? 600 : 400, fill: i === today ? ink : muted });
+    });
+  }
+  // The style of each kind of booking: a pale fill, a 1px diagonal hatch, a darker grey step, an outline, or the one
+  // chart hue for the screen's main data element. tone: 'negative' turns the edge and the label red (it needs a decision).
+  function kindStyle(el, k = {}) {
+    const ink = css(el, '--ink', '#111'), surface = css(el, '--surface', '#fff'), neg = css(el, '--negative', '#c4242a'), hue = k.colour || css(el, '--chart-1', '#2f6fdf');
+    const tone = k.tone === 'negative' ? { stroke: neg, width: 1.5 } : {};
+    const dash = k.dash ? { dash: '3 2' } : {};
+    if (k.mark === 'hatch') return { fill: mix(el, ink, surface, 0.04), hatch: mix(el, ink, surface, 0.32), ...tone, ...dash };
+    if (k.mark === 'step') return { fill: mix(el, ink, surface, 0.24), ...tone, ...dash };
+    if (k.mark === 'outline') return { fill: surface, stroke: mix(el, ink, surface, 0.55), width: 1, ...tone, ...dash };
+    if (k.mark === 'hue') return { fill: mix(el, hue, surface, 0.18), edge: hue, ...tone, ...dash };
+    return { fill: mix(el, ink, surface, 0.12), ...tone, ...dash };
+  }
+  // Who is away when: people (or rooms, vans) down the left, days across, a bar per booking told apart by its kind.
+  //   rows: [{ label: 'Lena Hoffmann', sub: 'Product design · Berlin', bars: [{ from: 3, to: 7, kind: 'holiday', label, note }] }]
+  //         and { group: 'Brand' } rows for a team subheader
+  //   kinds: { holiday: { label: 'Holiday', mark: 'fill' | 'hatch' | 'step' | 'outline' | 'hue', code: 'H', tone, dash } }
+  //   days: ['Mon 19', …] or [{ label: 'Mon 19', short: '19' }]; weekends: [indices]; today: index;
+  //   holidays: [{ day: index, label: 'All Saints’ Day (Lisbon)' }]; onSelect(bar, row) makes the bars buttons.
+  // A label that does not fit its bar becomes the kind's code inside it, then goes after the bar's end (never into the
+  // days before it), and is always in the bar's tooltip.
+  function timeline(el, rows, kinds = {}, { days = [], weekends = [], today = null, holidays = [], labelWidth = null, rowHeight = null, barHeight = 22, onSelect = null, legend = null, extras = true } = {}) {
+    const draw = () => {
+      const pitch = rowHeight || (rows.some((r) => r.sub) ? 44 : 32), head = 30, groupH = 30;
+      const height = head + rows.reduce((a, r) => a + (r.group ? groupH : pitch), 0) + 2;
+      const { s, w, h } = frame(el, height);
+      const lw = labelWidth || Math.round(Math.min(220, Math.max(w < 480 ? 96 : 120, w * 0.2)));
+      const cw = (w - lw) / Math.max(1, days.length), col = (i) => lw + i * cw;
+      const ink = css(el, '--ink', '#111'), muted = css(el, '--axis-ink', '#6b6b6b'), rule = css(el, '--rule', '#f0f0f0'), raised = css(el, '--raised', '#f4f5f6'), hue = css(el, '--chart-1', '#2f6fdf');
+      const g = svg('g', {}, s);
+      // weekends one tone step darker, faint day lines, the day header (today in ink)
+      for (const i of weekends) svg('rect', { x: col(i), y: head, width: cw, height: h - head, fill: raised }, g);
+      for (let i = 0; i <= days.length; i++) svg('line', { x1: col(i), x2: col(i), y1: head, y2: h, stroke: rule, 'stroke-width': 1, 'shape-rendering': 'crispEdges' }, g);
+      dayHeads(g, s, el, days, { x0: lw, cw, y: head - 10, today });
+      for (const hd of holidays) { const c = svg('circle', { cx: col(hd.day) + cw / 2, cy: head - 3, r: 2, fill: muted }, g); titled(c, hd.label, {}); }
+      if (today != null) svg('line', { x1: col(today) + cw / 2, x2: col(today) + cw / 2, y1: head, y2: h, stroke: hue, 'stroke-width': 1, 'shape-rendering': 'crispEdges' }, g);
+      let y0 = head;
+      for (const r of rows) {
+        if (r.group) { svg('line', { x1: 0, x2: w, y1: y0 + 0.5, y2: y0 + 0.5, stroke: rule, 'stroke-width': 1 }, g); text(g, r.group, { x: 0, y: y0 + 20, 'font-size': 12, 'font-weight': 500, fill: muted }); y0 += groupH; continue; }
+        rowLabel(g, s, el, r, { y0, pitch, lw });
+        const bs = (r.bars || []).filter((b) => b.to >= 0 && b.from < days.length).sort((a, b) => a.from - b.from);
+        bs.forEach((b, k) => {
+          const kind = kinds[b.kind] || {}, st = kindStyle(el, kind);
+          const x0 = col(Math.max(0, b.from)) + 2, x1 = col(Math.min(days.length - 1, b.to) + 1) - 2, by = y0 + (pitch - barHeight) / 2;
+          const grp = svg('g', onSelect ? { tabindex: 0, role: 'button', style: 'cursor:pointer' } : {}, g);
+          paintRect(grp, st, x0, by, x1 - x0, barHeight, 4);
+          const label = b.label ?? kind.label ?? '', code = b.code ?? kind.code, tw = measure(s, label, 12), labInk = kind.tone === 'negative' ? css(el, '--negative', '#c4242a') : ink;
+          const next = bs[k + 1] ? col(Math.max(0, bs[k + 1].from)) : w;
+          // over a hatch the label keeps a halo of the bar's own fill, so the lines never run through the words
+          const halo = st.hatch ? { stroke: st.fill, 'stroke-width': 4, 'stroke-linejoin': 'round', 'paint-order': 'stroke' } : {};
+          if (label && tw + 16 <= x1 - x0) text(grp, label, { x: x0 + 8 + (st.edge ? 2 : 0), y: by + barHeight / 2 + 4, 'font-size': 12, fill: labInk, ...halo });
+          else if (code && measure(s, code, 12) + 8 <= x1 - x0) text(grp, code, { x: (x0 + x1) / 2, y: by + barHeight / 2 + 4, 'text-anchor': 'middle', 'font-size': 12, fill: labInk, ...halo });
+          else if (label && x1 + 6 + tw <= Math.min(next - 6, w)) text(grp, label, { x: x1 + 6, y: by + barHeight / 2 + 4, 'font-size': 12, fill: kind.tone === 'negative' ? labInk : muted });
+          titled(grp, `${r.label}: ${label}${b.note ? ' \u00b7 ' + b.note : ''}`, {});
+          if (onSelect) { grp.addEventListener('click', () => onSelect(b, r)); grp.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(b, r); } }); }
+        });
+        y0 += pitch;
+      }
+      s.setAttribute('aria-label', `${rows.filter((r) => !r.group).length} rows across ${days.length} days, ${dayText(days[0])} to ${dayText(days.at(-1))}`);
+    };
+    draw(); watch(el, draw); settle(draw);
+    const used = new Set(rows.flatMap((r) => (r.bars || []).map((b) => b.kind)));
+    const items = Object.entries(kinds).filter(([id]) => used.has(id)).map(([, k]) => ({ label: k.label, w: 22, draw: (sw) => { const st = kindStyle(el, k); paintRect(sw, st, 0, 0, 22, 12, 3); } }));
+    if (extras && today != null) items.push({ label: 'Today', w: 8, draw: (sw) => svg('line', { x1: 4, x2: 4, y1: 0, y2: 12, stroke: css(el, '--chart-1', '#2f6fdf'), 'stroke-width': 1.5 }, sw) });
+    return { get svg() { return el.querySelector(':scope > svg'); }, legend: legendEl(items, legend) };
+  }
+  // Is there enough cover? A team-by-day grid of slack against the minimum (+2, +1, 0, −1). Cells with room to spare
+  // stay plain, and one hue ramps toward the negative colour as the slack runs out; the headcount is in the tooltip.
+  //   rows: [{ label: 'Product design', sub: 'needs 7 of 10', values: [2, 1, 0, -1, null, …], titles: ['8 in', …] }]
+  //   cols: ['Mon 19', …]; comfort: the slack that needs no attention (2); null is a day with no cover to count (a dash)
+  function matrix(el, rows, { cols = [], comfort = 2, today = null, format = fmt.signed(), labelWidth = null, rowHeight = null, levels = ['Room to spare', 'Tight', 'At the minimum', 'Short'], legend = null } = {}) {
+    const level = (v) => (v >= comfort ? 0 : v > 0 ? 1 : v === 0 ? 2 : 3);
+    const styles = () => { const neg = css(el, '--negative', '#c4242a'), surface = css(el, '--surface', '#fff'), ink = css(el, '--ink', '#111'); return [{ fill: surface, ink: css(el, '--axis-ink', '#6b6b6b'), stroke: css(el, '--grid', '#e5e5e5') }, { fill: mix(el, neg, surface, 0.1), ink }, { fill: mix(el, neg, surface, 0.26), ink }, { fill: neg, ink: surface }]; };
+    const draw = () => {
+      const pitch = rowHeight || (rows.some((r) => r.sub) ? 44 : 32), head = 26;
+      const { s, w, h } = frame(el, head + rows.length * pitch);
+      const lw = labelWidth || Math.round(Math.min(220, Math.max(w < 480 ? 96 : 120, w * 0.22)));
+      const cw = (w - lw) / Math.max(1, cols.length), ST = styles(), muted = css(el, '--axis-ink', '#6b6b6b'), ink = css(el, '--ink', '#111');
+      const g = svg('g', {}, s);
+      dayHeads(g, s, el, cols, { x0: lw, cw, y: head - 10, today });
+      rows.forEach((r, k) => {
+        const y0 = head + k * pitch; rowLabel(g, s, el, r, { y0, pitch, lw });
+        const ch = Math.min(pitch - 6, 28), cy = y0 + (pitch - ch) / 2;
+        r.values.forEach((v, i) => {
+          const cx = lw + i * cw + 1;
+          if (v == null) { svg('rect', { x: cx + cw / 2 - 4, y: cy + ch / 2 - 1, width: 6, height: 2, fill: muted }, g); return; }
+          const st = ST[level(v)], cell = paintRect(g, { fill: st.fill }, cx, cy, cw - 2, ch, 3);
+          text(g, format(v), { x: cx + (cw - 2) / 2, y: cy + ch / 2 + 4, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': level(v) === 3 ? 600 : 400, fill: st.ink });
+          titled(cell, `${r.label}, ${dayText(cols[i])}: ${r.titles?.[i] || format(v) + ' against the minimum'}`, {});
+        });
+      });
+      s.setAttribute('aria-label', `Cover against the minimum for ${rows.length} rows across ${cols.length} days`);
+    };
+    draw(); watch(el, draw); settle(draw);
+    const seen = new Set(rows.flatMap((r) => r.values.filter((v) => v != null).map(level)));
+    const ST = styles();
+    const items = [0, 1, 2, 3].filter((l) => seen.has(l)).map((l) => ({ label: levels[l], w: 14, draw: rectSwatch(l === 0 ? { fill: ST[0].fill, stroke: ST[0].stroke } : { fill: ST[l].fill }, 14, 12, 3) }));
+    return { get svg() { return el.querySelector(':scope > svg'); }, legend: legendEl(items, legend) };
+  }
+  // When, within the day: one row per item on a shared open–close axis. A 2px grey track, an ink dot at today's time and
+  // a hollow tick at the comparison day's, so "earlier than last Sunday" is drawn and not only written.
+  //   rows: [{ label: 'White sourdough', sub: 'Headingley', at: '11:20', compare: '12:05', value: '11:20', note: '3 h 40 m before close' }]
+  //   at or compare may be null (it did not sell out); step: minutes between axis labels (60).
+  function timeStrip(el, rows, { open = '08:00', close = '18:00', step = 60, todayLabel = 'Today', compareLabel = null, labelWidth = null, valueWidth = null, rowHeight = null, legend = null } = {}) {
+    const o = minutes(open), c = minutes(close);
+    const st = { today: { r: 4.5 }, compare: { w: 5, h: 12 } };
+    const dot = (parent, cx, cy) => svg('circle', { cx, cy, r: st.today.r, fill: css(el, '--ink', '#111') }, parent);
+    const tick = (parent, cx, cy) => svg('rect', { x: cx - st.compare.w / 2, y: cy - st.compare.h / 2, width: st.compare.w, height: st.compare.h, rx: 2.5, fill: css(el, '--surface', '#fff'), stroke: css(el, '--axis-ink', '#6b6b6b'), 'stroke-width': 1.5 }, parent);
+    const draw = () => {
+      const narrow = (el.clientWidth || 600) < 560, axisH = 24;
+      const pitch = rowHeight || (narrow ? 62 : rows.some((r) => r.sub || r.note) ? 44 : 32);
+      const { s, w, h } = frame(el, rows.length * pitch + axisH);
+      const lw = narrow ? 0 : labelWidth || Math.round(Math.min(200, Math.max(110, w * 0.26)));
+      const vw = narrow ? 0 : valueWidth ?? Math.min(w * 0.32, Math.max(0, ...rows.map((r) => Math.max(r.value ? measure(s, r.value, 13, 500) : 0, r.note ? measure(s, r.note, 12) : 0))) + (rows.some((r) => r.value || r.note) ? 16 : 0));
+      const x0 = narrow ? 18 : lw + 6, x1 = narrow ? w - 18 : w - vw - 6, tx = (m) => x0 + ((m - o) / Math.max(1, c - o)) * (x1 - x0);
+      const ink = css(el, '--ink', '#111'), muted = css(el, '--axis-ink', '#6b6b6b'), rule = css(el, '--rule', '#f0f0f0');
+      const track = css(el, '--chart-track', mix(el, ink, css(el, '--surface', '#fff'), 0.16));
+      const g = svg('g', {}, s), plotH = rows.length * pitch;
+      // the axis: one step from the opening, the labels thinned by the same rule as the charts
+      const marks = []; for (let m = Math.ceil(o / step) * step; m <= c; m += step) marks.push(m);
+      const picks = xPicks(marks.map(fmt.clock), x1 - x0);
+      for (const i of picks) { const xx = tx(marks[i]); if (!narrow) svg('line', { x1: xx, x2: xx, y1: 0, y2: plotH, stroke: rule, 'stroke-width': 1, 'shape-rendering': 'crispEdges' }, g); const lab = fmt.clock(marks[i]), tw = measure(s, lab, 12); text(g, lab, { x: Math.max(x0 - 2, Math.min(x1 + 6 - tw, xx - tw / 2)), y: plotH + 17, 'font-size': 12, fill: muted }); }
+      rows.forEach((r, k) => {
+        const y0 = k * pitch, cy = narrow ? y0 + pitch - 12 : y0 + pitch / 2;
+        if (narrow) {
+          const vwid = r.value ? measure(s, r.value, 13, 500) + 12 : 0;
+          text(g, fit(s, r.label, w - vwid, 14), { x: 0, y: y0 + 16, 'font-size': 14, fill: ink });
+          if (r.value) text(g, r.value, { x: w, y: y0 + 16, 'text-anchor': 'end', 'font-size': 13, 'font-weight': 500, fill: ink });
+          const second = [r.sub, r.note].filter(Boolean).join(' \u00b7 ');
+          if (second) text(g, fit(s, second, w, 12), { x: 0, y: y0 + 33, 'font-size': 12, fill: muted });
+        } else rowLabel(g, s, el, r, { y0, pitch, lw });
+        svg('line', { x1: x0, x2: x1, y1: cy, y2: cy, stroke: track, 'stroke-width': 2, 'stroke-linecap': 'round' }, g);
+        const cm = minutes(r.compare), am = minutes(r.at);
+        if (cm != null) titled(tick(g, tx(cm), cy), `${compareLabel || 'Comparison'}: ${fmt.clock(cm)}`, {});
+        if (am != null) titled(dot(g, tx(am), cy), `${todayLabel}: ${fmt.clock(am)}`, {});
+        if (narrow) return;
+        if (r.note) { if (r.value) text(g, r.value, { x: w, y: cy - 3, 'text-anchor': 'end', 'font-size': 13, 'font-weight': 500, fill: ink }); text(g, fit(s, r.note, vw - 8, 12), { x: w, y: r.value ? cy + 13 : cy + 4, 'text-anchor': 'end', 'font-size': 12, fill: muted }); }
+        else if (r.value) text(g, r.value, { x: w, y: cy + 5, 'text-anchor': 'end', 'font-size': 13, 'font-weight': 500, fill: ink });
+      });
+      s.setAttribute('aria-label', `${rows.length} rows between ${fmt.clock(o)} and ${fmt.clock(c)}`);
+    };
+    draw(); watch(el, draw); settle(draw);
+    const items = [];
+    if (rows.some((r) => minutes(r.at) != null)) items.push({ label: todayLabel, w: 10, draw: (sw) => dot(sw, 5, 6) });
+    if (compareLabel && rows.some((r) => minutes(r.compare) != null)) items.push({ label: compareLabel, w: 8, draw: (sw) => tick(sw, 4, 6) });
+    return { get svg() { return el.querySelector(':scope > svg'); }, legend: legendEl(items, legend) };
+  }
+  function watch(el, draw) { if (!('ResizeObserver' in window)) return; let w = el.clientWidth; new ResizeObserver(() => { if (Math.abs(el.clientWidth - w) > 4) { w = el.clientWidth; draw(); } }).observe(el); }
+  window.Charts = { line, bars, diverging, ring, barList, plan, bullet, timeline, matrix, timeStrip, ticks, fmt };
+})();
+
+</script>
+<script>
+/* ---------- data: lesson text is Echo's real bundled content (app.js), the learner's record is sample data ---------- */
+document.documentElement.lang = 'ko';
+const RAW = {"levels":{"1":{"title":"Biodegradable tampons","swap":["find better options","look for alternatives","develop alternatives"],"trackId":"2024816728","duration":"2 MIN","url":"https://www.newsinlevels.com/products/biodegradable-tampons-level-1/","lessons":[{"sentence":"The European Parliament wants to find better options.","korean":"유럽 의회는 더 나은 대안을 찾고자 합니다.","phrase":"wants to find","meaning":"~을 찾고 싶다 / 찾고자 하다","sound":"want to → ‘워너’에 가깝게 약해지고, FIND에 힘을 주세요.","examples":[["She wants to find a quieter place.","그녀는 좀 더 조용한 곳을 찾고 싶어 해."],["He wants to find a better way.","그는 더 나은 방법을 찾고 싶어 해."]]},{"sentence":"They are looking into using biodegradable materials.","korean":"그들은 생분해성 소재를 사용하는 방안을 검토하고 있습니다.","phrase":"looking into","meaning":"자세히 알아보다 / 검토하다","sound":"look‿into처럼 자음과 모음을 붙이고, LOOK에 강세를 둬요.","examples":[["I'll look into it today.","오늘 한번 알아볼게."],["We're looking into other options.","다른 선택지도 검토 중이야."]]},{"sentence":"It is not necessary to make them white with chemicals.","korean":"화학물질로 그것을 하얗게 만들 필요는 없습니다.","phrase":"not necessary to","meaning":"~할 필요는 없다","sound":"necessary의 첫 음절 NE에 힘을 주고, to는 짧게 /tə/로 말해요.","examples":[["It's not necessary to book ahead.","미리 예약할 필요는 없어."],["It's not necessary to explain.","설명하지 않아도 돼."]]},{"sentence":"Researchers are working on better ways to do this.","korean":"연구진은 이를 위한 더 나은 방법을 연구하고 있습니다.","phrase":"working on","meaning":"~을 작업하다 / 개선하다","sound":"work‿on을 한 덩어리로 붙이고, WORK에 힘을 주세요.","examples":[["I'm working on my English.","나 영어 공부하고 있어."],["We're working on a fix.","해결책을 작업 중이야."]]},{"sentence":"We need to throw away less plastic.","korean":"우리는 버리는 플라스틱의 양을 줄여야 합니다.","phrase":"throw away","meaning":"버리다 / 내다 버리다","sound":"throw‿away를 끊지 말고 붙여 말하며 AWAY에 두 번째 박자를 줘요.","examples":[["Don't throw that away.","그거 버리지 마."],["I threw away the receipt.","영수증을 버렸어."]]}]},"2":{"title":"Biodegradable tampons","swap":["find better options","look for alternatives","develop alternatives"],"trackId":"2024825168","duration":"2 MIN","url":"https://www.newsinlevels.com/products/biodegradable-tampons-level-2/","lessons":[{"sentence":"Plastic period products are very bad for the natural world.","korean":"플라스틱 생리용품은 자연환경에 매우 해롭습니다.","phrase":"bad for","meaning":"~에 해로운 / 좋지 않은","sound":"bad의 끝 /d/와 for를 가볍게 이어 말해요.","examples":[["Too much sugar is bad for you.","당분을 너무 많이 먹으면 몸에 안 좋아."],["That habit is bad for sleep.","그 습관은 수면에 좋지 않아."]]},{"sentence":"It was necessary to look for alternatives.","korean":"대안을 찾는 것이 필요했습니다.","phrase":"look for alternatives","meaning":"대안을 찾다","sound":"look for는 빠르게 붙이고 alternatives의 두 번째 음절에 힘을 줘요.","examples":[["We should look for alternatives.","다른 대안을 찾아봐야 해."],["Let's look for another option.","다른 선택지를 찾아보자."]]},{"sentence":"One such alternative involves biopolymer fibers from algae.","korean":"그러한 대안 중 하나에는 조류에서 얻은 바이오폴리머 섬유가 사용됩니다.","phrase":"involves","meaning":"~을 포함하다 / 수반하다","sound":"in-VOLVES처럼 두 번째 음절에 힘을 주세요.","examples":[["The job involves travel.","그 일은 출장을 포함해."],["It involves a lot of planning.","그건 많은 계획이 필요해."]]},{"sentence":"Their climate impact depends on how farmers grow algae.","korean":"기후에 미치는 영향은 농부들이 조류를 어떻게 기르는지에 달려 있습니다.","phrase":"depends on","meaning":"~에 달려 있다","sound":"depends‿on을 끊지 않고 한 덩어리로 말해요.","examples":[["It depends on the weather.","날씨에 달렸어."],["Success depends on timing.","성공은 타이밍에 달려 있어."]]}]},"3":{"title":"Biodegradable tampons","swap":["find better options","look for alternatives","develop alternatives"],"trackId":"2024822324","duration":"3 MIN","url":"https://www.newsinlevels.com/products/biodegradable-tampons-level-3/","lessons":[{"sentence":"Plastic period products rank as a common single-use plastic item.","korean":"플라스틱 생리용품은 흔한 일회용 플라스틱 품목으로 꼽힙니다.","phrase":"rank as","meaning":"~로 평가되다 / 순위에 들다","sound":"rank‿as를 이어 말하고 RANK에 강세를 주세요.","examples":[["It ranks as one of the best.","그것은 최고 중 하나로 꼽혀."],["Safety ranks as our priority.","안전이 우리의 우선순위야."]]},{"sentence":"Efforts to tackle this issue include developing alternatives.","korean":"이 문제를 해결하기 위한 노력에는 대안 개발이 포함됩니다.","phrase":"tackle this issue","meaning":"이 문제를 적극적으로 해결하다","sound":"TACK-le this ISSUE처럼 tackle과 issue에 박자를 줘요.","examples":[["We need to tackle this issue.","이 문제를 해결해야 해."],["The plan tackles a bigger problem.","그 계획은 더 큰 문제를 다뤄."]]},{"sentence":"Their climate neutrality depends on cultivation methods.","korean":"기후 중립성은 재배 방식에 달려 있습니다.","phrase":"depends on","meaning":"~에 달려 있다","sound":"depends‿on을 연결하고 methods의 첫 음절에 힘을 주세요.","examples":[["The result depends on the method.","결과는 방법에 달려 있어."],["It depends on how you use it.","네가 어떻게 쓰는지에 달렸어."]]},{"sentence":"Researchers are exploring technologies for sustainable cultivation.","korean":"연구진은 지속 가능한 재배 기술을 탐색하고 있습니다.","phrase":"exploring technologies","meaning":"기술적 가능성을 탐색하다","sound":"ex-PLOR-ing과 tech-NOL-ogies의 강세를 또렷하게 살려요.","examples":[["We're exploring new technologies.","우리는 새로운 기술을 검토 중이야."],["They're exploring ways to reduce waste.","그들은 폐기물을 줄일 방법을 찾고 있어."]]}]}},"ECHO_NEWS_LESSONS":{"bundled:city-bike-lanes":{"title":"A small city opens new bike lanes","category":"news","levels":{"1":[["A small city opened new bike lanes.","작은 도시가 새 자전거 도로를 열었습니다.","bike lanes","자전거 도로","bike lanes를 또렷하게 붙이고 BIKE에 힘을 주세요.","There are bike lanes on this street.","이 길에는 자전거 도로가 있어.","I use the bike lanes every day.","나는 매일 자전거 도로를 이용해."],["Riders have a safe place to ride.","자전거 이용자들은 안전하게 탈 곳이 생겼습니다.","a safe place to","~할 안전한 곳","a safe는 약하게 붙이고 SAFE에 힘을 주세요. place to는 /플레이스투/처럼 이어요.","We need a safe place to park.","우리는 안전하게 주차할 곳이 필요해.","Kids need a safe place to play.","아이들에게는 안전하게 놀 곳이 필요해."],["More people stop by the shops.","더 많은 사람들이 가게에 들릅니다.","stop by","잠깐 들르다","stop‿by를 한 덩어리로 말하고 STOP에 힘을 주세요.","Please stop by after work.","퇴근하고 잠깐 들러 줘.","I'll stop by the bakery.","빵집에 들를게."],["The city plans to add more lanes.","시는 자전거 도로를 더 늘릴 계획입니다.","plans to add","~을 늘릴 계획이다","plans to는 /플랜스투/처럼 이어 말하고 ADD를 살려요.","He plans to add a garden.","그는 정원을 하나 더할 계획이야.","She plans to add more seats.","그녀는 좌석을 더 늘릴 계획이야."],["Many people hope for quieter streets.","많은 사람들이 더 조용한 거리를 바랍니다.","hope for","~을 바라다","hope‿for를 이어 말하고 HOPE에 힘을 주세요.","I hope for good weather.","날씨가 좋기를 바라.","We hope for a quick answer.","빠른 답이 오기를 바라."]],"2":[["A small city opened a new set of bike lanes this week.","작은 도시가 이번 주에 새 자전거 도로를 열었습니다.","a new set of","새로운 한 세트의","a new set of는 약하게 이어 말하고 SET에 힘을 주세요.","We bought a new set of chairs.","우리는 새 의자 세트를 샀어.","She made a new set of rules.","그녀는 새 규칙들을 만들었어."],["Riders now have a safe place to travel away from cars.","이제 자전거 이용자들은 차를 피해 안전하게 다닐 곳이 있습니다.","a safe place to","~할 안전한 곳","a safe place to를 한 호흡으로 이어 말하고 SAFE와 PLACE에 박자를 줘요.","This is a safe place to wait.","여기는 기다리기 안전한 곳이야.","Find a safe place to stand.","서 있을 안전한 곳을 찾아봐."],["Shop owners nearby say that more people are stopping by each day.","근처 가게 주인들은 매일 더 많은 사람들이 들른다고 말합니다.","stopping by","잠깐 들르고 있다","stopping‿by를 붙이고 STOP에 힘을 주세요.","Friends are stopping by tonight.","오늘 밤 친구들이 들를 거야.","People keep stopping by to say hello.","사람들이 인사하러 계속 들러."],["City leaders plan to add more lanes in the coming year.","시 지도부는 내년에 자전거 도로를 더 늘릴 계획입니다.","plan to add","~을 늘릴 계획이다","plan to는 /플랜투/처럼 이어 말하고 ADD를 또렷하게 말해요.","We plan to add a room.","우리는 방을 하나 늘릴 계획이야.","They plan to add more trains.","그들은 열차를 더 늘릴 계획이야."],["Many residents hope that the streets will become quieter and safer.","많은 주민들은 거리가 더 조용하고 안전해지기를 바랍니다.","hope that","~이기를 바라다","hope that은 /호프댓/처럼 붙이고 HOPE에 힘을 주세요.","I hope that you feel better.","네가 나아지길 바라.","We hope that it works.","그게 잘 되길 바라."]],"3":[["After months of construction, a small city has opened a network of protected bike lanes.","몇 달간의 공사 끝에 작은 도시가 보호 구역을 갖춘 자전거 도로망을 열었습니다.","a network of","~의 연결망","a network of를 /어네트웍업/처럼 이어 말하고 NET에 힘을 주세요.","The city has a network of parks.","그 도시에는 공원이 이어진 망이 있어.","We built a network of friends.","우리는 친구들의 인맥을 만들었어."],["Riders can now travel across town without having to share the road with fast traffic.","이제 자전거 이용자들은 빠른 차량과 도로를 함께 쓰지 않고도 도시를 가로질러 다닐 수 있습니다.","without having to","~할 필요 없이","without having to를 /위다웃해빙투/처럼 이어 말하고 WITH-OUT의 OUT에 힘을 줘요.","You can enter without having to wait.","기다릴 필요 없이 들어갈 수 있어.","She left without having to ask.","그녀는 물어볼 필요 없이 떠났어."],["Owners of nearby shops report that a growing number of visitors are stopping by on their way home.","근처 가게 주인들은 퇴근길에 들르는 방문객이 점점 늘고 있다고 전합니다.","a growing number of","점점 더 많은","a growing number of를 한 덩어리로 말하고 GROW에 강세를 줘요.","A growing number of people walk to work.","점점 더 많은 사람이 걸어서 출근해.","A growing number of shops open late.","점점 더 많은 가게가 늦게까지 열어."],["City leaders have announced that they intend to extend the network to more neighborhoods next year.","시 지도부는 내년에 이 도로망을 더 많은 동네로 넓힐 계획이라고 발표했습니다.","intend to extend","~을 넓힐 작정이다","in-TEND to ex-TEND처럼 두 TEND에 힘을 주세요.","We intend to extend the deadline.","우리는 기한을 연장할 생각이야.","They intend to extend the road.","그들은 도로를 넓힐 생각이야."],["Many residents are hopeful that fewer cars on the road will make the streets quieter and safer for everyone.","많은 주민들은 도로 위의 차가 줄어 모두에게 거리가 더 조용하고 안전해지기를 기대합니다.","hopeful that","~이기를 기대하는","HOPE-ful that처럼 첫 음절에 힘을 주고 that은 가볍게 이어요.","I'm hopeful that it will work.","그게 잘 될 거라 기대해.","She is hopeful that things improve.","그녀는 상황이 나아지리라 기대해."]]}},"bundled:school-lunch-garden":{"title":"Students grow vegetables for school lunch","category":"news","levels":{"1":[["Students started a garden at school.","학생들이 학교에 텃밭을 시작했습니다.","started a garden","텃밭을 시작했다","started a는 /스타티더/처럼 붙이고 GAR-den에 힘을 주세요.","We started a garden last spring.","우리는 지난봄에 텃밭을 시작했어.","They started a garden at home.","그들은 집에 텃밭을 만들었어."],["They grow fresh vegetables and herbs.","그들은 신선한 채소와 허브를 기릅니다.","grow fresh vegetables","신선한 채소를 기르다","grow는 길게, VEG-ta-bles는 두 음절처럼 가볍게 말해요.","We grow fresh vegetables in boxes.","우리는 상자에 신선한 채소를 길러.","Do you grow fresh vegetables?","너는 신선한 채소를 키워?"],["The cooks use them in lunch.","요리사들은 그것들을 점심에 사용합니다.","use them in","~에 그것들을 쓰다","use them in은 /유즈덤인/처럼 이어 말하고 USE에 힘을 주세요.","I use them in soup.","나는 그걸 수프에 써.","We use them in salads.","우리는 그걸 샐러드에 써."],["Teachers say students learn about food.","선생님들은 학생들이 음식에 대해 배운다고 말합니다.","learn about","~에 대해 배우다","learn‿about을 이어 말하고 LEARN에 힘을 주세요.","I learn about plants.","나는 식물에 대해 배워.","Kids learn about food here.","아이들은 여기서 음식에 대해 배워."],["Other schools want to try it.","다른 학교들도 해 보고 싶어 합니다.","want to try","~을 해 보고 싶다","want to는 /워너/처럼 줄이고 TRY에 힘을 주세요.","I want to try it.","나는 그걸 해 보고 싶어.","They want to try a new game.","그들은 새 게임을 해 보고 싶어 해."]],"2":[["Students at a local school started a small garden behind the building.","동네 학교의 학생들이 건물 뒤에 작은 텃밭을 시작했습니다.","started a small garden","작은 텃밭을 시작했다","started a는 붙여 말하고 SMALL과 GAR-den에 박자를 줘요.","We started a small garden last year.","우리는 작년에 작은 텃밭을 시작했어.","They started a small garden on the roof.","그들은 옥상에 작은 텃밭을 시작했어."],["They grow vegetables and herbs in wooden boxes every spring.","그들은 매년 봄 나무 상자에 채소와 허브를 기릅니다.","grow vegetables and herbs","채소와 허브를 기르다","vegetables and는 /베즈터블전/처럼 이어 말하고 HERBS는 짧게 닫아요.","We grow vegetables and herbs at home.","우리는 집에서 채소와 허브를 길러.","She grows vegetables and herbs on the balcony.","그녀는 발코니에서 채소와 허브를 길러."],["The school cooks add the fresh vegetables to lunches during the week.","학교 조리사들은 주중 점심에 신선한 채소를 넣습니다.","fresh vegetables","신선한 채소","fresh는 짧게, VEG-ta-bles에 힘을 주세요.","I buy fresh vegetables here.","나는 여기서 신선한 채소를 사.","Fresh vegetables taste better.","신선한 채소가 더 맛있어."],["Teachers say the project helps students learn about healthy food and nature.","선생님들은 이 활동이 학생들이 건강한 음식과 자연을 배우는 데 도움이 된다고 말합니다.","learn about","~에 대해 배우다","learn about을 /런어바웃/처럼 붙이고 LEARN에 힘을 주세요.","We learn about space in class.","우리는 수업에서 우주에 대해 배워.","He wants to learn about music.","그는 음악에 대해 배우고 싶어 해."],["Teachers from other schools have asked if they can try the same idea.","다른 학교 선생님들이 같은 방법을 해 봐도 되는지 물었습니다.","try the same idea","같은 아이디어를 해 보다","try the는 약하게 붙이고 SAME I-DEA에 힘을 주세요.","Let's try the same idea.","같은 아이디어를 해 보자.","They will try the same idea next week.","그들은 다음 주에 같은 아이디어를 해 볼 거야."]],"3":[["A group of students at a local school has started a vegetable garden in an unused corner behind the building.","동네 학교의 학생 한 무리가 건물 뒤 쓰지 않던 모퉁이에 채소 텃밭을 시작했습니다.","a group of","~의 한 무리","a group of를 /어그루뽀브/처럼 이어 말하고 GROUP에 힘을 주세요.","A group of friends met us.","친구 몇 명이 우리를 만났어.","I saw a group of birds.","나는 새 떼를 봤어."],["Throughout the spring and summer, the students grow vegetables and herbs in wooden boxes they built themselves.","봄과 여름 내내 학생들은 직접 만든 나무 상자에 채소와 허브를 기릅니다.","wooden boxes","나무 상자","WOO-den은 /우든/처럼 짧게, BOX-es는 길게 말해요.","We keep tools in wooden boxes.","우리는 연장을 나무 상자에 보관해.","She sells flowers in wooden boxes.","그녀는 꽃을 나무 상자에 담아 팔아."],["The school cooks add the fresh produce to weekly lunches, which reduces the amount of food brought in from outside.","학교 조리사들은 신선한 농산물을 주간 점심에 넣어 밖에서 들여오는 음식의 양을 줄입니다.","the amount of","~의 양","the amount of를 /디어마운터브/처럼 이어 말하고 A-MOUNT에 힘을 주세요.","Reduce the amount of sugar.","설탕의 양을 줄여 봐.","Check the amount of time you need.","필요한 시간의 양을 확인해 봐."],["Teachers believe that the project helps students understand where their food comes from and why healthy eating matters.","선생님들은 이 활동이 학생들이 음식이 어디서 오는지, 건강한 식사가 왜 중요한지 이해하게 돕는다고 믿습니다.","comes from","~에서 오다","comes‿from을 이어 말하고 COMES에 힘을 주세요.","This tea comes from a small farm.","이 차는 작은 농장에서 와.","Milk comes from cows.","우유는 소에서 나와."],["Several teachers from nearby schools have asked whether they could adopt the same approach in their own classrooms.","근처 학교의 여러 선생님들이 자기 교실에서도 같은 방식을 도입할 수 있는지 물었습니다.","adopt the same approach","같은 방식을 도입하다","a-DOPT the same ap-PROACH처럼 DOPT와 PROACH에 힘을 줘요.","Let's adopt the same approach.","같은 방식을 도입하자.","Can we adopt the same approach here?","여기서도 같은 방식을 쓸 수 있을까?"]]}},"bundled:local-market-days":{"title":"A weekly market helps small sellers","category":"economy","levels":{"1":[["A town holds a market every week.","한 마을이 매주 시장을 엽니다.","every week","매주","every는 두 음절 EV-ry로 짧게, WEEK에 힘을 주세요.","I run every week.","나는 매주 달려.","We meet every week.","우리는 매주 만나."],["Small sellers bring homemade bread and soap.","작은 판매자들이 집에서 만든 빵과 비누를 가져옵니다.","homemade bread","집에서 만든 빵","HOME-made BREAD처럼 두 곳에 박자를 줘요.","I love homemade bread.","나는 집에서 만든 빵을 좋아해.","Homemade bread smells great.","집에서 만든 빵은 냄새가 좋아."],["Shoppers enjoy talking with the sellers.","손님들은 판매자들과 이야기하는 것을 즐깁니다.","enjoy talking","이야기하는 것을 즐기다","enjoy‿talking을 이어 말하고 en-JOY에 힘을 주세요.","I enjoy talking with friends.","나는 친구들과 이야기하는 걸 즐겨.","They enjoy talking about food.","그들은 음식 이야기를 즐겨 해."],["The market helps small shops grow.","시장은 작은 가게들이 성장하도록 돕습니다.","small shops","작은 가게","small shops를 붙여 말하고 SMALL에 힘을 주세요.","I like small shops.","나는 작은 가게가 좋아.","Small shops close early here.","여기 작은 가게들은 일찍 닫아."],["The town wants a market twice a week.","마을은 일주일에 두 번 시장이 열리기를 바랍니다.","twice a week","일주일에 두 번","twice a week를 /트와이서위크/처럼 이어 말하고 TWICE에 힘을 주세요.","I swim twice a week.","나는 일주일에 두 번 수영해.","We call home twice a week.","우리는 일주일에 두 번 집에 전화해."]],"2":[["A small town holds an outdoor market every Saturday morning.","작은 마을이 매주 토요일 아침 야외 시장을 엽니다.","outdoor market","야외 시장","OUT-door MAR-ket처럼 두 강세를 살려요.","We went to an outdoor market.","우리는 야외 시장에 갔어.","The outdoor market opens at eight.","야외 시장은 8시에 열어."],["Local sellers bring homemade bread, soap, and fresh fruit from their own kitchens.","동네 판매자들은 자기 부엌에서 만든 빵과 비누, 신선한 과일을 가져옵니다.","fresh fruit","신선한 과일","fresh fruit은 /프레쉬프룻/처럼 붙이고 FRUIT에 힘을 주세요.","I bought fresh fruit.","나는 신선한 과일을 샀어.","Fresh fruit is on sale today.","신선한 과일이 오늘 할인이야."],["Shoppers say they enjoy talking with the people who make the food.","손님들은 음식을 만든 사람들과 이야기하는 것이 즐겁다고 말합니다.","enjoy talking with","~와 이야기하는 것을 즐기다","enjoy talking with를 끊지 말고 이어 말해요.","I enjoy talking with my neighbors.","나는 이웃과 이야기하는 게 즐거워.","We enjoy talking with new people.","우리는 새로운 사람과 이야기하는 걸 즐겨."],["Sellers believe the market helps small businesses grow in the town.","판매자들은 시장이 마을의 작은 사업들이 성장하는 데 도움이 된다고 믿습니다.","small businesses","작은 사업체들","small businesses는 /스몰비즈니시즈/처럼 말하고 BUS에 힘을 주세요.","Small businesses need support.","작은 사업체들에는 지원이 필요해.","Many small businesses open here.","많은 작은 사업체가 여기서 문을 열어."],["The town hopes to hold the market twice a week by next spring.","마을은 내년 봄까지 일주일에 두 번 시장을 열기를 바랍니다.","twice a week","일주일에 두 번","twice a week를 한 덩어리로 말하고 TWICE에 힘을 주세요.","I study English twice a week.","나는 일주일에 두 번 영어를 공부해.","The bus comes twice a week.","그 버스는 일주일에 두 번 와."]],"3":[["Every Saturday morning, a small town transforms its main square into a lively outdoor market.","매주 토요일 아침 작은 마을은 중앙 광장을 활기찬 야외 시장으로 바꿉니다.","main square","중앙 광장","main square를 붙여 말하고 MAIN과 SQUARE에 박자를 줘요.","We met in the main square.","우리는 중앙 광장에서 만났어.","The main square is busy today.","중앙 광장은 오늘 붐벼."],["Local sellers bring homemade bread, soap, and fresh fruit that they have prepared in their own kitchens.","동네 판매자들은 자기 부엌에서 준비한 빵과 비누, 신선한 과일을 가져옵니다.","in their own kitchens","자기 부엌에서","in their own은 약하게 이어 말하고 KITCH-ens에 힘을 주세요.","They cook in their own kitchens.","그들은 자기 부엌에서 요리해.","Many people bake in their own kitchens.","많은 사람이 자기 부엌에서 빵을 구워."],["Shoppers say that one of the best parts of the day is talking with the people who made their food.","손님들은 하루 중 가장 좋은 점 하나가 음식을 만든 사람들과 이야기하는 것이라고 말합니다.","one of the best parts","가장 좋은 부분 중 하나","one of the는 /워너브더/처럼 약하게 줄이고 BEST PARTS에 힘을 줘요.","That was one of the best parts of the trip.","그건 여행에서 가장 좋았던 부분 중 하나였어.","One of the best parts is the music.","가장 좋은 부분 중 하나는 음악이야."],["Sellers believe that regular markets give small businesses a better chance to reach new customers in the area.","판매자들은 정기 시장이 작은 사업체에 지역의 새 손님을 만날 더 나은 기회를 준다고 믿습니다.","a better chance to","~할 더 나은 기회","a better chance to를 이어 말하고 BET-ter와 CHANCE에 박자를 줘요.","She has a better chance to win.","그녀는 이길 더 나은 기회가 있어.","This gives us a better chance to talk.","이렇게 하면 이야기할 더 나은 기회가 생겨."],["Town officials hope to hold the market twice a week by next spring if enough sellers are interested.","마을 관계자들은 충분한 판매자가 관심을 보이면 내년 봄까지 일주일에 두 번 시장을 열기를 바랍니다.","hope to hold","~을 열기를 바라다","hope to는 /호프투/처럼 이어 말하고 HOLD를 또렷하게 말해요.","We hope to hold a party.","우리는 파티를 열기를 바라.","They hope to hold the event outside.","그들은 행사를 밖에서 열기를 바라."]]}},"bundled:repair-cafe-opens":{"title":"A new repair cafe helps people fix things","category":"economy","levels":{"1":[["A new repair cafe opened downtown.","새 수리 카페가 시내에 문을 열었습니다.","repair cafe","수리 카페","re-PAIR ca-FE처럼 두 단어 모두 뒤에 힘을 줘요.","The repair cafe is near here.","수리 카페는 이 근처에 있어.","Let's visit the repair cafe.","수리 카페에 가 보자."],["People bring in broken lamps and toys.","사람들이 고장 난 램프와 장난감을 가져옵니다.","bring in","가져오다","bring‿in을 이어 말하고 BRING에 힘을 주세요.","Please bring in your ticket.","표를 가져와 주세요.","I'll bring in the mail.","내가 우편물을 가져올게."],["Volunteers show them how to fix things.","자원봉사자들이 고치는 방법을 보여 줍니다.","how to fix","고치는 방법","how to는 /하우투/처럼 이어 말하고 FIX에 힘을 주세요.","I know how to fix it.","나는 그걸 고치는 법을 알아.","Show me how to fix this.","이걸 고치는 법을 보여 줘."],["Fixing old things saves you money.","오래된 물건을 고치면 돈이 절약됩니다.","saves you money","돈을 아껴 주다","saves you는 /세이브슈/처럼 이어 말하고 MON-ey에 힘을 주세요.","Cooking at home saves you money.","집에서 요리하면 돈이 절약돼.","This bus pass saves you money.","이 버스 정기권은 돈을 아껴 줘."],["The cafe is open on weekends.","카페는 주말에 문을 엽니다.","open on weekends","주말에 연다","open on을 /오픈온/처럼 붙이고 WEEK-ends에 힘을 주세요.","The park is open on weekends.","공원은 주말에 열어.","Is the shop open on weekends?","가게는 주말에 열어?"]],"2":[["A new repair cafe opened this month in the center of town.","새 수리 카페가 이번 달 마을 중심에 문을 열었습니다.","in the center of","~의 중심에","in the center of를 /인더센터러브/처럼 이어 말하고 CEN-ter에 힘을 줘요.","We live in the center of town.","우리는 마을 중심에 살아.","There is a park in the center of the city.","도시 중심에 공원이 있어."],["People bring in broken lamps, toys, and clothes to get help.","사람들은 도움을 받으려고 고장 난 램프와 장난감, 옷을 가져옵니다.","bring in","가져오다","bring in을 한 덩어리로 말하고 BRING에 힘을 주세요.","Can I bring in my dog?","개를 데려와도 돼요?","Bring in your old radio.","오래된 라디오를 가져오세요."],["Volunteers show visitors how to fix each item step by step.","자원봉사자들이 방문객에게 물건을 하나씩 차근차근 고치는 법을 보여 줍니다.","step by step","차근차근","step by step을 리듬 있게 말하고 STEP 두 번에 힘을 줘요.","Explain it step by step.","차근차근 설명해 줘.","We learned step by step.","우리는 차근차근 배웠어."],["Fixing things instead of throwing them away saves money and reduces waste.","버리는 대신 고치면 돈이 절약되고 쓰레기가 줄어듭니다.","instead of","~대신에","instead of는 /인스테더브/처럼 이어 말하고 STEAD에 힘을 줘요.","Have tea instead of coffee.","커피 대신 차를 마셔.","Walk instead of driving.","운전하는 대신 걸어."],["The cafe is open on weekends, and no one needs to book a time.","카페는 주말에 열고, 시간을 예약할 필요가 없습니다.","needs to book","~을 예약해야 하다","needs to는 /니스투/처럼 이어 말하고 BOOK을 또렷하게 말해요.","She needs to book a table.","그녀는 자리를 예약해야 해.","He needs to book a flight.","그는 비행기를 예약해야 해."]],"3":[["A new repair cafe has opened in the center of town, offering free help to anyone with a broken household item.","새 수리 카페가 마을 중심에 문을 열어 고장 난 생활용품이 있는 누구에게나 무료로 도움을 줍니다.","offering free help to","~에게 무료 도움을 주는","of-fer-ing은 세 음절로, FREE HELP에 힘을 주세요.","They are offering free help to students.","그들은 학생들에게 무료 도움을 주고 있어.","The club is offering free help to new members.","그 동아리는 새 회원에게 무료로 도와줘."],["Residents are invited to bring in lamps, toys, and clothing that would otherwise be thrown away.","주민들은 그대로라면 버려질 램프와 장난감, 옷을 가져오도록 초대받습니다.","would otherwise","그러지 않았다면 ~했을","would other-wise를 /우드아더와이즈/처럼 이어 말하고 WISE를 살려요.","We saved food that would otherwise be lost.","우리는 그러지 않았다면 버려졌을 음식을 구했어.","It would otherwise take hours.","그러지 않으면 몇 시간이 걸릴 거야."],["Trained volunteers guide visitors through each repair, explaining the steps so that people can fix similar problems on their own.","교육받은 자원봉사자들이 수리 과정을 안내하며, 사람들이 비슷한 문제를 스스로 고칠 수 있게 단계를 설명합니다.","on their own","스스로","on their own을 /온데어오운/처럼 이어 말하고 OWN에 힘을 주세요.","Kids can do it on their own.","아이들은 그걸 스스로 할 수 있어.","They solved it on their own.","그들은 그 문제를 스스로 풀었어."],["Organizers say that repairing items instead of replacing them saves money and also reduces the amount of waste.","주최 측은 물건을 바꾸는 대신 고치면 돈이 절약되고 쓰레기의 양도 줄어든다고 말합니다.","instead of replacing","바꾸는 대신에","instead of re-PLAC-ing처럼 PLAC에 힘을 주세요.","Fix it instead of replacing it.","새로 바꾸지 말고 고쳐 써.","They repaired the chair instead of replacing it.","그들은 의자를 바꾸지 않고 고쳤어."],["The cafe will be open every weekend, and visitors do not need to book a time in advance.","카페는 매주 주말에 열며 방문객은 미리 시간을 예약할 필요가 없습니다.","in advance","미리","in ad-VANCE처럼 VANCE에 힘을 주고 in은 가볍게 붙여요.","Please pay in advance.","미리 결제해 주세요.","Book your seat in advance.","좌석을 미리 예약하세요."]]}},"bundled:youth-football-final":{"title":"A youth football team reaches the final","category":"sport","levels":{"1":[["A local team reached the final.","동네 팀이 결승에 올랐습니다.","reached the final","결승에 올랐다","reached the를 약하게 붙이고 FI-nal에 힘을 주세요.","Our team reached the final.","우리 팀이 결승에 올랐어.","She reached the final last year.","그녀는 작년에 결승에 올랐어."],["The players trained hard all season.","선수들은 시즌 내내 열심히 훈련했습니다.","trained hard","열심히 훈련했다","trained hard를 붙이고 HARD를 짧게 닫아요.","He trained hard for the race.","그는 경주를 위해 열심히 훈련했어.","We trained hard today.","우리는 오늘 열심히 훈련했어."],["The game was close until the end.","경기는 끝까지 팽팽했습니다.","until the end","끝까지","until the는 /언틸디/처럼 이어 말하고 END에 힘을 주세요.","Stay until the end.","끝까지 있어 줘.","I watched until the end.","나는 끝까지 봤어."],["They scored in the last minute.","그들은 마지막 순간에 득점했습니다.","in the last minute","마지막 순간에","in the last는 약하게 이어 말하고 LAST MIN-ute에 힘을 줘요.","He arrived in the last minute.","그는 마지막 순간에 도착했어.","She won in the last minute.","그녀는 마지막 순간에 이겼어."],["The players say teamwork helped them win.","선수들은 팀워크가 이기는 데 도움이 됐다고 말합니다.","helped them win","그들이 이기도록 도왔다","helped them은 /헬프템/처럼 줄이고 WIN을 또렷하게 말해요.","Good luck helped them win.","행운이 그들이 이기는 걸 도왔어.","Practice helped them win.","연습이 그들이 이기는 걸 도왔어."]],"2":[["A youth football team from a small town has reached the city final.","작은 마을의 청소년 축구팀이 시 결승에 올랐습니다.","has reached","~에 이르렀다","has reached는 /해즈리치트/처럼 이어 말하고 REACHED에 힘을 주세요.","She has reached her goal.","그녀는 목표에 이르렀어.","The team has reached the top.","그 팀은 정상에 올랐어."],["The players trained hard three evenings a week throughout the season.","선수들은 시즌 내내 일주일에 세 번 저녁에 열심히 훈련했습니다.","throughout the season","시즌 내내","throughout the는 /쓰루아웃더/처럼 이어 말하고 SEA-son에 힘을 줘요.","It rained throughout the season.","시즌 내내 비가 왔어.","He played well throughout the season.","그는 시즌 내내 잘 뛰었어."],["The final stayed close, and neither team could pull ahead for a long time.","결승은 팽팽했고 어느 팀도 오랫동안 앞서 나가지 못했습니다.","pull ahead","앞서 나가다","pull a-head를 /풀러헤드/처럼 이어 말하고 HEAD에 힘을 주세요.","She started to pull ahead.","그녀가 앞서 나가기 시작했어.","Our car began to pull ahead.","우리 차가 앞서 나가기 시작했어."],["With only one minute left, a young player scored the winning goal.","1분만 남은 순간 한 어린 선수가 결승 골을 넣었습니다.","with only one minute left","1분만 남은 상태에서","with only one은 가볍게, MIN-ute LEFT에 힘을 줘요.","With only one minute left, he finished.","1분만 남았을 때 그는 마무리했어.","With only one minute left, I sent the email.","1분만 남았을 때 나는 이메일을 보냈어."],["After the game, the players said that teamwork made the biggest difference.","경기 뒤 선수들은 팀워크가 가장 큰 차이를 만들었다고 말했습니다.","made the biggest difference","가장 큰 차이를 만들었다","made the는 약하게, BIG-gest DIF-fer-ence에 박자를 줘요.","Your help made the biggest difference.","네 도움이 가장 큰 차이를 만들었어.","Good sleep made the biggest difference.","충분한 잠이 가장 큰 차이를 만들었어."]],"3":[["A youth football team from a small town has reached the city final for the first time in its history.","작은 마을의 청소년 축구팀이 역사상 처음으로 시 결승에 올랐습니다.","for the first time","처음으로","for the first time을 /퍼더퍼스타임/처럼 이어 말하고 FIRST에 힘을 주세요.","I tried sushi for the first time.","나는 처음으로 초밥을 먹어 봤어.","They met for the first time.","그들은 처음으로 만났어."],["Over the whole season, the players trained hard three evenings a week, even when it was cold.","시즌 내내 선수들은 추운 날에도 일주일에 세 번 저녁에 열심히 훈련했습니다.","even when","~할 때조차","even when은 /이븐웬/처럼 붙이고 E-ven에 힘을 주세요.","I swim even when it is cold.","나는 추울 때도 수영해.","She smiles even when she is tired.","그녀는 피곤할 때도 웃어."],["The final stayed close for most of the match, and neither side was able to take a clear lead.","결승은 경기 대부분 팽팽했고 어느 쪽도 확실한 리드를 잡지 못했습니다.","take a clear lead","확실한 리드를 잡다","take a를 /테이커/처럼 붙이고 CLEAR LEAD에 힘을 주세요.","They hope to take a clear lead.","그들은 확실한 리드를 잡기를 바라.","Try to take a clear lead early.","일찍 확실한 리드를 잡아 봐."],["With only a minute remaining, a young midfielder found the net and gave the team the winning goal.","1분만 남은 순간 어린 미드필더가 골을 넣어 팀에 결승 골을 안겼습니다.","found the net","골을 넣었다","found the를 약하게 붙이고 NET에 힘을 주세요.","He found the net twice.","그는 두 번 골을 넣었어.","She found the net from far away.","그녀는 먼 거리에서 골을 넣었어."],["After the final whistle, several players explained that their strong teamwork had made the biggest difference.","종료 휘슬 뒤 여러 선수들은 탄탄한 팀워크가 가장 큰 차이를 만들었다고 설명했습니다.","strong teamwork","탄탄한 팀워크","strong TEAM-work처럼 TEAM에 강세를 두고 work는 가볍게 말해요.","We value strong teamwork.","우리는 탄탄한 팀워크를 중요하게 여겨.","Strong teamwork is the key.","탄탄한 팀워크가 핵심이야."]]}},"bundled:sleep-routine":{"title":"Doctors share simple tips for better sleep","category":"health","levels":{"1":[["Doctors say sleep is very important.","의사들은 잠이 매우 중요하다고 말합니다.","very important","매우 중요한","very im-POR-tant처럼 POR에 힘을 주세요.","Water is very important.","물은 매우 중요해.","It is very important to rest.","쉬는 것은 매우 중요해."],["A regular bedtime can help you sleep.","규칙적인 취침 시간이 잠드는 데 도움이 될 수 있습니다.","regular bedtime","규칙적인 취침 시간","REG-u-lar BED-time처럼 두 강세를 살려요.","I keep a regular bedtime.","나는 규칙적인 취침 시간을 지켜.","Kids need a regular bedtime.","아이들에게는 규칙적인 취침 시간이 필요해."],["Phones before bed make sleep harder.","자기 전에 휴대폰을 보면 잠들기 더 어려워집니다.","before bed","자기 전에","be-FORE bed를 붙여 말하고 FORE에 힘을 주세요.","I read before bed.","나는 자기 전에 책을 읽어.","Don't eat before bed.","자기 전에 먹지 마."],["A short walk in the evening helps too.","저녁의 짧은 산책도 도움이 됩니다.","short walk","짧은 산책","short walk를 붙여 말하고 WALK를 길게 늘려요.","Let's take a short walk.","잠깐 산책하자.","A short walk clears my head.","짧은 산책이 머리를 맑게 해."],["Small changes can make a big difference.","작은 변화가 큰 차이를 만들 수 있습니다.","make a big difference","큰 차이를 만들다","make a는 /메이커/처럼 붙이고 BIG DIF-fer-ence에 힘을 주세요.","Your help can make a big difference.","네 도움이 큰 차이를 만들 수 있어.","Sleep can make a big difference.","잠이 큰 차이를 만들 수 있어."]],"2":[["Doctors say that enough sleep is important for the body and the mind.","의사들은 충분한 잠이 몸과 마음에 중요하다고 말합니다.","enough sleep","충분한 잠","e-NOUGH sleep을 이어 말하고 NOUGH에 힘을 주세요.","I need enough sleep.","나는 충분히 자야 해.","Did you get enough sleep?","충분히 잤어?"],["Going to bed at the same time each night can make mornings easier.","매일 밤 같은 시간에 자면 아침이 더 쉬워질 수 있습니다.","at the same time","같은 시간에","at the same time을 /앳더세임타임/처럼 이어 말하고 SAME에 힘을 줘요.","We eat at the same time.","우리는 같은 시간에 먹어.","Call me at the same time.","같은 시간에 전화해 줘."],["Using a phone in bed can make it harder to fall asleep.","침대에서 휴대폰을 쓰면 잠들기 더 어려워질 수 있습니다.","harder to fall asleep","잠들기 더 어려운","harder to는 /하더투/처럼 이어 말하고 a-SLEEP에 힘을 주세요.","Noise makes it harder to fall asleep.","소음은 잠들기 더 어렵게 해.","Coffee makes it harder to fall asleep.","커피는 잠들기 더 어렵게 해."],["A short walk in the evening may also help the body relax.","저녁의 짧은 산책도 몸이 긴장을 푸는 데 도움이 될 수 있습니다.","may also help","~에도 도움이 될 수 있다","may also help를 이어 말하고 HELP를 또렷하게 말해요.","Tea may also help.","차도 도움이 될 수 있어.","Music may also help you relax.","음악도 긴장을 푸는 데 도움이 될 수 있어."],["Small changes to daily habits can make a big difference over time.","일상 습관의 작은 변화가 시간이 지나면 큰 차이를 만들 수 있습니다.","over time","시간이 지나면서","over time을 /오버타임/처럼 붙이고 TIME을 길게 말해요.","Things improve over time.","시간이 지나면 나아져.","It gets easier over time.","시간이 지날수록 쉬워져."]],"3":[["Doctors explain that getting enough sleep is essential for both physical health and the ability to concentrate during the day.","의사들은 충분히 자는 것이 신체 건강과 낮 동안 집중하는 능력 모두에 필수적이라고 설명합니다.","getting enough sleep","충분히 자는 것","get-ting e-NOUGH sleep처럼 NOUGH에 힘을 주세요.","Getting enough sleep helps me focus.","충분히 자면 집중이 잘 돼.","I'm getting enough sleep these days.","요즘은 충분히 자고 있어."],["Going to bed at roughly the same time every night helps the body settle into a steady rhythm.","매일 밤 거의 같은 시간에 자면 몸이 안정된 리듬에 자리 잡는 데 도움이 됩니다.","settle into","~에 자리 잡다","settle‿into를 이어 말하고 SET-tle에 힘을 주세요.","Kids settle into a routine quickly.","아이들은 일과에 빨리 자리 잡아.","Try to settle into a steady rhythm.","안정된 리듬에 자리 잡아 봐."],["Experts add that bright screens late in the evening can make it much harder to fall asleep on time.","전문가들은 늦은 저녁의 밝은 화면이 제시간에 잠들기를 훨씬 어렵게 만들 수 있다고 덧붙입니다.","make it much harder to","~하기를 훨씬 어렵게 만들다","make it much는 /메이킷머치/처럼 이어 말하고 HARD-er에 힘을 줘요.","Stress can make it much harder to sleep.","스트레스는 잠들기를 훨씬 어렵게 만들 수 있어.","Noise can make it much harder to focus.","소음은 집중하기를 훨씬 어렵게 만들 수 있어."],["Gentle activities such as a short walk or stretching before dinner may also help the body relax.","저녁 식사 전 짧은 산책이나 스트레칭 같은 가벼운 활동도 몸이 긴장을 푸는 데 도움이 될 수 있습니다.","such as","~와 같은","such as를 /서치애즈/처럼 이어 말하고 SUCH에 힘을 주세요.","I like fruit such as apples.","나는 사과 같은 과일을 좋아해.","Try sports such as swimming.","수영 같은 운동을 해 봐."],["Over time, even small adjustments to daily habits can lead to a noticeable improvement in how people feel.","시간이 지나면 일상 습관의 작은 조정도 사람들이 느끼는 기분을 눈에 띄게 나아지게 할 수 있습니다.","lead to","~로 이어지다","lead to를 /리투/처럼 붙이고 LEAD를 길게 말해요.","Too little sleep can lead to mistakes.","잠이 너무 적으면 실수로 이어질 수 있어.","Small steps lead to big results.","작은 걸음이 큰 결과로 이어져."]]}},"bundled:school-weather-station":{"title":"Students build a small weather station","category":"science","levels":{"1":[["Students built a small weather station.","학생들이 작은 기상 관측소를 만들었습니다.","weather station","기상 관측소","WEATH-er STA-tion처럼 두 강세를 살려요.","The weather station is on the roof.","기상 관측소는 옥상에 있어.","We visited a weather station.","우리는 기상 관측소를 방문했어."],["The station measures wind and rain.","관측소는 바람과 비를 잽니다.","wind and rain","바람과 비","wind and rain을 /윈던레인/처럼 이어 말하고 RAIN에 힘을 주세요.","We heard wind and rain.","우리는 바람과 빗소리를 들었어.","Wind and rain came at night.","밤에 바람과 비가 왔어."],["They check the numbers every day.","그들은 매일 숫자를 확인합니다.","check the numbers","숫자를 확인하다","check the는 약하게, NUM-bers에 힘을 주세요.","Please check the numbers again.","숫자를 다시 확인해 줘.","I check the numbers each morning.","나는 매일 아침 숫자를 확인해."],["Then they compare them with the forecast.","그다음 그것들을 예보와 비교합니다.","compare them with","그것들을 ~와 비교하다","com-PARE them with를 이어 말하고 PARE에 힘을 주세요.","Compare them with last year.","작년과 비교해 봐.","We compare them with others.","우리는 그것들을 다른 것과 비교해."],["They learn that weather is hard to guess.","그들은 날씨를 맞히기 어렵다는 것을 배웁니다.","hard to guess","맞히기 어려운","hard to는 /하투/처럼 이어 말하고 GUESS에 힘을 주세요.","His plan is hard to guess.","그의 계획은 짐작하기 어려워.","The answer is hard to guess.","정답은 맞히기 어려워."]],"2":[["Students at a middle school built a small weather station on the roof.","중학교 학생들이 옥상에 작은 기상 관측소를 만들었습니다.","on the roof","옥상에","on the roof를 /온더루프/처럼 이어 말하고 ROOF에 힘을 주세요.","The cat is on the roof.","고양이가 지붕 위에 있어.","We put solar panels on the roof.","우리는 지붕에 태양광 패널을 달았어."],["The station measures wind speed, rain, and temperature all day long.","관측소는 하루 종일 풍속과 비, 기온을 잽니다.","all day long","하루 종일","all day long을 /올데이롱/처럼 이어 말하고 LONG을 길게 말해요.","It rained all day long.","하루 종일 비가 왔어.","She worked all day long.","그녀는 하루 종일 일했어."],["Every morning, the students check the numbers and write them in a notebook.","매일 아침 학생들은 숫자를 확인해 공책에 적습니다.","in a notebook","공책에","in a는 /이너/처럼 붙이고 NOTE-book에 힘을 주세요.","I keep notes in a notebook.","나는 공책에 메모를 해.","Write the words in a notebook.","단어를 공책에 적어."],["Then they compare their results with the forecast from the weather service.","그다음 자기들의 결과를 기상청 예보와 비교합니다.","the forecast","예보","the FORE-cast처럼 FORE에 힘을 주세요.","I checked the forecast.","나는 예보를 확인했어.","The forecast says rain.","예보에는 비가 온대."],["They have learned that weather can be hard to predict, even with good tools.","그들은 좋은 도구가 있어도 날씨를 예측하기 어려울 수 있다는 것을 배웠습니다.","even with","~가 있어도","even with를 /이븐위드/처럼 붙이고 E-ven에 힘을 주세요.","Even with a map, I got lost.","지도가 있어도 나는 길을 잃었어.","Even with help, it is hard.","도움이 있어도 어려워."]],"3":[["A group of middle school students has built a small weather station on the roof of their science building.","중학생 한 무리가 과학관 옥상에 작은 기상 관측소를 만들었습니다.","on the roof of","~의 옥상에","on the roof of를 /온더루퍼브/처럼 이어 말하고 ROOF에 힘을 주세요.","A flag flies on the roof of the school.","학교 지붕 위에 깃발이 날려.","Birds sat on the roof of the barn.","새들이 헛간 지붕에 앉아 있었어."],["Throughout the day, the station records wind speed, rainfall, and temperature, and sends the information to a computer.","관측소는 하루 내내 풍속과 강수량, 기온을 기록해 정보를 컴퓨터로 보냅니다.","records wind speed","풍속을 기록하다","re-CORDS wind speed를 이어 말하고 CORDS와 SPEED에 힘을 줘요.","The device records wind speed.","그 기기는 풍속을 기록해.","This tool records wind speed and heat.","이 도구는 풍속과 열을 기록해."],["Each morning, the students review the numbers carefully and record anything unusual in a shared notebook.","매일 아침 학생들은 숫자를 꼼꼼히 살피고 특이한 점을 공용 공책에 기록합니다.","anything unusual","특이한 것","any-thing un-U-su-al처럼 U에 힘을 주세요.","Did you notice anything unusual?","특이한 점을 눈치챘어?","Tell me if you see anything unusual.","특이한 게 보이면 말해 줘."],["They then compare their findings with the official forecast to see how close the two sets of numbers are.","그다음 자기들이 알아낸 내용을 공식 예보와 비교해 두 숫자 묶음이 얼마나 가까운지 봅니다.","compare their findings with","자기들이 알아낸 것을 ~와 비교하다","com-PARE their FIND-ings with를 한 흐름으로 말해요.","Students compare their findings with the book.","학생들은 알아낸 것을 책과 비교해.","Teams compare their findings with older reports.","팀들은 알아낸 것을 예전 보고서와 비교해."],["Through this project, the students have discovered that weather can be very difficult to predict, even with modern tools.","이 활동을 통해 학생들은 현대적인 도구가 있어도 날씨를 예측하기가 매우 어려울 수 있다는 것을 알게 되었습니다.","very difficult to predict","예측하기 매우 어려운","DIF-fi-cult to pre-DICT처럼 DIF와 DICT에 힘을 줘요.","Prices can be very difficult to predict.","가격은 예측하기 매우 어려울 수 있어.","The future is very difficult to predict.","미래는 예측하기 매우 어려워."]]}}},"localPacks":{"routine":{"category":"daily","title":"Wikibooks phrase bank","sourceKey":"wikibooks","description":"Wikibooks의 짧은 회화 표현을 바탕으로 만든 구어체 쉐도잉 팩입니다.","url":"https://en.wikibooks.org/wiki/English_in_Use/Conversation_Pieces","levels":{"1":[["Sorry to interrupt.","방해해서 미안해.","sorry to interrupt","말을 끊을 때 쓰는 표현","sorry to는 부드럽게 흘리고 INTERRUPT에 힘을 주세요.","say","사과 표현","쉬움"],["Sounds great.","좋아 보여 / 좋네.","sounds great","상대 말에 긍정적으로 반응하기","sounds의 끝 /z/를 살리고 GREAT를 짧게 닫아요.","sound","반응 표현","쉬움"],["No problem.","괜찮아 / 문제없어.","no problem","감사나 사과에 가볍게 답하기","NO와 PROB-lem 두 박자로 말해요.","say","응답 표현","쉬움"],["See you later.","나중에 봐.","see you later","헤어질 때 쓰는 표현","see you는 /씨유/처럼 붙이고 LATER에 힘을 주세요.","see","작별 표현","쉬움"]],"2":[["You've got to be kidding me.","농담이지? / 말도 안 돼.","got to be kidding me","놀람을 자연스럽게 표현하기","got to는 /가러/처럼 약해지고 KIDDING에 힘을 주세요.","get","놀람 표현","적당함"],["I'm sorry, I didn't catch that.","미안해요, 못 알아들었어요.","didn't catch that","다시 말해 달라고 하기","didn't은 짧게, CATCH THAT을 붙여요.","catch","전화·대화 표현","적당함"],["Could you repeat that, please?","다시 한 번 말해주시겠어요?","repeat that please","정중하게 반복 요청하기","repeat that을 한 덩어리로 말하고 please는 낮게 마무리해요.","ask","요청 표현","적당함"],["That's the way it goes.","사는 게 그렇지 뭐.","the way it goes","어쩔 수 없다는 반응","way it은 /웨이잇/처럼 붙고 GOES를 살려요.","go","반응 표현","적당함"]],"3":[["I'm afraid I have to disagree.","유감이지만 동의하기 어려워요.","I'm afraid I have to","조심스럽게 반대 의견 말하기","I'm afraid I를 낮게 흘리고 DISAGREE에 힘을 주세요.","have","완곡 표현","어려움"],["Can you ask him to call me back?","그에게 다시 전화해 달라고 해줄래요?","call me back","다시 전화하다","call me를 붙이고 BACK을 짧게 닫아요.","call","전화 표현","적당함"],["I don't believe it for a second.","난 그걸 전혀 믿지 않아.","don't believe it","강하게 믿지 않기","don't는 짧게, believe it을 부드럽게 붙여요.","believe","놀람·반응 표현","어려움"],["It was just one of those things.","그냥 그런 일 중 하나였어.","one of those things","그럴 수도 있는 일","one of는 /워너브/처럼 줄이고 THINGS를 살려요.","be","담담한 반응","어려움"]]}},"coreverbs":{"category":"verbs","title":"CC0 core verb builder","sourceKey":"commonvoice","description":"Common Voice식 짧은 문장 원칙에 맞춰 기본동사를 반복하는 쉐도잉 팩입니다.","url":"https://commonvoice.mozilla.org/","levels":{"1":[["Give me a call when you get home.","집에 도착하면 전화해.","give me a call","전화하다","give me a를 빠르게 붙이고 CALL에 힘을 주세요.","give","기본동사 + 명사","쉬움"],["This time works better for me.","이 시간이 나한테 더 좋아.","works better for me","나에게 더 잘 맞다","works‿better‿for‿me를 끊지 않아요.","work","맞다/효과 있다","쉬움"],["Let me check my calendar.","내 일정 좀 확인해볼게.","let me check","확인해볼게","let me는 /레미/처럼 자연스럽게 줄어요.","let","허락/제안","쉬움"],["I had a quick chat with him.","그와 잠깐 이야기했어.","had a quick chat","잠깐 대화하다","had a는 약하게, QUICK CHAT에 박자를 줘요.","have","경험/행동","쉬움"]],"2":[["Your English skills can give you an edge.","영어 실력이 너에게 강점을 줄 수 있어.","give you an edge","강점을 주다","give you an은 빠르게 이어지고 EDGE를 살려요.","give","효과 주기","적당함"],["Tuesday works better for me than Monday.","월요일보다 화요일이 나에게 더 좋아.","works better for me","나에게 더 잘 맞다","works와 better 사이를 너무 끊지 마세요.","work","일정이 맞다","적당함"],["It takes time to get used to it.","그것에 익숙해지는 데 시간이 걸려.","takes time to get used to","~에 익숙해지는 데 시간이 걸리다","takes time to를 한 덩어리로 먼저 잡아요.","take","시간 소요","적당함"],["I need to make this sound more natural.","이걸 더 자연스럽게 들리게 만들어야 해.","make this sound","~하게 들리게 만들다","make this sound를 한 박자로 묶어요.","make","결과 만들기","적당함"]],"3":[["She has seen a lot, so she handles pressure well.","그녀는 많은 일을 겪어서 압박을 잘 다뤄.","has seen a lot","많은 일을 겪었다","has seen a는 부드럽게, LOT에 힘을 주세요.","see","경험하다","어려움"],["I want to get more comfortable speaking English.","영어로 말하는 게 더 편해지고 싶어.","get more comfortable","더 편해지다","get more를 붙이고 COMFORTABLE을 길게 가져가요.","get","상태 변화","적당함"],["Let's keep this conversation simple and practical.","이 대화를 단순하고 실용적으로 유지하자.","keep this conversation simple","대화를 단순하게 유지하다","keep this conversation을 덩어리로 잡아요.","keep","상태 유지","적당함"],["That explanation makes the idea easier to use.","그 설명은 그 아이디어를 쓰기 쉽게 만들어.","makes the idea easier","아이디어를 더 쉽게 만들다","makes the idea는 빠르게, EASIER에 힘을 주세요.","make","결과 만들기","어려움"]]}},"speed":{"category":"listening","title":"Open-ESL daily situations","sourceKey":"openesl","description":"Open-ESL처럼 수업 재사용이 쉬운 상황형 대화를 짧은 쉐도잉 문장으로 정리합니다.","url":"https://www.open-esl.org/TermsOfUse.php","levels":{"1":[["Listen first, then check the sentence.","먼저 듣고 나서 문장을 확인해.","listen first","먼저 듣다","listen의 첫 박자를 살리고 first를 짧게 닫아요.","listen","입력 순서","쉬움"],["Read from the front to the end.","앞에서 끝까지 읽어.","from the front to the end","앞에서 끝까지","from the는 약하게, FRONT와 END에 힘을 줘요.","go","처리 방향","쉬움"],["Try it three times before translating.","번역하기 전에 세 번 시도해.","before translating","번역하기 전에","before는 약하게, TRANSLATING에 박자를 주세요.","try","훈련 규칙","쉬움"]],"2":[["Don't translate every sentence in your head.","모든 문장을 머릿속에서 번역하지 마.","in your head","머릿속에서","in your는 /이녀/처럼 붙고 HEAD를 살려요.","keep","처리 습관","적당함"],["Give your brain time to catch the rhythm.","뇌가 리듬을 잡을 시간을 줘.","give your brain time","시간을 주다","give your brain을 빠르게 한 덩어리로 말해요.","give","훈련 태도","적당함"],["If it feels too hard, choose an easier clip.","너무 어렵게 느껴지면 더 쉬운 클립을 골라.","feels too hard","너무 어렵게 느껴지다","feels too를 붙이고 HARD를 눌러요.","feel","난이도 판단","적당함"]],"3":[["Your listening speed improves when reading speed improves.","읽는 속도가 오르면 듣기 속도도 좋아져.","listening speed improves","듣기 속도가 향상되다","listening speed를 묶고 improves를 부드럽게 올려요.","improve","훈련 원리","어려움"],["The goal is to understand the sentence as it comes.","목표는 문장이 오는 그대로 이해하는 거야.","as it comes","오는 그대로","as it을 약하게 붙이고 COMES를 살려요.","get","순서대로 이해","어려움"],["Short clips are better than long videos for focused practice.","집중 훈련에는 긴 영상보다 짧은 클립이 더 좋아.","better than long videos","긴 영상보다 더 좋다","better than은 /베러댄/처럼 흘리고 LONG VIDEOS를 살려요.","work","자료 선택","적당함"]]}}}};
+const TODAY = '2026-11-08';
+const CAT = { news: '시사', economy: '경제', sport: '스포츠', health: '건강·의학', science: '과학·기술', daily: '일상 회화', verbs: '기본동사', listening: '듣기 속도' };
+const STEPS = ['듣기', '확인', '소리', '말하기'];
+
+const LESSONS = {};
+for (const [id, l] of Object.entries(RAW.ECHO_NEWS_LESSONS)) {
+  LESSONS[id] = { id, title: l.title, category: l.category, kind: 'news', source: 'Echo 자체 제작', audio: null,
+    levels: Object.fromEntries([1, 2, 3].map((lv) => [lv, l.levels[lv].map(([sentence, korean, phrase, meaning, sound, e1, e1k, e2, e2k]) => ({ sentence, korean, phrase, meaning, sound, examples: [[e1, e1k], [e2, e2k]] }))])) };
+}
+LESSONS['bundled:biodegradable-tampons'] = { id: 'bundled:biodegradable-tampons', title: 'Biodegradable alternatives', category: 'science', kind: 'news', source: 'News in Levels 기사',
+  audio: Object.fromEntries([1, 2, 3].map((lv) => [lv, { duration: RAW.levels[lv].duration, url: RAW.levels[lv].url }])),
+  levels: Object.fromEntries([1, 2, 3].map((lv) => [lv, RAW.levels[lv].lessons])) };
+const PACK_NAMES = { routine: '자주 쓰는 회화 표현', coreverbs: '기본동사로 말하기', speed: '듣기 속도 올리기' };
+for (const [id, p] of Object.entries(RAW.localPacks)) {
+  LESSONS['pack:' + id] = { id: 'pack:' + id, title: PACK_NAMES[id], titleKo: true, category: p.category, kind: 'daily', source: p.title.replace('CC0 core verb builder', 'CC0 core verbs'), audio: null,
+    levels: Object.fromEntries([1, 2, 3].map((lv) => [lv, p.levels[lv].map(([sentence, korean, phrase, meaning, sound]) => ({ sentence, korean, phrase, meaning, sound, examples: [] }))])) };
+}
+
+/* The learner's record (sample). Every count on the screens is computed from these rows. */
+function sampleRecord() {
+  return {
+    name: '지윤', level: 2, goal: 3, rate: 0.9, voice: '', repeat: 2,
+    current: { lesson: 'bundled:city-bike-lanes', level: 2, idx: 2 },
+    // finished sentences, one row per sentence; missed = the words the learner marked after speaking
+    log: [
+      { day: '2026-11-02', lesson: 'bundled:school-lunch-garden', level: 1, idx: 0, missed: ['started'], tag: '-ed 끝소리' },
+      { day: '2026-11-02', lesson: 'bundled:school-lunch-garden', level: 1, idx: 1, missed: ['vegetables'], tag: '강세 위치' },
+      { day: '2026-11-02', lesson: 'bundled:school-lunch-garden', level: 1, idx: 2, missed: ['them'], tag: 'th 소리' },
+      { day: '2026-11-02', lesson: 'bundled:school-lunch-garden', level: 1, idx: 3, missed: [] },
+      { day: '2026-11-04', lesson: 'bundled:school-lunch-garden', level: 1, idx: 4, missed: ['want', 'to'], tag: '약하게 말하는 to' },
+      { day: '2026-11-04', lesson: 'bundled:city-bike-lanes', level: 1, idx: 0, missed: [] },
+      { day: '2026-11-04', lesson: 'bundled:city-bike-lanes', level: 1, idx: 1, missed: ['place', 'to'], tag: '약하게 말하는 to' },
+      { day: '2026-11-05', lesson: 'bundled:city-bike-lanes', level: 1, idx: 2, missed: ['stop', 'by'], tag: '자음끼리 잇기' },
+      { day: '2026-11-05', lesson: 'bundled:city-bike-lanes', level: 1, idx: 3, missed: ['plans', 'to'], tag: '약하게 말하는 to' },
+      { day: '2026-11-05', lesson: 'bundled:city-bike-lanes', level: 1, idx: 4, missed: [] },
+      { day: '2026-11-06', lesson: 'bundled:city-bike-lanes', level: 2, idx: 0, missed: ['set', 'of'], tag: '약하게 말하는 of' },
+      { day: '2026-11-07', lesson: 'bundled:city-bike-lanes', level: 2, idx: 1, missed: ['place', 'to', 'from'], tag: '약하게 말하는 to' },
+    ],
+    // steps done on sentences not yet finished (0-3); finished sentences count as 4
+    partial: { 'bundled:city-bike-lanes|2|2': 2 },
+    // the review deck: one card per chunk; events in date order (miss, ok, again)
+    deck: [
+      { lesson: 'bundled:school-lunch-garden', level: 1, idx: 0, events: [['2026-11-02', 'miss'], ['2026-11-03', 'ok']] },
+      { lesson: 'bundled:school-lunch-garden', level: 1, idx: 1, events: [['2026-11-02', 'miss'], ['2026-11-03', 'ok'], ['2026-11-06', 'ok']] },
+      { lesson: 'bundled:school-lunch-garden', level: 1, idx: 2, events: [['2026-11-02', 'miss'], ['2026-11-03', 'again']] },
+      { lesson: 'bundled:school-lunch-garden', level: 1, idx: 3, events: [['2026-10-26', 'add'], ['2026-10-27', 'ok'], ['2026-10-30', 'ok'], ['2026-11-06', 'ok']] },
+      { lesson: 'bundled:school-lunch-garden', level: 1, idx: 4, events: [['2026-11-04', 'miss'], ['2026-11-05', 'ok']] },
+      { lesson: 'bundled:city-bike-lanes', level: 1, idx: 1, events: [['2026-11-04', 'miss'], ['2026-11-07', 'miss']] },
+      { lesson: 'bundled:city-bike-lanes', level: 1, idx: 2, events: [['2026-11-05', 'miss'], ['2026-11-06', 'ok']] },
+      { lesson: 'bundled:city-bike-lanes', level: 1, idx: 3, events: [['2026-11-05', 'miss'], ['2026-11-06', 'ok']] },
+      { lesson: 'bundled:city-bike-lanes', level: 2, idx: 0, events: [['2026-11-06', 'miss']] },
+      { word: 'nearby', meaning: '근처의, 가까이에', lesson: 'bundled:city-bike-lanes', level: 2, idx: 2, events: [['2026-11-07', 'add']] },
+    ],
+  };
+}
+let S;
+function load() { try { const raw = localStorage.getItem('echo-taste-sample'); S = raw ? JSON.parse(raw) : sampleRecord(); } catch { S = sampleRecord(); } }
+function save() { try { localStorage.setItem('echo-taste-sample', JSON.stringify(S)); } catch {} }
+load();
+
+/* ---------- derived values ---------- */
+const DAY = 86400000;
+const d = (s) => new Date(s + 'T00:00:00');
+const iso = (t) => new Date(t).toISOString().slice(0, 10);
+const addDays = (s, n) => iso(d(s).getTime() + n * DAY + 12 * 3600000);
+const diffDays = (a, b) => Math.round((d(a) - d(b)) / DAY);
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const md = (s) => `${d(s).getMonth() + 1}월 ${d(s).getDate()}일`;
+const rows = (lesson, level) => LESSONS[lesson].levels[level];
+const key = (l, lv, i) => `${l}|${lv}|${i}`;
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const titleOf = (l) => LESSONS[l].title;
+const T = (l) => LESSONS[l].titleKo ? esc(titleOf(l)) : `<span lang="en">${esc(titleOf(l))}</span>`;
+
+function stepsDone(l, lv, i) {
+  if (S.log.some((r) => r.lesson === l && r.level === lv && r.idx === i)) return 4;
+  return S.partial[key(l, lv, i)] || 0;
+}
+function lessonDone(l) { let n = 0, total = 0; for (const lv of [1, 2, 3]) rows(l, lv).forEach((_, i) => { total++; if (stepsDone(l, lv, i) === 4) n++; }); return { n, total }; }
+const INTERVALS = [3, 7, 14];
+function card(c) {
+  const row = rows(c.lesson, c.level)[c.idx];
+  let streak = 0, last = null, misses = 0;
+  for (const [day, kind] of c.events) { last = day; if (kind === 'ok') streak++; else { streak = 0; if (kind === 'miss') misses++; } }
+  const due = streak === 0 ? addDays(last, 1) : addDays(last, INTERVALS[Math.min(streak, 3) - 1]);
+  return { ...c, chunk: c.word || row.phrase, meaning: c.meaning || row.meaning, row, misses, streak, due, mastered: streak >= 3, late: diffDays(TODAY, due) };
+}
+const deck = () => S.deck.map(card);
+const dueCards = () => deck().filter((c) => !c.mastered && c.due <= TODAY).sort((a, b) => a.due.localeCompare(b.due));
+function week() {
+  const monday = addDays(TODAY, -((d(TODAY).getDay() + 6) % 7));
+  const days = [...Array(7)].map((_, i) => addDays(monday, i));
+  const counts = days.map((day) => S.log.filter((r) => r.day === day).length);
+  return { days, counts, total: counts.reduce((a, b) => a + b, 0) };
+}
+function streak() {
+  const set = new Set(S.log.map((r) => r.day)); let n = 0;
+  let day = set.has(TODAY) ? TODAY : addDays(TODAY, -1);
+  while (set.has(day)) { n++; day = addDays(day, -1); }
+  return { n, today: set.has(TODAY) };
+}
+function soundTags() {
+  const m = new Map(); for (const r of S.log) if (r.tag) m.set(r.tag, (m.get(r.tag) || 0) + 1);
+  return [...m].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
+}
+function nextStep(l, lv, i) { const s = stepsDone(l, lv, i); return s >= 4 ? null : s; }
+function firstOpen(l, lv) { const r = rows(l, lv); for (let i = 0; i < r.length; i++) if (stepsDone(l, lv, i) < 4) return i; return 0; }
+const wordsOf = (s) => s.split(/\s+/).filter(Boolean);
+const clean = (w) => w.toLowerCase().replace(/[^a-z'’-]/g, '').replace('’', "'");
+
+// figures that must agree
+(function checks() {
+  const w = week();
+  console.assert(w.counts.reduce((a, b) => a + b, 0) === w.total, 'week bars sum to the week total');
+  console.assert(lessonDone('bundled:city-bike-lanes').n === S.log.filter((r) => r.lesson === 'bundled:city-bike-lanes').length, 'ladder matches the log');
+  console.assert(soundTags().reduce((a, t) => a + t.value, 0) === S.log.filter((r) => r.tag).length, 'sound tags sum to the tagged rows');
+})();
+
+/* ---------- a small dictionary for the words in the lessons (sample; the real app uses its dictionary popup) ---------- */
+const DICT = { small: '작은', city: '도시', opened: '열었다 (open의 과거)', open: '열다', opens: '연다', new: '새로운', bike: '자전거', lanes: '차선, 길 (lane의 복수)', lane: '차선, 길', riders: '타는 사람들', have: '가지고 있다', safe: '안전한', place: '곳, 장소', ride: '타다', more: '더 많은', people: '사람들', stop: '멈추다, 들르다', shops: '가게들', plans: '계획하다, 계획', plan: '계획하다', add: '더하다, 늘리다', many: '많은', hope: '바라다', quieter: '더 조용한', streets: '거리들', set: '한 벌, 세트', week: '주', now: '이제', travel: '다니다, 이동하다', away: '떨어져', cars: '자동차들', shop: '가게', owners: '주인들', nearby: '근처의, 가까이에', say: '말하다', stopping: '들르는 중 (stop)', each: '각각의', day: '날', leaders: '지도자들', coming: '다가오는', year: '해, 년', residents: '주민들', streets_: '', become: '~이 되다', safer: '더 안전한', after: '~ 뒤에', months: '몇 달', construction: '공사', network: '연결망', protected: '보호된', across: '가로질러', town: '도시, 마을', without: '~ 없이', having: '(have) ~해야 하는 것', share: '함께 쓰다', road: '도로', fast: '빠른', traffic: '교통, 차량', report: '전하다, 보고하다', growing: '늘어나는', number: '수', visitors: '방문객', way: '길', home: '집', announced: '발표했다', intend: '~할 작정이다', extend: '넓히다, 늘리다', neighborhoods: '동네들', next: '다음의', hopeful: '기대하는', fewer: '더 적은', everyone: '모든 사람', students: '학생들', started: '시작했다', garden: '텃밭, 정원', school: '학교', grow: '기르다', fresh: '신선한', vegetables: '채소', herbs: '허브', cooks: '요리사들', use: '쓰다', lunch: '점심', teachers: '교사들', learn: '배우다', food: '음식', other: '다른', schools: '학교들', want: '원하다', try: '해 보다' };
+const FUNC = new Set(['a', 'an', 'the', 'to', 'of', 'for', 'in', 'on', 'at', 'by', 'and', 'that', 'is', 'are', 'will', 'with', 'from', 'they', 'it', 'them', 'can', 'has', 'their', 'this', 'be', 'if', 'as', 'about', 'than', 'we', 'i', 'you']);
+
+/* ---------- speech: the browser's own voices (works offline in most browsers) ---------- */
+const canSpeak = 'speechSynthesis' in window;
+function voice() { if (!canSpeak) return null; const vs = speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang)); return vs.find((v) => v.name === S.voice) || vs.find((v) => /en-US/i.test(v.lang)) || vs[0] || null; }
+function speak(text, rate = S.rate, onend) {
+  if (!canSpeak) { onend && onend(); return false; }
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate; const v = voice(); if (v) u.voice = v;
+  if (onend) u.onend = onend; speechSynthesis.speak(u); return true;
+}
+const noVoice = `<p class="notice">이 브라우저는 음성 합성을 지원하지 않아요. 문장을 소리 내어 읽고 다음 단계로 넘어가세요.</p>`;
+const icon = { play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg>', slow: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>', mic: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="2" width="4" height="8" rx="2"/><path d="M3.5 8a4.5 4.5 0 0 0 9 0M8 12.5V14"/></svg>', check: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg>', left: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>', right: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>' };
+
+/* ---------- shell ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const NAMES = { home: '오늘', learn: '학습', review: '복습', practice: '연습 도구', vocab: '단어장', lessons: '레슨 고르기', prefs: '설정' };
+function route() {
+  const [view, sub] = (location.hash.slice(1) || 'home').split('-');
+  const v = NAMES[view] ? view : 'home';
+  document.querySelectorAll('[data-view]').forEach((el) => { el.hidden = el.dataset.view !== v; if (!el.hidden) el.parentNode.prepend(el); });
+  document.querySelectorAll('.nav-item[data-route]').forEach((a) => { if (a.dataset.route === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('#topName').textContent = NAMES[v]; $('#topAction').hidden = v === 'learn';
+  closeMenu(); hidePop(); if (canSpeak) speechSynthesis.cancel(); stopShadow();
+  ({ home: renderHome, learn: renderLearn, review: renderReview, practice: () => renderPractice(sub), vocab: renderVocab, lessons: renderLessons, prefs: () => renderSettings(sub) })[v]();
+  renderShell();
+  window.scrollTo(0, 0);
+}
+function renderShell() {
+  const c = S.current, l = LESSONS[c.lesson];
+  $('#scopeTitle').textContent = l.title; $('#scopeTitle').lang = l.titleKo ? 'ko' : 'en';
+  $('#scopeMeta').textContent = `${CAT[l.category]} · Level ${c.level}`;
+  const due = dueCards().length; $('#navDue').textContent = due ? due : '';
+  $('#navDue').setAttribute('aria-label', `복습할 덩어리 ${due}개`);
+  $('#userName').textContent = S.name || '이름 없음'; $('#avatar').textContent = (S.name || '?').slice(0, 1);
+  $('#userMeta').textContent = `Level ${S.level}에서 학습 중`;
+}
+const menuBtn = $('#menuOpen');
+function closeMenu() { $('#sidebar').classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }
+menuBtn.addEventListener('click', () => { $('#sidebar').classList.add('open'); menuBtn.setAttribute('aria-expanded', 'true'); $('#menuClose').focus(); });
+$('#menuClose').addEventListener('click', () => { closeMenu(); menuBtn.focus(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeMenu(); hidePop(); } });
+function go(lesson, level, idx) { S.current = { lesson, level, idx }; save(); if (location.hash === '#learn') route(); else location.hash = '#learn'; }
+
+/* ---------- 오늘 ---------- */
+function renderHome() {
+  const c = S.current, l = LESSONS[c.lesson], due = dueCards(), w = week(), st = streak(), tags = soundTags(), all = deck();
+  const todayN = S.log.filter((r) => r.day === TODAY).length, ns = nextStep(c.lesson, c.level, c.idx);
+  const dateLine = `${md(TODAY)} ${WD[d(TODAY).getDay()]}요일`;
+  $('#homeTitle').textContent = ns == null ? `이 장면은 끝냈어요. 다음 문장을 골라 보세요` : `오늘은 장면 ${c.idx + 1}의 ${STEPS[ns]} 단계부터`;
+  const oldest = due[0];
+  $('#homeSub').textContent = due.length
+    ? `${dateLine} · 복습할 덩어리 ${due.length}개, 가장 오래된 것은 ${oldest.late}일 지났어요`
+    : `${dateLine} · 오늘 복습할 덩어리는 없어요`;
+  // tiles
+  $('#kStreak').innerHTML = `${st.n}<small>일</small>`;
+  $('#kStreakCap').textContent = st.today ? '오늘도 이어 갔어요' : st.n ? `오늘 한 문장을 끝내면 ${st.n + 1}일` : '오늘 한 문장을 끝내면 1일';
+  $('#kGoal').innerHTML = `${todayN}<small>/ ${S.goal}문장</small>`;
+  $('#kGoalCap').textContent = todayN >= S.goal ? '오늘 목표를 채웠어요' : `${S.goal - todayN}문장 남았어요`;
+  $('#kWeek').innerHTML = `${w.total}<small>문장</small>`;
+  $('#kWeekCap').textContent = `하루 목표대로면 ${S.goal * 7}문장`;
+  $('#kVocab').innerHTML = `${all.length}<small>개</small>`;
+  $('#kVocabCap').textContent = `익힘 ${all.filter((x) => x.mastered).length}개 · 연습 중 ${all.filter((x) => !x.mastered).length}개`;
+  // ladder
+  const done = lessonDone(c.lesson);
+  $('#ladderTitle').textContent = l.title; $('#ladderTitle').lang = l.titleKo ? 'ko' : 'en';
+  $('#ladderMeta').textContent = `${CAT[l.category]} · ${l.source} · ${done.total}문장 중 ${done.n}문장 끝냄`;
+  $('#continueBtn').textContent = ns == null ? '레슨 고르기' : `장면 ${c.idx + 1} 이어서 하기`;
+  $('#continueBtn').href = ns == null ? '#lessons' : '#learn';
+  $('#topAction').textContent = ns == null ? '레슨 고르기' : '이어서 하기'; $('#topAction').href = $('#continueBtn').href;
+  const n = Math.max(...[1, 2, 3].map((lv) => rows(c.lesson, lv).length));
+  let h = `<div class="lh" role="columnheader">장면 <span class="meta">(Level 1 문장)</span></div>` + [1, 2, 3].map((lv) => `<div class="lh c" role="columnheader">Level ${lv}</div>`).join('');
+  for (let i = 0; i < n; i++) {
+    const base = rows(c.lesson, 1)[i];
+    h += `<div class="scene" role="rowheader"><span class="no">${i + 1}</span><span class="txt" lang="en" title="${esc(base ? base.sentence : '')}">${base ? esc(base.sentence) : '—'}</span></div>`;
+    for (const lv of [1, 2, 3]) {
+      if (!rows(c.lesson, lv)[i]) { h += `<div class="cellwrap"><span class="meta" style="padding-left:10px">—</span></div>`; continue; }
+      const s = stepsDone(c.lesson, lv, i), now = c.level === lv && c.idx === i && s < 4;
+      const label = s === 4 ? '끝냄' : now ? `지금 · ${STEPS[s]}` : s ? `${s}/4 단계` : '아직';
+      h += `<div class="cellwrap"><button type="button" class="cell${s === 4 ? ' done' : ''}${now ? ' now' : ''}" data-go="${lv}|${i}" aria-label="장면 ${i + 1} Level ${lv}: ${label}"><span class="marks">${[0, 1, 2, 3].map((k) => `<i class="${k < s ? 'on' : ''}"></i>`).join('')}</span><span class="state">${label}</span></button></div>`;
+    }
+  }
+  $('#ladder').innerHTML = h;
+  $('#ladder').querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { const [lv, i] = b.dataset.go.split('|').map(Number); go(c.lesson, lv, i); }));
+  // due list
+  $('#dueCount').textContent = due.length; $('#dueCount').className = 'pill num' + (due.length ? ' hue' : '');
+  $('#dueMeta').textContent = due.length ? `잊기 전에 다시 말해요` : '다음 복습은 ' + nextDueText();
+  $('#dueList').innerHTML = due.length ? due.slice(0, 4).map((x) => `<button type="button" class="rowcard" data-r="${S.deck.indexOf(S.deck.find((y) => card(y).chunk === x.chunk))}"><span style="min-width:0"><b lang="en">${esc(x.chunk)}</b><span class="meta">${esc(x.meaning)}</span></span><span class="when${x.late > 0 ? ' late' : ''}">${x.late > 0 ? `${x.late}일 지남` : '오늘'}</span></button>`).join('') + (due.length > 4 ? `<p class="meta" style="padding:4px 2px 0">외 ${due.length - 4}개</p>` : '')
+    : `<div class="empty">오늘 복습은 끝났어요</div>`;
+  $('#dueList').querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', () => { reviewSel = +b.dataset.r; location.hash = '#review'; }));
+  $('#dueStart').toggleAttribute('hidden', !due.length);
+  // week
+  $('#weekMeta').textContent = `끝낸 문장 ${w.total}개 · 공부한 날 ${w.counts.filter(Boolean).length}일`;
+  $('#weekRange').textContent = `${md(w.days[0])} – ${md(w.days[6])}`;
+  Charts.bars($('#weekChart'), { labels: w.days.map((x) => WD[d(x).getDay()]), xAt: [0, 1, 2, 3, 4, 5, 6], values: w.counts, height: 180, reference: { value: S.goal, label: `하루 목표 ${S.goal}` }, format: (v) => `${v}문장`, tickFormat: (v) => String(v), radius: 8 });
+  // sounds
+  $('#soundMeta').textContent = tags.length ? `끝낸 ${S.log.length}문장에서 놓친 소리를 모았어요` : '아직 놓친 소리가 없어요';
+  if (tags.length) Charts.barList($('#soundList'), tags.slice(0, 5), { thin: true, colour: 'var(--hue)', format: (v) => `${v}회` }); else $('#soundList').innerHTML = `<div class="empty">말하기 단계에서 놓친 단어를 표시하면 여기에 모여요</div>`;
+}
+function nextDueText() { const up = deck().filter((c) => !c.mastered && c.due > TODAY).sort((a, b) => a.due.localeCompare(b.due))[0]; return up ? `${md(up.due)}` : '없어요'; }
+
+/* ---------- 학습 ---------- */
+let viewStep = null, missedPick = new Set(), recUrl = null, recorder = null;
+function renderLearn() {
+  const c = S.current, l = LESSONS[c.lesson], r = rows(c.lesson, c.level), item = r[c.idx], s = stepsDone(c.lesson, c.level, c.idx);
+  if (viewStep == null || viewStep > Math.min(s, 3)) viewStep = Math.min(s, 3);
+  $('#learnCrumb').textContent = l.title; $('#learnCrumb').lang = l.titleKo ? 'ko' : 'en';
+  $('#learnTitle').textContent = `장면 ${c.idx + 1} · Level ${c.level}`;
+  $('#learnSub').textContent = s === 4 ? `${r.length}문장 중 ${c.idx + 1}번째 · 끝낸 문장이에요. 다시 연습해도 기록은 그대로예요` : `${r.length}문장 중 ${c.idx + 1}번째 · ${STEPS[s]} 단계 차례`;
+  $('#levelSeg').innerHTML = [1, 2, 3].map((lv) => `<button type="button" aria-pressed="${lv === c.level}" data-lv="${lv}">Level ${lv}</button>`).join('');
+  $('#levelSeg').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { const lv = +b.dataset.lv; viewStep = null; go(c.lesson, lv, Math.min(c.idx, rows(c.lesson, lv).length - 1)); }));
+  $('#steps').innerHTML = STEPS.map((name, k) => `<button type="button" role="listitem" data-k="${k}" class="${k < s ? 'done' : ''}" ${k === viewStep ? 'aria-current="step"' : ''} ${k > s ? 'disabled aria-disabled="true"' : ''}>${k < s ? icon.check : ''}${name}</button>`).join('');
+  $('#steps').querySelectorAll('button:not([disabled])').forEach((b) => b.addEventListener('click', () => { viewStep = +b.dataset.k; renderLearn(); }));
+  renderSentence(item); renderStep(item, s);
+  // scene list
+  $('#listMeta').textContent = `Level ${c.level} · ${r.filter((_, i) => stepsDone(c.lesson, c.level, i) === 4).length} / ${r.length}문장 끝냄`;
+  $('#sceneRows').innerHTML = r.map((x, i) => { const k = stepsDone(c.lesson, c.level, i); return `<div class="row" role="button" tabindex="0" data-i="${i}" ${i === c.idx ? 'aria-current="true"' : ''}><span class="meta num" style="width:16px">${i + 1}</span><span class="t" lang="en">${esc(x.sentence)}</span>${k === 4 ? '<span class="pill">끝냄</span>' : i === c.idx ? `<span class="pill hue">${STEPS[k]} 차례</span>` : k ? `<span class="pill">${k}/4 단계</span>` : '<span class="meta">아직</span>'}</div>`; }).join('');
+  $('#sceneRows').querySelectorAll('[data-i]').forEach((el) => { const f = () => { viewStep = null; go(c.lesson, c.level, +el.dataset.i); }; el.addEventListener('click', f); el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }); });
+  // other levels
+  $('#levelsBox').innerHTML = [1, 2, 3].map((lv) => { const x = rows(c.lesson, lv)[c.idx]; if (!x) return `<div class="lvl"><span class="tag">L${lv}</span><span class="meta">이 레벨에는 없는 장면이에요</span></div>`; return `<div class="lvl${lv === c.level ? ' cur' : ''}"><span class="tag">L${lv}</span><span lang="en">${esc(x.sentence)}</span><span class="meta">${wordsOf(x.sentence).length}단어 · 덩어리 <span lang="en">${esc(x.phrase)}</span>${lv !== c.level ? ` · <button class="card-link" type="button" data-lv="${lv}" style="font-size:12px">이 레벨로</button>` : ''}</span></div>`; }).join('');
+  $('#levelsBox').querySelectorAll('[data-lv]').forEach((b) => b.addEventListener('click', () => { viewStep = null; go(c.lesson, +b.dataset.lv, c.idx); }));
+  $('#exMeta').innerHTML = `<span lang="en">${esc(item.phrase)}</span> · ${esc(item.meaning)}`;
+  $('#exBox').innerHTML = (item.examples && item.examples.length) ? item.examples.map(([en, ko]) => `<div class="row" style="align-items:flex-start"><button class="btn ghost icon" type="button" data-say="${esc(en)}" aria-label="듣기: ${esc(en)}">${icon.play}</button><span><span lang="en">${esc(en)}</span><span class="meta" style="display:block;margin-top:2px">${esc(ko)}</span></span></div>`).join('') : `<div class="empty">이 팩에는 예문이 없어요</div>`;
+  $('#exBox').querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => speak(b.dataset.say)));
+}
+function chunkRange(sentence, phrase) {
+  const ws = wordsOf(sentence).map(clean), ps = wordsOf(phrase).map(clean);
+  for (let i = 0; i + ps.length <= ws.length; i++) if (ps.every((p, k) => ws[i + k] === p)) return [i, i + ps.length - 1];
+  return [-1, -2];
+}
+function renderSentence(item) {
+  const box = $('#sentenceBox');
+  if (viewStep === 0) {
+    box.innerHTML = `<div class="hidden-cover"><p class="sentence" style="font-size:20px;line-height:28px;color:var(--muted)">먼저 글자 없이 들어요</p><p class="meta">문장은 확인 단계에서 보여요. 들은 대로 속으로 따라 말해 보세요.</p></div>`; return;
+  }
+  const [a, b] = chunkRange(item.sentence, item.phrase), ws = wordsOf(item.sentence);
+  box.innerHTML = `<p class="sentence" lang="en">${ws.map((w, i) => `<button type="button" class="w${i >= a && i <= b ? ' chunk' : ''}${viewStep === 3 && missedPick.has(i) ? ' missed' : ''}" data-i="${i}" ${viewStep === 3 ? `aria-pressed="${missedPick.has(i)}"` : ''}>${esc(w)}</button>`).join(' ')}</p><p class="ko">${esc(item.korean)}</p>`;
+  box.querySelectorAll('.w').forEach((btn) => btn.addEventListener('click', (e) => {
+    const i = +btn.dataset.i;
+    if (viewStep === 3) { missedPick.has(i) ? missedPick.delete(i) : missedPick.add(i); renderSentence(item); updateMissed(item); return; }
+    showPop(btn, clean(ws[i]), item);
+  }));
+}
+function advance(to) {
+  const c = S.current, k = key(c.lesson, c.level, c.idx), s = stepsDone(c.lesson, c.level, c.idx);
+  if (s < 4 && to > s) { S.partial[k] = to; save(); }
+  viewStep = Math.min(to, 3); renderLearn(); renderShell();
+}
+function renderStep(item, s) {
+  const body = $('#stepBody'), c = S.current;
+  const playRow = (extra = '') => `<div class="step-actions"><button class="btn primary" type="button" data-play="1">${icon.play}문장 듣기</button><button class="btn" type="button" data-play="0.7">${icon.slow}느리게 듣기</button>${extra}</div>`;
+  if (viewStep === 0) {
+    body.innerHTML = `${canSpeak ? '' : noVoice}${playRow()}<div class="step-actions"><span class="meta">속도 ${S.rate.toFixed(1)}배 · 설정에서 바꿀 수 있어요</span></div>${s === 0 ? `<div><button class="btn outline" type="button" id="toCheck">들었어요, 문장 보기</button></div>` : ''}`;
+  } else if (viewStep === 1) {
+    body.innerHTML = `<dl class="kv"><dt>덩어리</dt><dd><span lang="en">${esc(item.phrase)}</span> · ${esc(item.meaning)}</dd><dt>단어 뜻</dt><dd class="meta" style="font-size:14px;line-height:20px">모르는 단어를 누르면 뜻이 보여요</dd></dl>${playRow()}${s === 1 ? `<div><button class="btn outline" type="button" id="toSound">뜻을 알았어요, 소리 보기</button></div>` : ''}`;
+  } else if (viewStep === 2) {
+    const stressed = esc(item.sound).replace(/\b([A-Z]{2,}(?:-[A-Za-z]+)*)\b/g, '<b lang="en">$1</b>');
+    body.innerHTML = `<p class="chunk-big" lang="en">${esc(item.phrase)}</p><p class="stress">${stressed}</p><div class="step-actions"><button class="btn primary" type="button" data-say="${esc(item.phrase)}">${icon.play}덩어리만 듣기</button><button class="btn" type="button" data-play="0.7">${icon.slow}문장 느리게</button></div>${s === 2 ? `<div><button class="btn outline" type="button" id="toSpeak">소리를 익혔어요, 말하기</button></div>` : ''}`;
+  } else {
+    const rec = 'MediaRecorder' in window && navigator.mediaDevices;
+    body.innerHTML = `<div class="step-actions"><button class="btn primary" type="button" id="recBtn">${icon.mic}${recorder ? '녹음 멈추기' : '따라 말하며 녹음'}</button><button class="btn" type="button" data-play="1">${icon.play}원래 문장</button><button class="btn" type="button" id="mine" ${recUrl ? '' : 'disabled'}>${icon.play}내 목소리</button><span class="rec-state" id="recState">${recorder ? '<span class="rec-dot"></span>녹음 중' : rec ? '' : '녹음을 쓸 수 없는 브라우저예요. 소리 내어 말해도 돼요'}</span></div>
+      <div><p class="lbl" style="font-weight:500">놓친 단어 표시</p><p class="meta" style="margin-top:2px">원래 문장과 비교해서 흐려진 단어를 위 문장에서 누르세요. 표시한 덩어리는 내일 복습에 나와요.</p></div>
+      <div class="step-actions"><button class="btn outline" type="button" id="finish">${missedPick.size ? `놓친 단어 ${missedPick.size}개 저장하고 끝내기` : '다 말했어요, 끝내기'}</button><span class="meta" id="missedNote"></span></div>`;
+  }
+  body.querySelectorAll('[data-play]').forEach((b) => b.addEventListener('click', () => speak(item.sentence, +b.dataset.play === 1 ? S.rate : 0.7)));
+  body.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => speak(b.dataset.say, 0.8)));
+  const on = (id, f) => { const el = $('#' + id); el && el.addEventListener('click', f); };
+  on('toCheck', () => advance(1)); on('toSound', () => advance(2)); on('toSpeak', () => { missedPick = new Set(); advance(3); });
+  on('recBtn', toggleRec); on('mine', () => { if (recUrl) new Audio(recUrl).play(); });
+  on('finish', () => finishSentence(item));
+}
+function updateMissed() { const f = $('#finish'); if (f) f.textContent = missedPick.size ? `놓친 단어 ${missedPick.size}개 저장하고 끝내기` : '다 말했어요, 끝내기'; }
+async function toggleRec() {
+  if (recorder) { recorder.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const chunks = []; recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = (e) => chunks.push(e.data);
+    recorder.onstop = () => { stream.getTracks().forEach((t) => t.stop()); recUrl = URL.createObjectURL(new Blob(chunks)); recorder = null; renderStep(rows(S.current.lesson, S.current.level)[S.current.idx], stepsDone(S.current.lesson, S.current.level, S.current.idx)); };
+    recorder.start(); renderStep(rows(S.current.lesson, S.current.level)[S.current.idx], 3);
+  } catch { recorder = null; const st = $('#recState'); if (st) st.textContent = '이 화면에서는 마이크를 쓸 수 없어요. 소리 내어 따라 말한 뒤 놓친 단어만 표시하세요'; }
+}
+function finishSentence(item) {
+  const c = { ...S.current }, ws = wordsOf(item.sentence), missed = [...missedPick].sort((a, b) => a - b).map((i) => clean(ws[i]));
+  const already = S.log.some((r) => r.lesson === c.lesson && r.level === c.level && r.idx === c.idx);
+  if (!already) S.log.push({ day: TODAY, lesson: c.lesson, level: c.level, idx: c.idx, missed, tag: missed.length ? (missed.includes('to') ? '약하게 말하는 to' : '그 밖의 소리') : undefined });
+  delete S.partial[key(c.lesson, c.level, c.idx)];
+  if (missed.length) {
+    const ex = S.deck.find((x) => !x.word && x.lesson === c.lesson && x.level === c.level && x.idx === c.idx);
+    if (ex) ex.events.push([TODAY, 'miss']); else S.deck.push({ lesson: c.lesson, level: c.level, idx: c.idx, events: [[TODAY, 'miss']] });
+  }
+  missedPick = new Set(); recUrl = null; viewStep = null;
+  const r = rows(c.lesson, c.level), nxt = r.findIndex((_, i) => stepsDone(c.lesson, c.level, i) < 4);
+  if (nxt >= 0) S.current.idx = nxt;
+  save(); renderLearn(); renderShell();
+  $('#learnSub').textContent = `장면 ${c.idx + 1} 끝냄${missed.length ? ` · 놓친 단어 ${missed.length}개는 내일 복습에 나와요` : ''} · ` + (nxt >= 0 ? `다음 차례: 장면 ${nxt + 1}` : `Level ${c.level} 문장을 모두 끝냈어요`);
+}
+/* dictionary popover */
+const pop = $('#pop'); let popFrom = null;
+function showPop(btn, word, item) {
+  popFrom = btn; const m = DICT[word];
+  const inDeck = S.deck.some((x) => x.word === word);
+  pop.innerHTML = `<p class="word" id="popWord" lang="en">${esc(word)}</p><p>${m ? esc(m) : FUNC.has(word) ? '기능어예요. 덩어리 안에서 짧고 약하게 말해요.' : '샘플 사전에 없는 단어예요.'}</p><p class="meta">이 문장의 덩어리: <span lang="en">${esc(item.phrase)}</span></p><div class="step-actions"><button class="btn" type="button" data-say="${esc(word)}">${icon.play}발음</button>${m ? `<button class="btn outline" type="button" id="addWord" ${inDeck ? 'disabled' : ''}>${inDeck ? '단어장에 있어요' : '단어장에 넣기'}</button>` : ''}</div>`;
+  const r = btn.getBoundingClientRect(); pop.hidden = false;
+  const w = pop.offsetWidth; pop.style.left = Math.max(16, Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - w - 16)) + 'px'; pop.style.top = (window.scrollY + r.bottom + 8) + 'px';
+  pop.querySelector('[data-say]').addEventListener('click', () => speak(word, 0.8));
+  const add = $('#addWord'); add && add.addEventListener('click', () => { const c = S.current; S.deck.push({ word, meaning: m, lesson: c.lesson, level: c.level, idx: c.idx, events: [[TODAY, 'add']] }); save(); add.textContent = '단어장에 넣었어요'; add.disabled = true; renderShell(); });
+  pop.querySelector('button').focus();
+}
+function hidePop() { if (!pop.hidden) { pop.hidden = true; popFrom && popFrom.isConnected && popFrom.focus(); } }
+document.addEventListener('click', (e) => { if (!pop.hidden && !pop.contains(e.target) && !e.target.classList.contains('w')) hidePop(); });
+
+/* ---------- 복습 ---------- */
+let reviewSel = null;
+function renderReview() {
+  const all = deck().map((c, i) => ({ ...c, i })), due = all.filter((c) => !c.mastered && c.due <= TODAY).sort((a, b) => a.due.localeCompare(b.due));
+  const later = all.filter((c) => !c.mastered && c.due > TODAY).sort((a, b) => a.due.localeCompare(b.due));
+  $('#reviewSub').textContent = due.length ? `오늘 ${due.length}개 · 그다음 ${later.length}개는 날짜가 되면 올라와요` : `오늘 복습은 끝났어요 · 다음은 ${nextDueText()}`;
+  if (reviewSel == null || !all[reviewSel] || all[reviewSel].mastered) reviewSel = (due[0] || later[0] || {}).i ?? null;
+  const rowH = (c) => `<button type="button" class="qrow" role="option" aria-selected="${c.i === reviewSel}" data-i="${c.i}"><b lang="en" style="font-weight:500">${esc(c.chunk)}</b><span class="meta">${esc(c.meaning)} · ${c.misses ? `놓친 횟수 ${c.misses}` : '사전에서 넣음'}</span><span class="when${c.due <= TODAY && c.late > 0 ? ' late' : ''}">${c.due <= TODAY ? (c.late > 0 ? `${c.late}일 지남` : '오늘') : md(c.due)}</span></button>`;
+  $('#queue').innerHTML = `<div role="listbox" aria-label="복습할 덩어리">` + (due.length ? `<p class="qgroup">오늘 할 것 ${due.length}</p>` + due.map(rowH).join('') : `<p class="qgroup">오늘 할 것 0</p><div class="empty">오늘 복습은 끝났어요</div>`) + (later.length ? `<p class="qgroup">다가오는 복습 ${later.length}</p>` + later.map(rowH).join('') : '') + `</div>`;
+  $('#queue').querySelectorAll('[data-i]').forEach((b) => b.addEventListener('click', () => { reviewSel = +b.dataset.i; renderReview(); }));
+  const c = reviewSel != null ? all[reviewSel] : null, box = $('#qDetail');
+  if (!c) { box.innerHTML = `<header><h2 id="qTitle">복습할 덩어리가 없어요</h2></header><p class="meta">말하기 단계에서 놓친 단어를 표시하면 여기에 쌓여요.</p>`; return; }
+  const [a, b] = chunkRange(c.row.sentence, c.row.phrase);
+  const sent = wordsOf(c.row.sentence).map((w, i) => (i >= a && i <= b) || clean(w) === c.word ? `<span class="hl">${esc(w)}</span>` : esc(w)).join(' ');
+  box.innerHTML = `<header><div><h2 id="qTitle" class="chunk-big" lang="en" style="font-weight:400">${esc(c.chunk)}</h2><p class="meta" style="margin-top:4px">${esc(c.meaning)}</p></div></header>
+    <p lang="en" style="font-size:18px;line-height:28px">${sent}</p><p class="meta" style="margin-top:4px">${esc(c.row.korean)}</p>
+    <div class="step-actions" style="margin-top:16px"><button class="btn primary" type="button" data-say="${esc(c.row.sentence)}">${icon.play}문장 듣기</button><button class="btn" type="button" data-say2="${esc(c.chunk)}">${icon.play}덩어리만</button></div>
+    <dl class="kv" style="margin-top:20px"><dt>나온 곳</dt><dd>${T(c.lesson)} · 장면 ${c.idx + 1} · Level ${c.level}</dd><dt>기록</dt><dd>${c.events.map(([day, k]) => `${md(day)} ${({ miss: '놓침', ok: '기억함', again: '다시 놓침', add: '넣음' })[k]}`).join(' · ')}</dd><dt>소리 팁</dt><dd>${esc(c.row.sound)}</dd></dl>
+    <div class="foot" style="border-top:1px solid var(--rule);margin-top:20px"><span class="meta">${c.due <= TODAY ? '따라 말해 보고 골라요' : `${md(c.due)}에 올라올 덩어리예요. 미리 해도 돼요`}</span><span class="step-actions"><button class="btn" type="button" id="again">또 놓쳤어요</button><button class="btn outline" type="button" id="ok">기억났어요</button></span></div>`;
+  box.querySelector('[data-say]').addEventListener('click', (e) => speak(e.currentTarget.dataset.say));
+  box.querySelector('[data-say2]').addEventListener('click', (e) => speak(e.currentTarget.dataset.say2, 0.8));
+  const mark = (k) => { S.deck[c.i].events.push([TODAY, k]); save(); const nd = deck().map((x, i) => ({ ...x, i })).filter((x) => !x.mastered && x.due <= TODAY)[0]; reviewSel = nd ? nd.i : null; renderReview(); renderShell(); };
+  $('#again').addEventListener('click', () => mark('again')); $('#ok').addEventListener('click', () => mark('ok'));
+}
+
+/* ---------- 연습 도구 ---------- */
+let ptab = 'compare', cmpIdx = null, shadowTimer = null, shadowOn = false, dictMode = 'full', dictIdx = null, picked = [];
+function stopShadow() { shadowOn = false; clearTimeout(shadowTimer); }
+function renderPractice(sub) {
+  if (sub && ['compare', 'shadow', 'dictation', 'audio'].includes(sub)) ptab = sub;
+  const c = S.current, l = LESSONS[c.lesson];
+  $('#practiceSub').innerHTML = `${T(c.lesson)} · Level ${c.level} 기준 · 레슨은 <a class="card-link" href="#lessons" style="display:inline-flex">레슨 고르기</a>에서 바꿔요`;
+  document.querySelectorAll('#ptabs [data-tab]').forEach((b) => { b.setAttribute('aria-selected', b.dataset.tab === ptab); b.onclick = () => { stopShadow(); if (canSpeak) speechSynthesis.cancel(); ptab = b.dataset.tab; renderPractice(); }; });
+  const P = $('#ppanel');
+  if (ptab === 'compare') {
+    const n = Math.max(...[1, 2, 3].map((lv) => rows(c.lesson, lv).length));
+    const wc = (lv) => rows(c.lesson, lv).reduce((a, x) => a + wordsOf(x.sentence).length, 0);
+    P.innerHTML = `<section class="panel" aria-labelledby="cmpT"><header><div><h2 id="cmpT">장면마다 세 레벨로</h2><p class="meta">같은 이야기를 짧게, 조금 길게, 기사처럼 말해요 · 레슨 전체 ${[1, 2, 3].map((lv) => `L${lv} ${wc(lv)}단어`).join(' · ')}</p></div></header>
+      <div class="cmpgrid" role="table" aria-label="장면별 레벨 비교"><div class="ch" role="columnheader">장면</div>${[1, 2, 3].map((lv) => `<div class="ch${lv === c.level ? ' cur' : ''}" role="columnheader">Level ${lv}${lv === c.level ? ' · 학습 중' : ''}</div>`).join('')}
+      ${[...Array(n)].map((_, i) => `<div class="cs" role="rowheader">${i + 1}</div>` + [1, 2, 3].map((lv) => { const x = rows(c.lesson, lv)[i]; if (!x) return `<div class="cc${lv === c.level ? ' cur' : ''}"><span class="meta">이 레벨에는 없어요</span></div>`; return `<div class="cc${lv === c.level ? ' cur' : ''}"><p class="en" lang="en">${esc(x.sentence)}</p><div class="cf"><span class="meta num">${wordsOf(x.sentence).length}단어 · <span lang="en">${esc(x.phrase)}</span></span><button class="btn ghost icon" type="button" data-say="${esc(x.sentence)}" aria-label="장면 ${i + 1} Level ${lv} 듣기">${icon.play}</button></div></div>`; }).join('')).join('')}</div></section>`;
+    P.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => speak(b.dataset.say)));
+  } else if (ptab === 'shadow') {
+    const r = rows(c.lesson, c.level), words = r.reduce((a, x) => a + wordsOf(x.sentence).length, 0);
+    const secs = Math.round(S.repeat * (words / (2.5 * S.rate) + r.length * 2));
+    P.innerHTML = `<section class="panel" aria-labelledby="shT"><header><div><h2 id="shT">연속 쉐도잉</h2><p class="meta">Level ${c.level}의 ${r.length}문장을 ${S.repeat}번씩, 문장 사이 2초 쉬고 이어 들어요 · 예상 ${Math.floor(secs / 60)}분 ${secs % 60}초</p></div><div class="step-actions"><div class="segmented" role="group" aria-label="반복 횟수">${[1, 2, 3].map((k) => `<button type="button" aria-pressed="${k === S.repeat}" data-rep="${k}">${k}번씩</button>`).join('')}</div><button class="btn primary" type="button" id="shBtn">${icon.play}${shadowOn ? '멈추기' : '이어 듣기 시작'}</button></div></header>
+      ${canSpeak ? '' : noVoice}<div class="playlist" id="plist">${r.map((x, k) => `<div class="row" data-k="${k}"><span class="no">${k + 1}</span><span class="t" lang="en">${esc(x.sentence)}</span><span class="meta num" data-c="${k}"></span></div>`).join('')}</div></section>`;
+    P.querySelectorAll('[data-rep]').forEach((b) => b.addEventListener('click', () => { S.repeat = +b.dataset.rep; save(); stopShadow(); renderPractice(); }));
+    $('#shBtn').addEventListener('click', () => { if (shadowOn) { stopShadow(); if (canSpeak) speechSynthesis.cancel(); renderPractice(); return; } shadowOn = true; renderPractice(); runShadow(r, 0, 1); });
+  } else if (ptab === 'dictation') {
+    const r = rows(c.lesson, c.level), i = dictIdx ?? c.idx, x = r[i], ws = wordsOf(x.sentence), [a, b] = chunkRange(x.sentence, x.phrase);
+    const modes = [['full', '전체 받아쓰기'], ['blank', '빈칸 채우기'], ['order', '단어 고르기']];
+    let inner = '';
+    if (dictMode === 'full') inner = `<div class="field"><label for="dIn">들은 문장을 그대로 쓰세요</label><input class="input" id="dIn" lang="en" autocomplete="off" spellcheck="false"></div>`;
+    else if (dictMode === 'blank') inner = `<p lang="en" style="font-size:18px;line-height:30px">${ws.map((w, k) => k >= a && k <= b ? `<span class="blank">${esc(w)}</span>` : esc(w)).join(' ')}</p><div class="field"><label for="dIn">빈칸에 들어갈 덩어리</label><input class="input" id="dIn" lang="en" autocomplete="off" spellcheck="false"></div>`;
+    else { const order = shuffled(ws, i); inner = `<p class="picked" lang="en" id="picked" aria-live="polite">${picked.length ? picked.map((k) => esc(ws[k])).join(' ') : '<span class="meta" style="font-size:14px">들은 순서대로 단어를 누르세요</span>'}</p><div class="chips" lang="en">${order.map((k) => `<button type="button" class="chip" data-w="${k}" aria-pressed="${picked.includes(k)}">${esc(ws[k])}</button>`).join('')}</div>`; }
+    P.innerHTML = `<section class="panel" aria-labelledby="dT"><header><div><h2 id="dT">받아쓰기 · 장면 ${i + 1}</h2><p class="meta">듣고 쓰면 틀린 단어만 표시해요</p></div><div class="segmented" role="group" aria-label="받아쓰기 방식">${modes.map(([k, n]) => `<button type="button" aria-pressed="${k === dictMode}" data-m="${k}">${n}</button>`).join('')}</div></header>
+      ${canSpeak ? '' : noVoice}<div style="display:grid;gap:16px"><div class="step-actions"><button class="btn" type="button" data-say="1">${icon.play}듣기</button><button class="btn" type="button" data-say="0.7">${icon.slow}느리게</button><span class="meta">장면</span><div class="segmented" role="group" aria-label="장면">${r.map((_, k) => `<button type="button" aria-pressed="${k === i}" data-k="${k}">${k + 1}</button>`).join('')}</div></div>${inner}<div class="step-actions"><button class="btn primary" type="button" id="dCheck">맞춰 보기</button><button class="btn ghost" type="button" id="dReset">다시</button></div><div id="dOut" aria-live="polite"></div></div></section>`;
+    P.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => { dictMode = b.dataset.m; picked = []; renderPractice(); }));
+    P.querySelectorAll('[data-k]').forEach((b) => b.addEventListener('click', () => { dictIdx = +b.dataset.k; picked = []; renderPractice(); }));
+    P.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => speak(x.sentence, +b.dataset.say === 1 ? S.rate : 0.7)));
+    P.querySelectorAll('[data-w]').forEach((b) => b.addEventListener('click', () => { const k = +b.dataset.w; picked.includes(k) ? picked.splice(picked.indexOf(k), 1) : picked.push(k); renderPractice(); }));
+    $('#dReset').addEventListener('click', () => { picked = []; renderPractice(); });
+    $('#dCheck').addEventListener('click', () => checkDict(x, ws, a, b));
+    const inp = $('#dIn'); inp && inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') checkDict(x, ws, a, b); });
+  } else {
+    const nil = 'bundled:biodegradable-tampons';
+    if (!l.audio) {
+      P.innerHTML = `<section class="panel" aria-labelledby="aT"><header><div><h2 id="aT">기사 원음</h2><p class="meta">${T(c.lesson)}</p></div></header><p>이 레슨은 ${esc(l.source)} 글이라 사람이 읽은 원음이 없어요. 듣기는 브라우저 음성으로 해요.</p><div class="foot"><span class="meta">원음이 있는 레슨: ${T(nil)} · News in Levels</span><button class="btn outline" type="button" id="toNil">그 레슨으로 바꾸기</button></div></section>`;
+      $('#toNil').addEventListener('click', () => { S.current = { lesson: nil, level: S.current.level, idx: firstOpen(nil, S.current.level) }; save(); renderPractice(); renderShell(); });
+    } else {
+      P.innerHTML = `<section class="panel" aria-labelledby="aT"><header><div><h2 id="aT">기사 원음</h2><p class="meta">News in Levels에서 레벨마다 사람이 읽은 원음을 들어요</p></div></header><div class="table-wrap"><table class="stack"><thead><tr><th>레벨</th><th>첫 문장</th><th class="n">길이</th><th class="n">원음</th></tr></thead><tbody>${[1, 2, 3].map((lv) => `<tr><td class="lead">Level ${lv}${lv === c.level ? ' <span class="pill hue">학습 중</span>' : ''}</td><td class="sec" data-l="첫 문장" lang="en">${esc(l.levels[lv][0].sentence)}</td><td class="n sec num" data-l="길이">${esc(l.audio[lv].duration.replace(' MIN', '분'))}</td><td class="n end"><a class="card-link" href="${esc(l.audio[lv].url)}" target="_blank" rel="noopener">News in Levels에서 듣기</a></td></tr>`).join('')}</tbody></table></div><p class="meta" style="margin-top:12px">원음은 News in Levels 사이트에서 재생돼요.</p></section>`;
+    }
+  }
+}
+function runShadow(r, k, n) {
+  if (!shadowOn) return;
+  document.querySelectorAll('#plist .row').forEach((el) => el.classList.toggle('playing', +el.dataset.k === k));
+  document.querySelectorAll('#plist [data-c]').forEach((el) => { el.textContent = +el.dataset.c === k ? `${n} / ${S.repeat}번째` : ''; });
+  const next = () => { shadowTimer = setTimeout(() => { if (n < S.repeat) runShadow(r, k, n + 1); else if (k + 1 < r.length) runShadow(r, k + 1, 1); else { shadowOn = false; renderPractice(); } }, 2000); };
+  if (!speak(r[k].sentence, S.rate, next)) next();
+}
+function shuffled(ws, seed) { const a = ws.map((_, k) => k); let s = seed * 9301 + 49297; for (let k = a.length - 1; k > 0; k--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; }
+// which target words the answer heard, in order (longest common subsequence), so one missing word does not mark the rest
+function matched(t, g) { const L = [...Array(t.length + 1)].map(() => Array(g.length + 1).fill(0)); for (let i = t.length - 1; i >= 0; i--) for (let j = g.length - 1; j >= 0; j--) L[i][j] = t[i] === g[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]); const hit = t.map(() => false); let i = 0, j = 0; while (i < t.length && j < g.length) { if (t[i] === g[j]) { hit[i] = true; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; } return hit; }
+function checkDict(x, ws, a, b) {
+  const out = $('#dOut'); let target, got;
+  if (dictMode === 'order') { target = ws.map(clean); got = picked.map((k) => clean(ws[k])); }
+  else if (dictMode === 'blank') { target = ws.slice(a, b + 1).map(clean); got = wordsOf($('#dIn').value).map(clean); }
+  else { target = ws.map(clean); got = wordsOf($('#dIn').value).map(clean); }
+  if (!got.length) { out.innerHTML = `<p class="meta">먼저 듣고 ${dictMode === 'order' ? '단어를 고르세요' : '써 보세요'}.</p>`; return; }
+  let wrong = 0; const hit = matched(target, got); const shown = (dictMode === 'blank' ? ws.slice(a, b + 1) : ws).map((w, k) => { const ok = dictMode === 'order' ? got[k] === target[k] : hit[k]; if (!ok) wrong++; return `<span class="${ok ? 'ok' : 'bad'}">${esc(w)}</span>`; });
+  out.innerHTML = `<p class="dict-result" lang="en">${shown.join(' ')}</p><p class="meta" style="margin-top:4px">${wrong ? `${target.length}단어 중 ${wrong}단어를 다르게 들었어요. 표시한 단어를 다시 들어 보세요.` : `${target.length}단어를 모두 맞혔어요.`} ${esc(x.korean)}</p>`;
+}
+
+/* ---------- 단어장 ---------- */
+let vtab = 'all';
+function renderVocab() {
+  const all = deck(), q = ($('#vocabSearch').value || '').trim().toLowerCase();
+  const views = { all: ['전체', all], due: ['오늘 복습', all.filter((c) => !c.mastered && c.due <= TODAY)], learning: ['연습 중', all.filter((c) => !c.mastered)], mastered: ['익힘', all.filter((c) => c.mastered)] };
+  $('#vocabSub').textContent = `${all.length}개 · 말하기에서 놓친 덩어리와 사전에서 넣은 단어 · 3번 연속 기억하면 익힘으로 옮겨요`;
+  $('#vtabs').innerHTML = Object.entries(views).map(([k, [n, list]]) => `<button role="tab" type="button" aria-selected="${k === vtab}" data-v="${k}">${n}<span class="n">${list.length}</span></button>`).join('');
+  $('#vtabs').querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => { vtab = b.dataset.v; renderVocab(); }));
+  const list = views[vtab][1].filter((c) => !q || c.chunk.toLowerCase().includes(q) || c.meaning.includes(q)).sort((a, b) => a.due.localeCompare(b.due));
+  $('#vocabTable').innerHTML = `<thead><tr><th style="width:30%">덩어리</th><th>뜻</th><th>나온 문장</th><th class="n">놓친 횟수</th><th class="n">다음 복습</th></tr></thead><tbody>` +
+    (list.length ? list.map((c) => `<tr><td class="lead"><b lang="en" style="font-weight:500">${esc(c.chunk)}</b></td><td class="sec">${esc(c.meaning)}</td><td class="sec">${T(c.lesson)}<span class="sub">장면 ${c.idx + 1} · Level ${c.level}<span class="phone-only"> · ${c.misses ? `놓친 횟수 ${c.misses}` : '사전에서 넣음'}</span></span></td><td class="n num desk-only">${c.misses || '<span class="meta">—</span>'}</td><td class="n end num">${c.mastered ? '<span class="pill pos">익힘</span>' : c.due <= TODAY ? `<span class="${c.late > 0 ? '' : ''}" style="color:${c.late > 0 ? 'var(--negative)' : 'inherit'}">${c.late > 0 ? `${c.late}일 지남` : '오늘'}</span>` : md(c.due)}</td></tr>`).join('')
+      : `<tr><td colspan="5"><div class="empty">${q ? `"${esc(q)}"에 맞는 덩어리가 없어요` : '이 보기에는 덩어리가 없어요'}</div></td></tr>`) + `</tbody>`;
+}
+$('#vocabSearch').addEventListener('input', renderVocab);
+
+/* ---------- 레슨 고르기 ---------- */
+let ltab = 'all';
+function renderLessons() {
+  const all = Object.values(LESSONS), cats = [['all', '전체'], ...[...new Set(all.map((l) => l.category))].map((k) => [k, CAT[k]])];
+  $('#lessonsSub').textContent = `뉴스 ${all.filter((l) => l.kind === 'news').length}개와 일상 회화 ${all.filter((l) => l.kind === 'daily').length}개 · 모두 앱에 들어 있어 서버 없이 열려요`;
+  $('#ltabs').innerHTML = cats.map(([k, n]) => `<button role="tab" type="button" aria-selected="${k === ltab}" data-c="${k}">${n}<span class="n">${k === 'all' ? all.length : all.filter((l) => l.category === k).length}</span></button>`).join('');
+  $('#ltabs').querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', () => { ltab = b.dataset.c; renderLessons(); }));
+  const list = all.filter((l) => ltab === 'all' || l.category === ltab);
+  $('#lessonTable').innerHTML = `<thead><tr><th style="width:36%">레슨</th><th>분야</th><th class="n">문장 (L1 · L2 · L3)</th><th class="n">끝낸 문장</th><th class="n"><span class="sr">고르기</span></th></tr></thead><tbody>` + list.map((l) => {
+    const p = lessonDone(l.id), cur = S.current.lesson === l.id;
+    return `<tr><td class="lead">${T(l.id)}${cur ? ' <span class="pill hue">학습 중</span>' : ''}<span class="sub">${esc(l.source)}${l.audio ? ' · 원음 있음' : ''}</span></td><td class="sec" data-l="분야">${CAT[l.category]}</td><td class="n sec num" data-l="문장">${[1, 2, 3].map((lv) => l.levels[lv].length).join(' · ')}</td><td class="n sec num" data-l="끝낸 문장">${p.n ? `${p.n} / ${p.total}` : `0 / ${p.total}`}</td><td class="n end">${cur ? '<a class="card-link" href="#learn">이어서</a>' : `<button class="btn outline" type="button" data-pick="${esc(l.id)}">이 레슨으로</button>`}</td></tr>`;
+  }).join('') + `</tbody>`;
+  $('#lessonTable').querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.pick, lv = S.level; viewStep = null; go(id, lv, firstOpen(id, lv)); }));
+}
+
+/* ---------- 설정 ---------- */
+let stab = 'listen', stampT;
+function stamp() { $('#savedStamp').textContent = '저장됨'; clearTimeout(stampT); stampT = setTimeout(() => { $('#savedStamp').textContent = ''; }, 1600); save(); renderShell(); }
+function renderSettings(sub) {
+  if (sub && ['listen', 'profile', 'data'].includes(sub)) stab = sub;
+  document.querySelectorAll('#stabs [data-s]').forEach((b) => { b.setAttribute('aria-selected', b.dataset.s === stab); b.onclick = () => { location.hash = '#prefs-' + b.dataset.s; }; });
+  const P = $('#spanel'), w = week();
+  if (stab === 'listen') {
+    const voices = canSpeak ? speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang)) : [];
+    const todayN = S.log.filter((r) => r.day === TODAY).length;
+    P.innerHTML = `<div class="set-sec"><div class="label-col"><h2>듣기 속도와 목소리</h2><p>학습, 복습, 연습 도구의 모든 듣기에 써요. 느리게 듣기는 늘 0.7배예요.</p></div><div class="set-panel">
+        <div class="field"><span class="lbl" id="rateL">속도</span><div class="segmented" role="group" aria-labelledby="rateL">${[0.8, 0.9, 1.0, 1.1].map((r) => `<button type="button" aria-pressed="${r === S.rate}" data-rate="${r}">${r.toFixed(1)}배</button>`).join('')}</div></div>
+        <div class="field"><label for="voiceSel">목소리</label>${voices.length ? `<select class="input" id="voiceSel"><option value="">기본 영어 목소리</option>${voices.map((v) => `<option value="${esc(v.name)}" ${v.name === S.voice ? 'selected' : ''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('')}</select>` : `<p class="hint">${canSpeak ? '이 브라우저가 아직 영어 목소리를 알려 주지 않았어요. 기본 목소리로 들려요.' : '이 브라우저는 음성 합성을 지원하지 않아요.'}</p>`}</div>
+        <div class="preview"><span class="meta">이 설정으로 들려요</span><span lang="en">${esc(rows(S.current.lesson, S.current.level)[S.current.idx].sentence)}</span><div><button class="btn" type="button" id="prev">${icon.play}미리 듣기 · ${S.rate.toFixed(1)}배</button></div></div>
+      </div></div>
+      <div class="set-sec"><div class="label-col"><h2>하루 목표</h2><p>하루에 끝낼 문장 수예요. 말하기 단계까지 마친 문장만 세요.</p></div><div class="set-panel">
+        <div class="field"><span class="lbl" id="goalL">문장 수</span><div class="stepper" role="group" aria-labelledby="goalL"><button class="btn outline icon" type="button" id="gMinus" aria-label="하나 줄이기" ${S.goal <= 1 ? 'disabled' : ''}>−</button><output class="num" id="gOut">${S.goal}문장</output><button class="btn outline icon" type="button" id="gPlus" aria-label="하나 늘리기" ${S.goal >= 10 ? 'disabled' : ''}>+</button></div></div>
+        <div class="preview"><span class="meta">오늘 화면에는 이렇게 보여요</span><span class="num">오늘 ${todayN} / ${S.goal}문장 · 이번 주 ${w.total} / ${S.goal * 7}문장</span></div>
+      </div></div>`;
+    P.querySelectorAll('[data-rate]').forEach((b) => b.addEventListener('click', () => { S.rate = +b.dataset.rate; stamp(); renderSettings(); }));
+    const vs = $('#voiceSel'); vs && vs.addEventListener('change', () => { S.voice = vs.value; stamp(); });
+    $('#prev').addEventListener('click', () => speak(rows(S.current.lesson, S.current.level)[S.current.idx].sentence));
+    $('#gMinus').addEventListener('click', () => { S.goal = Math.max(1, S.goal - 1); stamp(); renderSettings(); });
+    $('#gPlus').addEventListener('click', () => { S.goal = Math.min(10, S.goal + 1); stamp(); renderSettings(); });
+  } else if (stab === 'profile') {
+    P.innerHTML = `<div class="set-sec"><div class="label-col"><h2>프로필</h2><p>이 기기에만 저장돼요. 계정은 없어요.</p></div><div class="set-panel">
+        <div class="field"><label for="nm">이름</label><input class="input" id="nm" value="${esc(S.name)}" maxlength="20" autocomplete="nickname"></div>
+        <div class="field"><span class="lbl" id="lvL">새 레슨을 시작할 레벨</span><div class="segmented" role="group" aria-labelledby="lvL">${[1, 2, 3].map((lv) => `<button type="button" aria-pressed="${lv === S.level}" data-lv="${lv}">Level ${lv}</button>`).join('')}</div><p class="hint">Level 1은 5-7단어, Level 2는 10-12단어, Level 3은 15단어 이상의 문장이에요.</p></div>
+        <div class="preview"><span class="meta">사이드바에는 이렇게 보여요</span><span style="display:flex;align-items:center;gap:10px"><span class="avatar">${esc((S.name || '?').slice(0, 1))}</span><span><b style="font-weight:500">${esc(S.name || '이름 없음')}</b><span class="meta" style="display:block">Level ${S.level}에서 학습 중</span></span></span></div>
+      </div></div>`;
+    $('#nm').addEventListener('change', (e) => { S.name = e.target.value.trim(); stamp(); renderSettings(); });
+    P.querySelectorAll('[data-lv]').forEach((b) => b.addEventListener('click', () => { S.level = +b.dataset.lv; stamp(); renderSettings(); }));
+  } else {
+    P.innerHTML = `<div class="set-sec"><div class="label-col"><h2>학습 기록</h2><p>끝낸 문장 ${S.log.length}개, 단어장 ${S.deck.length}개가 이 기기에 있어요.</p></div><div class="set-panel">
+        <div class="preview"><span class="meta">처음 써 보는 화면 보기</span><span>기록을 비우면 오늘 화면, 복습, 단어장이 빈 상태로 보여요. 샘플 기록은 언제든 되돌릴 수 있어요.</span></div>
+        <div class="step-actions"><button class="btn outline" type="button" id="restore">샘플 기록 되돌리기</button></div>
+      </div></div>
+      <div class="set-sec"><div class="label-col"><h2>기록 지우기</h2><p>끝낸 문장, 진행 중인 단계, 단어장을 모두 지워요. 레슨과 설정은 남아요.</p></div><div class="set-panel" id="wipeBox">
+        <div><button class="btn danger" type="button" id="wipe">학습 기록 지우기</button></div>
+      </div></div>`;
+    $('#restore').addEventListener('click', () => { const keep = { name: S.name, level: S.level, goal: S.goal, rate: S.rate, voice: S.voice, repeat: S.repeat }; S = { ...sampleRecord(), ...keep }; stamp(); renderSettings(); });
+    $('#wipe').addEventListener('click', () => {
+      $('#wipeBox').innerHTML = `<p>끝낸 문장 ${S.log.length}개와 단어장 ${S.deck.length}개를 지울까요? 되돌릴 수 없어요.</p><div class="step-actions"><button class="btn danger" type="button" id="wipeYes">${S.log.length}문장과 ${S.deck.length}개 지우기</button><button class="btn ghost" type="button" id="wipeNo">그만두기</button></div>`;
+      $('#wipeYes').addEventListener('click', () => { S.log = []; S.deck = []; S.partial = {}; S.current = { lesson: S.current.lesson, level: S.level, idx: 0 }; stamp(); renderSettings(); });
+      $('#wipeNo').addEventListener('click', () => renderSettings()); $('#wipeNo').focus();
+    });
+  }
+}
+if (canSpeak) speechSynthesis.addEventListener?.('voiceschanged', () => { if (location.hash.startsWith('#prefs')) renderSettings(); });
+
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
