@@ -1,9 +1,13 @@
 // Shared UI states for the static QA audits (contrast-check, card-depth). Each state is page code run after a fresh load.
 export const SEED = `(() => { const old = '2000-01-01'; const mk = (text, kind, extra) => ({ text, kind, sentence: 'They are looking into using biodegradable materials.', added: old, due: old, interval: 1, count: 1, ...extra }); localStorage.setItem(reviewStorageKey(), JSON.stringify({ 'looking into': mk('looking into', 'chunk', { meaning: '자세히 알아보다 / 검토하다' }), biodegradable: mk('biodegradable', 'word') })); localStorage.setItem(vocabularyStorageKey(), JSON.stringify({ tampon: { word: 'tampon', meaning: '탐폰', due: old, interval: 1, savedDates: [todayKey()] } })); renderHome(); })()`;
+// 단어장에 서로 다른 두 날짜에 저장한 단어가 있는 상태(날짜 필터가 보여야 한다).
+export const SEED_TWO_DATES = `(() => { const old = '2000-01-01'; localStorage.setItem(vocabularyStorageKey(), JSON.stringify({ tampon: { word: 'tampon', meaning: '탐폰', partOfSpeech: '명사', due: old, interval: 1, savedDates: [todayKey()] }, plastic: { word: 'plastic', meaning: '플라스틱, 플라스틱의', partOfSpeech: '명사·형용사', due: '2999-01-01', interval: 3, savedDates: ['2026-10-10'] }, 'looking into': { word: 'looking into', meaning: '자세히 알아보다, 검토하다', due: old, interval: 1, savedDates: ['2026-10-10'] } })); renderHome(); })()`;
 export const click = `const click = (s) => document.querySelector(s)?.click(); const wait = (ms) => new Promise((r) => setTimeout(r, ms));`;
 export const STATES = [
   ['home (seeded)', `${SEED}; await wait(100);`],
   ['lesson sheet (news)', `${SEED}; click('#homePick'); await wait(300);`],
+  ['lesson sheet (news, 스포츠 카테고리)', `click('#homePick'); await wait(300); const c = document.querySelector('#categorySelect'); c.value = 'sport'; c.dispatchEvent(new Event('change', { bubbles: true })); await wait(300);`],
+  ['lesson sheet (news, Echo 레슨 선택됨)', `click('#homePick'); await wait(300); click('#sheetArticleList [data-value="bundled:city-bike-lanes"]'); await wait(400); click('#homePick'); await wait(300);`],
   ['lesson sheet (daily)', `click('#homePick'); await wait(300); click('#sheetModeSeg [data-mode=daily]'); await wait(1500);`],
   ['settings sheet', `click('#homeSettings'); await wait(300);`],
   ['session 듣기', `click('#homeStart'); await wait(300);`],
@@ -20,6 +24,10 @@ export const STATES = [
   ['review 보기', `${SEED}; click('#reviewStart'); click('#reviewNext'); click('[data-rv-pick=known]'); await wait(200);`],
   ['review 끝', `${SEED}; click('#reviewStart'); for (let i = 0; i < 3; i++) { click('#reviewNext'); click('[data-rv-pick=known]'); click('#reviewNext'); } await wait(200);`],
   ['vocabulary section', `${SEED}; click('#homeVocab'); await wait(300);`],
+  ['vocabulary (날짜 두 개)', `${SEED_TWO_DATES}; click('#homeVocab'); await wait(300);`],
+  ['vocabulary (삭제 확인)', `${SEED_TWO_DATES}; click('#homeVocab'); await wait(200); click('[data-vocab-del]'); await wait(200);`],
+  ['daily session 듣기', `click('#homePick'); await wait(300); click('#sheetModeSeg [data-mode=daily]'); await wait(1500); click('#dailyPackGrid .lesson-opt'); await wait(300); click('#homeStart'); await wait(300);`],
+  ['Echo 레슨 session 확인', `click('#homePick'); await wait(300); click('#sheetArticleList [data-value="bundled:city-bike-lanes"]'); await wait(400); click('#homeStart'); await wait(200); click('#sessionNext'); await wait(200);`],
   ['profile dialog', `click('#authButton'); await wait(300);`]
 ];
 

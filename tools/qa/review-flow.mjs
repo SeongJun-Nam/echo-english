@@ -152,7 +152,7 @@ async function meaningRun() {
   await b.click('[data-self=diff]'); await b.click('#sessionNext');
   const item = await b.ev("loadReviewItems().find((x) => x.kind === 'chunk')");
   const meaning = await b.ev("lessons()[0].meaning");
-  r.check(`${tag}: 조금 달라요 chunk is saved with its meaning (${item?.meaning})`, item && item.text === 'want to find' && item.meaning === meaning && meaning.length > 2 && item.interval === 1);
+  r.check(`${tag}: 조금 달라요 chunk is saved with its meaning (${item?.meaning})`, item && item.text === 'wants to find' && item.meaning === meaning && meaning.length > 2 && item.interval === 1);
   r.check(`${tag}: no console exceptions`, b.errors.length === 0, b.errors.join(' | '));
   await b.close();
 }

@@ -1,8 +1,9 @@
 const levels = {
   1: {
+    title: "Biodegradable tampons", swap: ["find better options", "look for alternatives", "develop alternatives"],
     trackId: "2024816728", duration: "2 MIN", url: "https://www.newsinlevels.com/products/biodegradable-tampons-level-1/",
     lessons: [
-      { sentence: "The European Parliament wants to find better options.", korean: "유럽 의회는 더 나은 대안을 찾고자 합니다.", phrase: "want to find", meaning: "~을 찾고 싶다 / 찾고자 하다", sound: "want to → ‘워너’에 가깝게 약해지고, FIND에 힘을 주세요.", examples: [["I want to find a quieter place.", "좀 더 조용한 곳을 찾고 싶어."], ["We need to find a better way.", "우리는 더 나은 방법을 찾아야 해."]] },
+      { sentence: "The European Parliament wants to find better options.", korean: "유럽 의회는 더 나은 대안을 찾고자 합니다.", phrase: "wants to find", meaning: "~을 찾고 싶다 / 찾고자 하다", sound: "want to → ‘워너’에 가깝게 약해지고, FIND에 힘을 주세요.", examples: [["She wants to find a quieter place.", "그녀는 좀 더 조용한 곳을 찾고 싶어 해."], ["He wants to find a better way.", "그는 더 나은 방법을 찾고 싶어 해."]] },
       { sentence: "They are looking into using biodegradable materials.", korean: "그들은 생분해성 소재를 사용하는 방안을 검토하고 있습니다.", phrase: "looking into", meaning: "자세히 알아보다 / 검토하다", sound: "look‿into처럼 자음과 모음을 붙이고, LOOK에 강세를 둬요.", examples: [["I'll look into it today.", "오늘 한번 알아볼게."], ["We're looking into other options.", "다른 선택지도 검토 중이야."]] },
       { sentence: "It is not necessary to make them white with chemicals.", korean: "화학물질로 그것을 하얗게 만들 필요는 없습니다.", phrase: "not necessary to", meaning: "~할 필요는 없다", sound: "necessary의 첫 음절 NE에 힘을 주고, to는 짧게 /tə/로 말해요.", examples: [["It's not necessary to book ahead.", "미리 예약할 필요는 없어."], ["It's not necessary to explain.", "설명하지 않아도 돼."]] },
       { sentence: "Researchers are working on better ways to do this.", korean: "연구진은 이를 위한 더 나은 방법을 연구하고 있습니다.", phrase: "working on", meaning: "~을 작업하다 / 개선하다", sound: "work‿on을 한 덩어리로 붙이고, WORK에 힘을 주세요.", examples: [["I'm working on my English.", "나 영어 공부하고 있어."], ["We're working on a fix.", "해결책을 작업 중이야."]] },
@@ -10,6 +11,7 @@ const levels = {
     ]
   },
   2: {
+    title: "Biodegradable tampons", swap: ["find better options", "look for alternatives", "develop alternatives"],
     trackId: "2024825168", duration: "2 MIN", url: "https://www.newsinlevels.com/products/biodegradable-tampons-level-2/",
     lessons: [
       { sentence: "Plastic period products are very bad for the natural world.", korean: "플라스틱 생리용품은 자연환경에 매우 해롭습니다.", phrase: "bad for", meaning: "~에 해로운 / 좋지 않은", sound: "bad의 끝 /d/와 for를 가볍게 이어 말해요.", examples: [["Too much sugar is bad for you.", "당분을 너무 많이 먹으면 몸에 안 좋아."], ["That habit is bad for sleep.", "그 습관은 수면에 좋지 않아."]] },
@@ -19,6 +21,7 @@ const levels = {
     ]
   },
   3: {
+    title: "Biodegradable tampons", swap: ["find better options", "look for alternatives", "develop alternatives"],
     trackId: "2024822324", duration: "3 MIN", url: "https://www.newsinlevels.com/products/biodegradable-tampons-level-3/",
     lessons: [
       { sentence: "Plastic period products rank as a common single-use plastic item.", korean: "플라스틱 생리용품은 흔한 일회용 플라스틱 품목으로 꼽힙니다.", phrase: "rank as", meaning: "~로 평가되다 / 순위에 들다", sound: "rank‿as를 이어 말하고 RANK에 강세를 주세요.", examples: [["It ranks as one of the best.", "그것은 최고 중 하나로 꼽혀."], ["Safety ranks as our priority.", "안전이 우리의 우선순위야."]] },
@@ -30,6 +33,206 @@ const levels = {
 };
 
 const newsLevelSeeds = JSON.parse(JSON.stringify(levels));
+
+// ---- Echo 자체 제작 뉴스 레슨 (서버 없이도 고를 수 있는 내장 레슨) ----
+// 모두 Echo가 직접 쓴 원문이다. 한 레슨은 같은 이야기를 Level 1·2·3으로 다섯 문장씩 풀어 쓴다(문장 번호가 같으면 같은 장면).
+// 행 형식: [문장, 번역, 덩어리, 덩어리 뜻, 소리 팁, 예문1, 예문1 번역, 예문2, 예문2 번역]. echoLessonFromRow가 기존 레슨 항목 모양으로 바꾼다.
+const ECHO_NEWS_LESSONS = {
+  "bundled:city-bike-lanes": {
+    title: "A small city opens new bike lanes",
+    category: "news",
+    levels: {
+      1: [
+        ["A small city opened new bike lanes.", "작은 도시가 새 자전거 도로를 열었습니다.", "bike lanes", "자전거 도로", "bike lanes를 또렷하게 붙이고 BIKE에 힘을 주세요.", "There are bike lanes on this street.", "이 길에는 자전거 도로가 있어.", "I use the bike lanes every day.", "나는 매일 자전거 도로를 이용해."],
+        ["Riders have a safe place to ride.", "자전거 이용자들은 안전하게 탈 곳이 생겼습니다.", "a safe place to", "~할 안전한 곳", "a safe는 약하게 붙이고 SAFE에 힘을 주세요. place to는 /플레이스투/처럼 이어요.", "We need a safe place to park.", "우리는 안전하게 주차할 곳이 필요해.", "Kids need a safe place to play.", "아이들에게는 안전하게 놀 곳이 필요해."],
+        ["More people stop by the shops.", "더 많은 사람들이 가게에 들릅니다.", "stop by", "잠깐 들르다", "stop‿by를 한 덩어리로 말하고 STOP에 힘을 주세요.", "Please stop by after work.", "퇴근하고 잠깐 들러 줘.", "I'll stop by the bakery.", "빵집에 들를게."],
+        ["The city plans to add more lanes.", "시는 자전거 도로를 더 늘릴 계획입니다.", "plans to add", "~을 늘릴 계획이다", "plans to는 /플랜스투/처럼 이어 말하고 ADD를 살려요.", "He plans to add a garden.", "그는 정원을 하나 더할 계획이야.", "She plans to add more seats.", "그녀는 좌석을 더 늘릴 계획이야."],
+        ["Many people hope for quieter streets.", "많은 사람들이 더 조용한 거리를 바랍니다.", "hope for", "~을 바라다", "hope‿for를 이어 말하고 HOPE에 힘을 주세요.", "I hope for good weather.", "날씨가 좋기를 바라.", "We hope for a quick answer.", "빠른 답이 오기를 바라."]
+      ],
+      2: [
+        ["A small city opened a new set of bike lanes this week.", "작은 도시가 이번 주에 새 자전거 도로를 열었습니다.", "a new set of", "새로운 한 세트의", "a new set of는 약하게 이어 말하고 SET에 힘을 주세요.", "We bought a new set of chairs.", "우리는 새 의자 세트를 샀어.", "She made a new set of rules.", "그녀는 새 규칙들을 만들었어."],
+        ["Riders now have a safe place to travel away from cars.", "이제 자전거 이용자들은 차를 피해 안전하게 다닐 곳이 있습니다.", "a safe place to", "~할 안전한 곳", "a safe place to를 한 호흡으로 이어 말하고 SAFE와 PLACE에 박자를 줘요.", "This is a safe place to wait.", "여기는 기다리기 안전한 곳이야.", "Find a safe place to stand.", "서 있을 안전한 곳을 찾아봐."],
+        ["Shop owners nearby say that more people are stopping by each day.", "근처 가게 주인들은 매일 더 많은 사람들이 들른다고 말합니다.", "stopping by", "잠깐 들르고 있다", "stopping‿by를 붙이고 STOP에 힘을 주세요.", "Friends are stopping by tonight.", "오늘 밤 친구들이 들를 거야.", "People keep stopping by to say hello.", "사람들이 인사하러 계속 들러."],
+        ["City leaders plan to add more lanes in the coming year.", "시 지도부는 내년에 자전거 도로를 더 늘릴 계획입니다.", "plan to add", "~을 늘릴 계획이다", "plan to는 /플랜투/처럼 이어 말하고 ADD를 또렷하게 말해요.", "We plan to add a room.", "우리는 방을 하나 늘릴 계획이야.", "They plan to add more trains.", "그들은 열차를 더 늘릴 계획이야."],
+        ["Many residents hope that the streets will become quieter and safer.", "많은 주민들은 거리가 더 조용하고 안전해지기를 바랍니다.", "hope that", "~이기를 바라다", "hope that은 /호프댓/처럼 붙이고 HOPE에 힘을 주세요.", "I hope that you feel better.", "네가 나아지길 바라.", "We hope that it works.", "그게 잘 되길 바라."]
+      ],
+      3: [
+        ["After months of construction, a small city has opened a network of protected bike lanes.", "몇 달간의 공사 끝에 작은 도시가 보호 구역을 갖춘 자전거 도로망을 열었습니다.", "a network of", "~의 연결망", "a network of를 /어네트웍업/처럼 이어 말하고 NET에 힘을 주세요.", "The city has a network of parks.", "그 도시에는 공원이 이어진 망이 있어.", "We built a network of friends.", "우리는 친구들의 인맥을 만들었어."],
+        ["Riders can now travel across town without having to share the road with fast traffic.", "이제 자전거 이용자들은 빠른 차량과 도로를 함께 쓰지 않고도 도시를 가로질러 다닐 수 있습니다.", "without having to", "~할 필요 없이", "without having to를 /위다웃해빙투/처럼 이어 말하고 WITH-OUT의 OUT에 힘을 줘요.", "You can enter without having to wait.", "기다릴 필요 없이 들어갈 수 있어.", "She left without having to ask.", "그녀는 물어볼 필요 없이 떠났어."],
+        ["Owners of nearby shops report that a growing number of visitors are stopping by on their way home.", "근처 가게 주인들은 퇴근길에 들르는 방문객이 점점 늘고 있다고 전합니다.", "a growing number of", "점점 더 많은", "a growing number of를 한 덩어리로 말하고 GROW에 강세를 줘요.", "A growing number of people walk to work.", "점점 더 많은 사람이 걸어서 출근해.", "A growing number of shops open late.", "점점 더 많은 가게가 늦게까지 열어."],
+        ["City leaders have announced that they intend to extend the network to more neighborhoods next year.", "시 지도부는 내년에 이 도로망을 더 많은 동네로 넓힐 계획이라고 발표했습니다.", "intend to extend", "~을 넓힐 작정이다", "in-TEND to ex-TEND처럼 두 TEND에 힘을 주세요.", "We intend to extend the deadline.", "우리는 기한을 연장할 생각이야.", "They intend to extend the road.", "그들은 도로를 넓힐 생각이야."],
+        ["Many residents are hopeful that fewer cars on the road will make the streets quieter and safer for everyone.", "많은 주민들은 도로 위의 차가 줄어 모두에게 거리가 더 조용하고 안전해지기를 기대합니다.", "hopeful that", "~이기를 기대하는", "HOPE-ful that처럼 첫 음절에 힘을 주고 that은 가볍게 이어요.", "I'm hopeful that it will work.", "그게 잘 될 거라 기대해.", "She is hopeful that things improve.", "그녀는 상황이 나아지리라 기대해."]
+      ]
+    }
+  },
+  "bundled:school-lunch-garden": {
+    title: "Students grow vegetables for school lunch",
+    category: "news",
+    levels: {
+      1: [
+        ["Students started a garden at school.", "학생들이 학교에 텃밭을 시작했습니다.", "started a garden", "텃밭을 시작했다", "started a는 /스타티더/처럼 붙이고 GAR-den에 힘을 주세요.", "We started a garden last spring.", "우리는 지난봄에 텃밭을 시작했어.", "They started a garden at home.", "그들은 집에 텃밭을 만들었어."],
+        ["They grow fresh vegetables and herbs.", "그들은 신선한 채소와 허브를 기릅니다.", "grow fresh vegetables", "신선한 채소를 기르다", "grow는 길게, VEG-ta-bles는 두 음절처럼 가볍게 말해요.", "We grow fresh vegetables in boxes.", "우리는 상자에 신선한 채소를 길러.", "Do you grow fresh vegetables?", "너는 신선한 채소를 키워?"],
+        ["The cooks use them in lunch.", "요리사들은 그것들을 점심에 사용합니다.", "use them in", "~에 그것들을 쓰다", "use them in은 /유즈덤인/처럼 이어 말하고 USE에 힘을 주세요.", "I use them in soup.", "나는 그걸 수프에 써.", "We use them in salads.", "우리는 그걸 샐러드에 써."],
+        ["Teachers say students learn about food.", "선생님들은 학생들이 음식에 대해 배운다고 말합니다.", "learn about", "~에 대해 배우다", "learn‿about을 이어 말하고 LEARN에 힘을 주세요.", "I learn about plants.", "나는 식물에 대해 배워.", "Kids learn about food here.", "아이들은 여기서 음식에 대해 배워."],
+        ["Other schools want to try it.", "다른 학교들도 해 보고 싶어 합니다.", "want to try", "~을 해 보고 싶다", "want to는 /워너/처럼 줄이고 TRY에 힘을 주세요.", "I want to try it.", "나는 그걸 해 보고 싶어.", "They want to try a new game.", "그들은 새 게임을 해 보고 싶어 해."]
+      ],
+      2: [
+        ["Students at a local school started a small garden behind the building.", "동네 학교의 학생들이 건물 뒤에 작은 텃밭을 시작했습니다.", "started a small garden", "작은 텃밭을 시작했다", "started a는 붙여 말하고 SMALL과 GAR-den에 박자를 줘요.", "We started a small garden last year.", "우리는 작년에 작은 텃밭을 시작했어.", "They started a small garden on the roof.", "그들은 옥상에 작은 텃밭을 시작했어."],
+        ["They grow vegetables and herbs in wooden boxes every spring.", "그들은 매년 봄 나무 상자에 채소와 허브를 기릅니다.", "grow vegetables and herbs", "채소와 허브를 기르다", "vegetables and는 /베즈터블전/처럼 이어 말하고 HERBS는 짧게 닫아요.", "We grow vegetables and herbs at home.", "우리는 집에서 채소와 허브를 길러.", "She grows vegetables and herbs on the balcony.", "그녀는 발코니에서 채소와 허브를 길러."],
+        ["The school cooks add the fresh vegetables to lunches during the week.", "학교 조리사들은 주중 점심에 신선한 채소를 넣습니다.", "fresh vegetables", "신선한 채소", "fresh는 짧게, VEG-ta-bles에 힘을 주세요.", "I buy fresh vegetables here.", "나는 여기서 신선한 채소를 사.", "Fresh vegetables taste better.", "신선한 채소가 더 맛있어."],
+        ["Teachers say the project helps students learn about healthy food and nature.", "선생님들은 이 활동이 학생들이 건강한 음식과 자연을 배우는 데 도움이 된다고 말합니다.", "learn about", "~에 대해 배우다", "learn about을 /런어바웃/처럼 붙이고 LEARN에 힘을 주세요.", "We learn about space in class.", "우리는 수업에서 우주에 대해 배워.", "He wants to learn about music.", "그는 음악에 대해 배우고 싶어 해."],
+        ["Teachers from other schools have asked if they can try the same idea.", "다른 학교 선생님들이 같은 방법을 해 봐도 되는지 물었습니다.", "try the same idea", "같은 아이디어를 해 보다", "try the는 약하게 붙이고 SAME I-DEA에 힘을 주세요.", "Let's try the same idea.", "같은 아이디어를 해 보자.", "They will try the same idea next week.", "그들은 다음 주에 같은 아이디어를 해 볼 거야."]
+      ],
+      3: [
+        ["A group of students at a local school has started a vegetable garden in an unused corner behind the building.", "동네 학교의 학생 한 무리가 건물 뒤 쓰지 않던 모퉁이에 채소 텃밭을 시작했습니다.", "a group of", "~의 한 무리", "a group of를 /어그루뽀브/처럼 이어 말하고 GROUP에 힘을 주세요.", "A group of friends met us.", "친구 몇 명이 우리를 만났어.", "I saw a group of birds.", "나는 새 떼를 봤어."],
+        ["Throughout the spring and summer, the students grow vegetables and herbs in wooden boxes they built themselves.", "봄과 여름 내내 학생들은 직접 만든 나무 상자에 채소와 허브를 기릅니다.", "wooden boxes", "나무 상자", "WOO-den은 /우든/처럼 짧게, BOX-es는 길게 말해요.", "We keep tools in wooden boxes.", "우리는 연장을 나무 상자에 보관해.", "She sells flowers in wooden boxes.", "그녀는 꽃을 나무 상자에 담아 팔아."],
+        ["The school cooks add the fresh produce to weekly lunches, which reduces the amount of food brought in from outside.", "학교 조리사들은 신선한 농산물을 주간 점심에 넣어 밖에서 들여오는 음식의 양을 줄입니다.", "the amount of", "~의 양", "the amount of를 /디어마운터브/처럼 이어 말하고 A-MOUNT에 힘을 주세요.", "Reduce the amount of sugar.", "설탕의 양을 줄여 봐.", "Check the amount of time you need.", "필요한 시간의 양을 확인해 봐."],
+        ["Teachers believe that the project helps students understand where their food comes from and why healthy eating matters.", "선생님들은 이 활동이 학생들이 음식이 어디서 오는지, 건강한 식사가 왜 중요한지 이해하게 돕는다고 믿습니다.", "comes from", "~에서 오다", "comes‿from을 이어 말하고 COMES에 힘을 주세요.", "This tea comes from a small farm.", "이 차는 작은 농장에서 와.", "Milk comes from cows.", "우유는 소에서 나와."],
+        ["Several teachers from nearby schools have asked whether they could adopt the same approach in their own classrooms.", "근처 학교의 여러 선생님들이 자기 교실에서도 같은 방식을 도입할 수 있는지 물었습니다.", "adopt the same approach", "같은 방식을 도입하다", "a-DOPT the same ap-PROACH처럼 DOPT와 PROACH에 힘을 줘요.", "Let's adopt the same approach.", "같은 방식을 도입하자.", "Can we adopt the same approach here?", "여기서도 같은 방식을 쓸 수 있을까?"]
+      ]
+    }
+  },
+  "bundled:local-market-days": {
+    title: "A weekly market helps small sellers",
+    category: "economy",
+    levels: {
+      1: [
+        ["A town holds a market every week.", "한 마을이 매주 시장을 엽니다.", "every week", "매주", "every는 두 음절 EV-ry로 짧게, WEEK에 힘을 주세요.", "I run every week.", "나는 매주 달려.", "We meet every week.", "우리는 매주 만나."],
+        ["Small sellers bring homemade bread and soap.", "작은 판매자들이 집에서 만든 빵과 비누를 가져옵니다.", "homemade bread", "집에서 만든 빵", "HOME-made BREAD처럼 두 곳에 박자를 줘요.", "I love homemade bread.", "나는 집에서 만든 빵을 좋아해.", "Homemade bread smells great.", "집에서 만든 빵은 냄새가 좋아."],
+        ["Shoppers enjoy talking with the sellers.", "손님들은 판매자들과 이야기하는 것을 즐깁니다.", "enjoy talking", "이야기하는 것을 즐기다", "enjoy‿talking을 이어 말하고 en-JOY에 힘을 주세요.", "I enjoy talking with friends.", "나는 친구들과 이야기하는 걸 즐겨.", "They enjoy talking about food.", "그들은 음식 이야기를 즐겨 해."],
+        ["The market helps small shops grow.", "시장은 작은 가게들이 성장하도록 돕습니다.", "small shops", "작은 가게", "small shops를 붙여 말하고 SMALL에 힘을 주세요.", "I like small shops.", "나는 작은 가게가 좋아.", "Small shops close early here.", "여기 작은 가게들은 일찍 닫아."],
+        ["The town wants a market twice a week.", "마을은 일주일에 두 번 시장이 열리기를 바랍니다.", "twice a week", "일주일에 두 번", "twice a week를 /트와이서위크/처럼 이어 말하고 TWICE에 힘을 주세요.", "I swim twice a week.", "나는 일주일에 두 번 수영해.", "We call home twice a week.", "우리는 일주일에 두 번 집에 전화해."]
+      ],
+      2: [
+        ["A small town holds an outdoor market every Saturday morning.", "작은 마을이 매주 토요일 아침 야외 시장을 엽니다.", "outdoor market", "야외 시장", "OUT-door MAR-ket처럼 두 강세를 살려요.", "We went to an outdoor market.", "우리는 야외 시장에 갔어.", "The outdoor market opens at eight.", "야외 시장은 8시에 열어."],
+        ["Local sellers bring homemade bread, soap, and fresh fruit from their own kitchens.", "동네 판매자들은 자기 부엌에서 만든 빵과 비누, 신선한 과일을 가져옵니다.", "fresh fruit", "신선한 과일", "fresh fruit은 /프레쉬프룻/처럼 붙이고 FRUIT에 힘을 주세요.", "I bought fresh fruit.", "나는 신선한 과일을 샀어.", "Fresh fruit is on sale today.", "신선한 과일이 오늘 할인이야."],
+        ["Shoppers say they enjoy talking with the people who make the food.", "손님들은 음식을 만든 사람들과 이야기하는 것이 즐겁다고 말합니다.", "enjoy talking with", "~와 이야기하는 것을 즐기다", "enjoy talking with를 끊지 말고 이어 말해요.", "I enjoy talking with my neighbors.", "나는 이웃과 이야기하는 게 즐거워.", "We enjoy talking with new people.", "우리는 새로운 사람과 이야기하는 걸 즐겨."],
+        ["Sellers believe the market helps small businesses grow in the town.", "판매자들은 시장이 마을의 작은 사업들이 성장하는 데 도움이 된다고 믿습니다.", "small businesses", "작은 사업체들", "small businesses는 /스몰비즈니시즈/처럼 말하고 BUS에 힘을 주세요.", "Small businesses need support.", "작은 사업체들에는 지원이 필요해.", "Many small businesses open here.", "많은 작은 사업체가 여기서 문을 열어."],
+        ["The town hopes to hold the market twice a week by next spring.", "마을은 내년 봄까지 일주일에 두 번 시장을 열기를 바랍니다.", "twice a week", "일주일에 두 번", "twice a week를 한 덩어리로 말하고 TWICE에 힘을 주세요.", "I study English twice a week.", "나는 일주일에 두 번 영어를 공부해.", "The bus comes twice a week.", "그 버스는 일주일에 두 번 와."]
+      ],
+      3: [
+        ["Every Saturday morning, a small town transforms its main square into a lively outdoor market.", "매주 토요일 아침 작은 마을은 중앙 광장을 활기찬 야외 시장으로 바꿉니다.", "main square", "중앙 광장", "main square를 붙여 말하고 MAIN과 SQUARE에 박자를 줘요.", "We met in the main square.", "우리는 중앙 광장에서 만났어.", "The main square is busy today.", "중앙 광장은 오늘 붐벼."],
+        ["Local sellers bring homemade bread, soap, and fresh fruit that they have prepared in their own kitchens.", "동네 판매자들은 자기 부엌에서 준비한 빵과 비누, 신선한 과일을 가져옵니다.", "in their own kitchens", "자기 부엌에서", "in their own은 약하게 이어 말하고 KITCH-ens에 힘을 주세요.", "They cook in their own kitchens.", "그들은 자기 부엌에서 요리해.", "Many people bake in their own kitchens.", "많은 사람이 자기 부엌에서 빵을 구워."],
+        ["Shoppers say that one of the best parts of the day is talking with the people who made their food.", "손님들은 하루 중 가장 좋은 점 하나가 음식을 만든 사람들과 이야기하는 것이라고 말합니다.", "one of the best parts", "가장 좋은 부분 중 하나", "one of the는 /워너브더/처럼 약하게 줄이고 BEST PARTS에 힘을 줘요.", "That was one of the best parts of the trip.", "그건 여행에서 가장 좋았던 부분 중 하나였어.", "One of the best parts is the music.", "가장 좋은 부분 중 하나는 음악이야."],
+        ["Sellers believe that regular markets give small businesses a better chance to reach new customers in the area.", "판매자들은 정기 시장이 작은 사업체에 지역의 새 손님을 만날 더 나은 기회를 준다고 믿습니다.", "a better chance to", "~할 더 나은 기회", "a better chance to를 이어 말하고 BET-ter와 CHANCE에 박자를 줘요.", "She has a better chance to win.", "그녀는 이길 더 나은 기회가 있어.", "This gives us a better chance to talk.", "이렇게 하면 이야기할 더 나은 기회가 생겨."],
+        ["Town officials hope to hold the market twice a week by next spring if enough sellers are interested.", "마을 관계자들은 충분한 판매자가 관심을 보이면 내년 봄까지 일주일에 두 번 시장을 열기를 바랍니다.", "hope to hold", "~을 열기를 바라다", "hope to는 /호프투/처럼 이어 말하고 HOLD를 또렷하게 말해요.", "We hope to hold a party.", "우리는 파티를 열기를 바라.", "They hope to hold the event outside.", "그들은 행사를 밖에서 열기를 바라."]
+      ]
+    }
+  },
+  "bundled:repair-cafe-opens": {
+    title: "A new repair cafe helps people fix things",
+    category: "economy",
+    levels: {
+      1: [
+        ["A new repair cafe opened downtown.", "새 수리 카페가 시내에 문을 열었습니다.", "repair cafe", "수리 카페", "re-PAIR ca-FE처럼 두 단어 모두 뒤에 힘을 줘요.", "The repair cafe is near here.", "수리 카페는 이 근처에 있어.", "Let's visit the repair cafe.", "수리 카페에 가 보자."],
+        ["People bring in broken lamps and toys.", "사람들이 고장 난 램프와 장난감을 가져옵니다.", "bring in", "가져오다", "bring‿in을 이어 말하고 BRING에 힘을 주세요.", "Please bring in your ticket.", "표를 가져와 주세요.", "I'll bring in the mail.", "내가 우편물을 가져올게."],
+        ["Volunteers show them how to fix things.", "자원봉사자들이 고치는 방법을 보여 줍니다.", "how to fix", "고치는 방법", "how to는 /하우투/처럼 이어 말하고 FIX에 힘을 주세요.", "I know how to fix it.", "나는 그걸 고치는 법을 알아.", "Show me how to fix this.", "이걸 고치는 법을 보여 줘."],
+        ["Fixing old things saves you money.", "오래된 물건을 고치면 돈이 절약됩니다.", "saves you money", "돈을 아껴 주다", "saves you는 /세이브슈/처럼 이어 말하고 MON-ey에 힘을 주세요.", "Cooking at home saves you money.", "집에서 요리하면 돈이 절약돼.", "This bus pass saves you money.", "이 버스 정기권은 돈을 아껴 줘."],
+        ["The cafe is open on weekends.", "카페는 주말에 문을 엽니다.", "open on weekends", "주말에 연다", "open on을 /오픈온/처럼 붙이고 WEEK-ends에 힘을 주세요.", "The park is open on weekends.", "공원은 주말에 열어.", "Is the shop open on weekends?", "가게는 주말에 열어?"]
+      ],
+      2: [
+        ["A new repair cafe opened this month in the center of town.", "새 수리 카페가 이번 달 마을 중심에 문을 열었습니다.", "in the center of", "~의 중심에", "in the center of를 /인더센터러브/처럼 이어 말하고 CEN-ter에 힘을 줘요.", "We live in the center of town.", "우리는 마을 중심에 살아.", "There is a park in the center of the city.", "도시 중심에 공원이 있어."],
+        ["People bring in broken lamps, toys, and clothes to get help.", "사람들은 도움을 받으려고 고장 난 램프와 장난감, 옷을 가져옵니다.", "bring in", "가져오다", "bring in을 한 덩어리로 말하고 BRING에 힘을 주세요.", "Can I bring in my dog?", "개를 데려와도 돼요?", "Bring in your old radio.", "오래된 라디오를 가져오세요."],
+        ["Volunteers show visitors how to fix each item step by step.", "자원봉사자들이 방문객에게 물건을 하나씩 차근차근 고치는 법을 보여 줍니다.", "step by step", "차근차근", "step by step을 리듬 있게 말하고 STEP 두 번에 힘을 줘요.", "Explain it step by step.", "차근차근 설명해 줘.", "We learned step by step.", "우리는 차근차근 배웠어."],
+        ["Fixing things instead of throwing them away saves money and reduces waste.", "버리는 대신 고치면 돈이 절약되고 쓰레기가 줄어듭니다.", "instead of", "~대신에", "instead of는 /인스테더브/처럼 이어 말하고 STEAD에 힘을 줘요.", "Have tea instead of coffee.", "커피 대신 차를 마셔.", "Walk instead of driving.", "운전하는 대신 걸어."],
+        ["The cafe is open on weekends, and no one needs to book a time.", "카페는 주말에 열고, 시간을 예약할 필요가 없습니다.", "needs to book", "~을 예약해야 하다", "needs to는 /니스투/처럼 이어 말하고 BOOK을 또렷하게 말해요.", "She needs to book a table.", "그녀는 자리를 예약해야 해.", "He needs to book a flight.", "그는 비행기를 예약해야 해."]
+      ],
+      3: [
+        ["A new repair cafe has opened in the center of town, offering free help to anyone with a broken household item.", "새 수리 카페가 마을 중심에 문을 열어 고장 난 생활용품이 있는 누구에게나 무료로 도움을 줍니다.", "offering free help to", "~에게 무료 도움을 주는", "of-fer-ing은 세 음절로, FREE HELP에 힘을 주세요.", "They are offering free help to students.", "그들은 학생들에게 무료 도움을 주고 있어.", "The club is offering free help to new members.", "그 동아리는 새 회원에게 무료로 도와줘."],
+        ["Residents are invited to bring in lamps, toys, and clothing that would otherwise be thrown away.", "주민들은 그대로라면 버려질 램프와 장난감, 옷을 가져오도록 초대받습니다.", "would otherwise", "그러지 않았다면 ~했을", "would other-wise를 /우드아더와이즈/처럼 이어 말하고 WISE를 살려요.", "We saved food that would otherwise be lost.", "우리는 그러지 않았다면 버려졌을 음식을 구했어.", "It would otherwise take hours.", "그러지 않으면 몇 시간이 걸릴 거야."],
+        ["Trained volunteers guide visitors through each repair, explaining the steps so that people can fix similar problems on their own.", "교육받은 자원봉사자들이 수리 과정을 안내하며, 사람들이 비슷한 문제를 스스로 고칠 수 있게 단계를 설명합니다.", "on their own", "스스로", "on their own을 /온데어오운/처럼 이어 말하고 OWN에 힘을 주세요.", "Kids can do it on their own.", "아이들은 그걸 스스로 할 수 있어.", "They solved it on their own.", "그들은 그 문제를 스스로 풀었어."],
+        ["Organizers say that repairing items instead of replacing them saves money and also reduces the amount of waste.", "주최 측은 물건을 바꾸는 대신 고치면 돈이 절약되고 쓰레기의 양도 줄어든다고 말합니다.", "instead of replacing", "바꾸는 대신에", "instead of re-PLAC-ing처럼 PLAC에 힘을 주세요.", "Fix it instead of replacing it.", "새로 바꾸지 말고 고쳐 써.", "They repaired the chair instead of replacing it.", "그들은 의자를 바꾸지 않고 고쳤어."],
+        ["The cafe will be open every weekend, and visitors do not need to book a time in advance.", "카페는 매주 주말에 열며 방문객은 미리 시간을 예약할 필요가 없습니다.", "in advance", "미리", "in ad-VANCE처럼 VANCE에 힘을 주고 in은 가볍게 붙여요.", "Please pay in advance.", "미리 결제해 주세요.", "Book your seat in advance.", "좌석을 미리 예약하세요."]
+      ]
+    }
+  },
+  "bundled:youth-football-final": {
+    title: "A youth football team reaches the final",
+    category: "sport",
+    levels: {
+      1: [
+        ["A local team reached the final.", "동네 팀이 결승에 올랐습니다.", "reached the final", "결승에 올랐다", "reached the를 약하게 붙이고 FI-nal에 힘을 주세요.", "Our team reached the final.", "우리 팀이 결승에 올랐어.", "She reached the final last year.", "그녀는 작년에 결승에 올랐어."],
+        ["The players trained hard all season.", "선수들은 시즌 내내 열심히 훈련했습니다.", "trained hard", "열심히 훈련했다", "trained hard를 붙이고 HARD를 짧게 닫아요.", "He trained hard for the race.", "그는 경주를 위해 열심히 훈련했어.", "We trained hard today.", "우리는 오늘 열심히 훈련했어."],
+        ["The game was close until the end.", "경기는 끝까지 팽팽했습니다.", "until the end", "끝까지", "until the는 /언틸디/처럼 이어 말하고 END에 힘을 주세요.", "Stay until the end.", "끝까지 있어 줘.", "I watched until the end.", "나는 끝까지 봤어."],
+        ["They scored in the last minute.", "그들은 마지막 순간에 득점했습니다.", "in the last minute", "마지막 순간에", "in the last는 약하게 이어 말하고 LAST MIN-ute에 힘을 줘요.", "He arrived in the last minute.", "그는 마지막 순간에 도착했어.", "She won in the last minute.", "그녀는 마지막 순간에 이겼어."],
+        ["The players say teamwork helped them win.", "선수들은 팀워크가 이기는 데 도움이 됐다고 말합니다.", "helped them win", "그들이 이기도록 도왔다", "helped them은 /헬프템/처럼 줄이고 WIN을 또렷하게 말해요.", "Good luck helped them win.", "행운이 그들이 이기는 걸 도왔어.", "Practice helped them win.", "연습이 그들이 이기는 걸 도왔어."]
+      ],
+      2: [
+        ["A youth football team from a small town has reached the city final.", "작은 마을의 청소년 축구팀이 시 결승에 올랐습니다.", "has reached", "~에 이르렀다", "has reached는 /해즈리치트/처럼 이어 말하고 REACHED에 힘을 주세요.", "She has reached her goal.", "그녀는 목표에 이르렀어.", "The team has reached the top.", "그 팀은 정상에 올랐어."],
+        ["The players trained hard three evenings a week throughout the season.", "선수들은 시즌 내내 일주일에 세 번 저녁에 열심히 훈련했습니다.", "throughout the season", "시즌 내내", "throughout the는 /쓰루아웃더/처럼 이어 말하고 SEA-son에 힘을 줘요.", "It rained throughout the season.", "시즌 내내 비가 왔어.", "He played well throughout the season.", "그는 시즌 내내 잘 뛰었어."],
+        ["The final stayed close, and neither team could pull ahead for a long time.", "결승은 팽팽했고 어느 팀도 오랫동안 앞서 나가지 못했습니다.", "pull ahead", "앞서 나가다", "pull a-head를 /풀러헤드/처럼 이어 말하고 HEAD에 힘을 주세요.", "She started to pull ahead.", "그녀가 앞서 나가기 시작했어.", "Our car began to pull ahead.", "우리 차가 앞서 나가기 시작했어."],
+        ["With only one minute left, a young player scored the winning goal.", "1분만 남은 순간 한 어린 선수가 결승 골을 넣었습니다.", "with only one minute left", "1분만 남은 상태에서", "with only one은 가볍게, MIN-ute LEFT에 힘을 줘요.", "With only one minute left, he finished.", "1분만 남았을 때 그는 마무리했어.", "With only one minute left, I sent the email.", "1분만 남았을 때 나는 이메일을 보냈어."],
+        ["After the game, the players said that teamwork made the biggest difference.", "경기 뒤 선수들은 팀워크가 가장 큰 차이를 만들었다고 말했습니다.", "made the biggest difference", "가장 큰 차이를 만들었다", "made the는 약하게, BIG-gest DIF-fer-ence에 박자를 줘요.", "Your help made the biggest difference.", "네 도움이 가장 큰 차이를 만들었어.", "Good sleep made the biggest difference.", "충분한 잠이 가장 큰 차이를 만들었어."]
+      ],
+      3: [
+        ["A youth football team from a small town has reached the city final for the first time in its history.", "작은 마을의 청소년 축구팀이 역사상 처음으로 시 결승에 올랐습니다.", "for the first time", "처음으로", "for the first time을 /퍼더퍼스타임/처럼 이어 말하고 FIRST에 힘을 주세요.", "I tried sushi for the first time.", "나는 처음으로 초밥을 먹어 봤어.", "They met for the first time.", "그들은 처음으로 만났어."],
+        ["Over the whole season, the players trained hard three evenings a week, even when it was cold.", "시즌 내내 선수들은 추운 날에도 일주일에 세 번 저녁에 열심히 훈련했습니다.", "even when", "~할 때조차", "even when은 /이븐웬/처럼 붙이고 E-ven에 힘을 주세요.", "I swim even when it is cold.", "나는 추울 때도 수영해.", "She smiles even when she is tired.", "그녀는 피곤할 때도 웃어."],
+        ["The final stayed close for most of the match, and neither side was able to take a clear lead.", "결승은 경기 대부분 팽팽했고 어느 쪽도 확실한 리드를 잡지 못했습니다.", "take a clear lead", "확실한 리드를 잡다", "take a를 /테이커/처럼 붙이고 CLEAR LEAD에 힘을 주세요.", "They hope to take a clear lead.", "그들은 확실한 리드를 잡기를 바라.", "Try to take a clear lead early.", "일찍 확실한 리드를 잡아 봐."],
+        ["With only a minute remaining, a young midfielder found the net and gave the team the winning goal.", "1분만 남은 순간 어린 미드필더가 골을 넣어 팀에 결승 골을 안겼습니다.", "found the net", "골을 넣었다", "found the를 약하게 붙이고 NET에 힘을 주세요.", "He found the net twice.", "그는 두 번 골을 넣었어.", "She found the net from far away.", "그녀는 먼 거리에서 골을 넣었어."],
+        ["After the final whistle, several players explained that their strong teamwork had made the biggest difference.", "종료 휘슬 뒤 여러 선수들은 탄탄한 팀워크가 가장 큰 차이를 만들었다고 설명했습니다.", "strong teamwork", "탄탄한 팀워크", "strong TEAM-work처럼 TEAM에 강세를 두고 work는 가볍게 말해요.", "We value strong teamwork.", "우리는 탄탄한 팀워크를 중요하게 여겨.", "Strong teamwork is the key.", "탄탄한 팀워크가 핵심이야."]
+      ]
+    }
+  },
+  "bundled:sleep-routine": {
+    title: "Doctors share simple tips for better sleep",
+    category: "health",
+    levels: {
+      1: [
+        ["Doctors say sleep is very important.", "의사들은 잠이 매우 중요하다고 말합니다.", "very important", "매우 중요한", "very im-POR-tant처럼 POR에 힘을 주세요.", "Water is very important.", "물은 매우 중요해.", "It is very important to rest.", "쉬는 것은 매우 중요해."],
+        ["A regular bedtime can help you sleep.", "규칙적인 취침 시간이 잠드는 데 도움이 될 수 있습니다.", "regular bedtime", "규칙적인 취침 시간", "REG-u-lar BED-time처럼 두 강세를 살려요.", "I keep a regular bedtime.", "나는 규칙적인 취침 시간을 지켜.", "Kids need a regular bedtime.", "아이들에게는 규칙적인 취침 시간이 필요해."],
+        ["Phones before bed make sleep harder.", "자기 전에 휴대폰을 보면 잠들기 더 어려워집니다.", "before bed", "자기 전에", "be-FORE bed를 붙여 말하고 FORE에 힘을 주세요.", "I read before bed.", "나는 자기 전에 책을 읽어.", "Don't eat before bed.", "자기 전에 먹지 마."],
+        ["A short walk in the evening helps too.", "저녁의 짧은 산책도 도움이 됩니다.", "short walk", "짧은 산책", "short walk를 붙여 말하고 WALK를 길게 늘려요.", "Let's take a short walk.", "잠깐 산책하자.", "A short walk clears my head.", "짧은 산책이 머리를 맑게 해."],
+        ["Small changes can make a big difference.", "작은 변화가 큰 차이를 만들 수 있습니다.", "make a big difference", "큰 차이를 만들다", "make a는 /메이커/처럼 붙이고 BIG DIF-fer-ence에 힘을 주세요.", "Your help can make a big difference.", "네 도움이 큰 차이를 만들 수 있어.", "Sleep can make a big difference.", "잠이 큰 차이를 만들 수 있어."]
+      ],
+      2: [
+        ["Doctors say that enough sleep is important for the body and the mind.", "의사들은 충분한 잠이 몸과 마음에 중요하다고 말합니다.", "enough sleep", "충분한 잠", "e-NOUGH sleep을 이어 말하고 NOUGH에 힘을 주세요.", "I need enough sleep.", "나는 충분히 자야 해.", "Did you get enough sleep?", "충분히 잤어?"],
+        ["Going to bed at the same time each night can make mornings easier.", "매일 밤 같은 시간에 자면 아침이 더 쉬워질 수 있습니다.", "at the same time", "같은 시간에", "at the same time을 /앳더세임타임/처럼 이어 말하고 SAME에 힘을 줘요.", "We eat at the same time.", "우리는 같은 시간에 먹어.", "Call me at the same time.", "같은 시간에 전화해 줘."],
+        ["Using a phone in bed can make it harder to fall asleep.", "침대에서 휴대폰을 쓰면 잠들기 더 어려워질 수 있습니다.", "harder to fall asleep", "잠들기 더 어려운", "harder to는 /하더투/처럼 이어 말하고 a-SLEEP에 힘을 주세요.", "Noise makes it harder to fall asleep.", "소음은 잠들기 더 어렵게 해.", "Coffee makes it harder to fall asleep.", "커피는 잠들기 더 어렵게 해."],
+        ["A short walk in the evening may also help the body relax.", "저녁의 짧은 산책도 몸이 긴장을 푸는 데 도움이 될 수 있습니다.", "may also help", "~에도 도움이 될 수 있다", "may also help를 이어 말하고 HELP를 또렷하게 말해요.", "Tea may also help.", "차도 도움이 될 수 있어.", "Music may also help you relax.", "음악도 긴장을 푸는 데 도움이 될 수 있어."],
+        ["Small changes to daily habits can make a big difference over time.", "일상 습관의 작은 변화가 시간이 지나면 큰 차이를 만들 수 있습니다.", "over time", "시간이 지나면서", "over time을 /오버타임/처럼 붙이고 TIME을 길게 말해요.", "Things improve over time.", "시간이 지나면 나아져.", "It gets easier over time.", "시간이 지날수록 쉬워져."]
+      ],
+      3: [
+        ["Doctors explain that getting enough sleep is essential for both physical health and the ability to concentrate during the day.", "의사들은 충분히 자는 것이 신체 건강과 낮 동안 집중하는 능력 모두에 필수적이라고 설명합니다.", "getting enough sleep", "충분히 자는 것", "get-ting e-NOUGH sleep처럼 NOUGH에 힘을 주세요.", "Getting enough sleep helps me focus.", "충분히 자면 집중이 잘 돼.", "I'm getting enough sleep these days.", "요즘은 충분히 자고 있어."],
+        ["Going to bed at roughly the same time every night helps the body settle into a steady rhythm.", "매일 밤 거의 같은 시간에 자면 몸이 안정된 리듬에 자리 잡는 데 도움이 됩니다.", "settle into", "~에 자리 잡다", "settle‿into를 이어 말하고 SET-tle에 힘을 주세요.", "Kids settle into a routine quickly.", "아이들은 일과에 빨리 자리 잡아.", "Try to settle into a steady rhythm.", "안정된 리듬에 자리 잡아 봐."],
+        ["Experts add that bright screens late in the evening can make it much harder to fall asleep on time.", "전문가들은 늦은 저녁의 밝은 화면이 제시간에 잠들기를 훨씬 어렵게 만들 수 있다고 덧붙입니다.", "make it much harder to", "~하기를 훨씬 어렵게 만들다", "make it much는 /메이킷머치/처럼 이어 말하고 HARD-er에 힘을 줘요.", "Stress can make it much harder to sleep.", "스트레스는 잠들기를 훨씬 어렵게 만들 수 있어.", "Noise can make it much harder to focus.", "소음은 집중하기를 훨씬 어렵게 만들 수 있어."],
+        ["Gentle activities such as a short walk or stretching before dinner may also help the body relax.", "저녁 식사 전 짧은 산책이나 스트레칭 같은 가벼운 활동도 몸이 긴장을 푸는 데 도움이 될 수 있습니다.", "such as", "~와 같은", "such as를 /서치애즈/처럼 이어 말하고 SUCH에 힘을 주세요.", "I like fruit such as apples.", "나는 사과 같은 과일을 좋아해.", "Try sports such as swimming.", "수영 같은 운동을 해 봐."],
+        ["Over time, even small adjustments to daily habits can lead to a noticeable improvement in how people feel.", "시간이 지나면 일상 습관의 작은 조정도 사람들이 느끼는 기분을 눈에 띄게 나아지게 할 수 있습니다.", "lead to", "~로 이어지다", "lead to를 /리투/처럼 붙이고 LEAD를 길게 말해요.", "Too little sleep can lead to mistakes.", "잠이 너무 적으면 실수로 이어질 수 있어.", "Small steps lead to big results.", "작은 걸음이 큰 결과로 이어져."]
+      ]
+    }
+  },
+  "bundled:school-weather-station": {
+    title: "Students build a small weather station",
+    category: "science",
+    levels: {
+      1: [
+        ["Students built a small weather station.", "학생들이 작은 기상 관측소를 만들었습니다.", "weather station", "기상 관측소", "WEATH-er STA-tion처럼 두 강세를 살려요.", "The weather station is on the roof.", "기상 관측소는 옥상에 있어.", "We visited a weather station.", "우리는 기상 관측소를 방문했어."],
+        ["The station measures wind and rain.", "관측소는 바람과 비를 잽니다.", "wind and rain", "바람과 비", "wind and rain을 /윈던레인/처럼 이어 말하고 RAIN에 힘을 주세요.", "We heard wind and rain.", "우리는 바람과 빗소리를 들었어.", "Wind and rain came at night.", "밤에 바람과 비가 왔어."],
+        ["They check the numbers every day.", "그들은 매일 숫자를 확인합니다.", "check the numbers", "숫자를 확인하다", "check the는 약하게, NUM-bers에 힘을 주세요.", "Please check the numbers again.", "숫자를 다시 확인해 줘.", "I check the numbers each morning.", "나는 매일 아침 숫자를 확인해."],
+        ["Then they compare them with the forecast.", "그다음 그것들을 예보와 비교합니다.", "compare them with", "그것들을 ~와 비교하다", "com-PARE them with를 이어 말하고 PARE에 힘을 주세요.", "Compare them with last year.", "작년과 비교해 봐.", "We compare them with others.", "우리는 그것들을 다른 것과 비교해."],
+        ["They learn that weather is hard to guess.", "그들은 날씨를 맞히기 어렵다는 것을 배웁니다.", "hard to guess", "맞히기 어려운", "hard to는 /하투/처럼 이어 말하고 GUESS에 힘을 주세요.", "His plan is hard to guess.", "그의 계획은 짐작하기 어려워.", "The answer is hard to guess.", "정답은 맞히기 어려워."]
+      ],
+      2: [
+        ["Students at a middle school built a small weather station on the roof.", "중학교 학생들이 옥상에 작은 기상 관측소를 만들었습니다.", "on the roof", "옥상에", "on the roof를 /온더루프/처럼 이어 말하고 ROOF에 힘을 주세요.", "The cat is on the roof.", "고양이가 지붕 위에 있어.", "We put solar panels on the roof.", "우리는 지붕에 태양광 패널을 달았어."],
+        ["The station measures wind speed, rain, and temperature all day long.", "관측소는 하루 종일 풍속과 비, 기온을 잽니다.", "all day long", "하루 종일", "all day long을 /올데이롱/처럼 이어 말하고 LONG을 길게 말해요.", "It rained all day long.", "하루 종일 비가 왔어.", "She worked all day long.", "그녀는 하루 종일 일했어."],
+        ["Every morning, the students check the numbers and write them in a notebook.", "매일 아침 학생들은 숫자를 확인해 공책에 적습니다.", "in a notebook", "공책에", "in a는 /이너/처럼 붙이고 NOTE-book에 힘을 주세요.", "I keep notes in a notebook.", "나는 공책에 메모를 해.", "Write the words in a notebook.", "단어를 공책에 적어."],
+        ["Then they compare their results with the forecast from the weather service.", "그다음 자기들의 결과를 기상청 예보와 비교합니다.", "the forecast", "예보", "the FORE-cast처럼 FORE에 힘을 주세요.", "I checked the forecast.", "나는 예보를 확인했어.", "The forecast says rain.", "예보에는 비가 온대."],
+        ["They have learned that weather can be hard to predict, even with good tools.", "그들은 좋은 도구가 있어도 날씨를 예측하기 어려울 수 있다는 것을 배웠습니다.", "even with", "~가 있어도", "even with를 /이븐위드/처럼 붙이고 E-ven에 힘을 주세요.", "Even with a map, I got lost.", "지도가 있어도 나는 길을 잃었어.", "Even with help, it is hard.", "도움이 있어도 어려워."]
+      ],
+      3: [
+        ["A group of middle school students has built a small weather station on the roof of their science building.", "중학생 한 무리가 과학관 옥상에 작은 기상 관측소를 만들었습니다.", "on the roof of", "~의 옥상에", "on the roof of를 /온더루퍼브/처럼 이어 말하고 ROOF에 힘을 주세요.", "A flag flies on the roof of the school.", "학교 지붕 위에 깃발이 날려.", "Birds sat on the roof of the barn.", "새들이 헛간 지붕에 앉아 있었어."],
+        ["Throughout the day, the station records wind speed, rainfall, and temperature, and sends the information to a computer.", "관측소는 하루 내내 풍속과 강수량, 기온을 기록해 정보를 컴퓨터로 보냅니다.", "records wind speed", "풍속을 기록하다", "re-CORDS wind speed를 이어 말하고 CORDS와 SPEED에 힘을 줘요.", "The device records wind speed.", "그 기기는 풍속을 기록해.", "This tool records wind speed and heat.", "이 도구는 풍속과 열을 기록해."],
+        ["Each morning, the students review the numbers carefully and record anything unusual in a shared notebook.", "매일 아침 학생들은 숫자를 꼼꼼히 살피고 특이한 점을 공용 공책에 기록합니다.", "anything unusual", "특이한 것", "any-thing un-U-su-al처럼 U에 힘을 주세요.", "Did you notice anything unusual?", "특이한 점을 눈치챘어?", "Tell me if you see anything unusual.", "특이한 게 보이면 말해 줘."],
+        ["They then compare their findings with the official forecast to see how close the two sets of numbers are.", "그다음 자기들이 알아낸 내용을 공식 예보와 비교해 두 숫자 묶음이 얼마나 가까운지 봅니다.", "compare their findings with", "자기들이 알아낸 것을 ~와 비교하다", "com-PARE their FIND-ings with를 한 흐름으로 말해요.", "Students compare their findings with the book.", "학생들은 알아낸 것을 책과 비교해.", "Teams compare their findings with older reports.", "팀들은 알아낸 것을 예전 보고서와 비교해."],
+        ["Through this project, the students have discovered that weather can be very difficult to predict, even with modern tools.", "이 활동을 통해 학생들은 현대적인 도구가 있어도 날씨를 예측하기가 매우 어려울 수 있다는 것을 알게 되었습니다.", "very difficult to predict", "예측하기 매우 어려운", "DIF-fi-cult to pre-DICT처럼 DIF와 DICT에 힘을 줘요.", "Prices can be very difficult to predict.", "가격은 예측하기 매우 어려울 수 있어.", "The future is very difficult to predict.", "미래는 예측하기 매우 어려워."]
+      ]
+    }
+  }
+};
+
+// 레슨 행을 기존 레슨 항목과 같은 모양({ sentence, korean, phrase, meaning, sound, examples })으로 바꾼다.
+function echoLessonFromRow([sentence, korean, phrase, meaning, sound, ex1, ex1ko, ex2, ex2ko]) {
+  return { sentence, korean, phrase, meaning, sound, examples: [[ex1, ex1ko], [ex2, ex2ko]] };
+}
 
 const contentModes = {
   news: {
@@ -296,6 +499,9 @@ let catalogRequestId = 0;
 let articleRequestId = 0;
 let serverApiAvailable = null;
 const BUNDLED_ARTICLE_BASE = "bundled:biodegradable-tampons";
+const BUNDLED_ARTICLE_TITLE = "Starter English · Biodegradable alternatives";
+const BUNDLED_ARTICLE_CATEGORY = "science";
+const ECHO_LESSON_LABEL = "Echo 자체 제작 레슨";
 const DEFAULT_TTS_VOICE_NAME = "Samantha";
 const DEFAULT_TTS_LANG = "en-US";
 
@@ -341,20 +547,61 @@ async function detectServerApi() {
   }
 }
 
-function loadBundledNewsCatalog() {
+// ---- 서버 없이 쓰는 뉴스 카탈로그: News in Levels 기사 1개 + Echo 자체 제작 레슨(ECHO_NEWS_LESSONS) ----
+function isBundledNewsBase(base) {
+  return base === BUNDLED_ARTICLE_BASE || Object.prototype.hasOwnProperty.call(ECHO_NEWS_LESSONS, base);
+}
+
+function bundledNewsEntries(category = "all") {
+  const labels = Object.fromEntries(contentModes.news.categories);
+  const entries = [{ base: BUNDLED_ARTICLE_BASE, title: BUNDLED_ARTICLE_TITLE, category: BUNDLED_ARTICLE_CATEGORY, echo: false, sentences: newsLevelSeeds[1].lessons.length }];
+  Object.entries(ECHO_NEWS_LESSONS).forEach(([base, lesson]) => entries.push({ base, title: lesson.title, category: lesson.category, echo: true, sentences: lesson.levels[1].length }));
+  return entries
+    .filter((entry) => category === "all" || entry.category === category)
+    .map((entry) => ({ ...entry, meta: `${labels[entry.category] || ""} · ${entry.sentences}문장 · ${entry.echo ? ECHO_LESSON_LABEL : "News in Levels 기사 · 원음 있음"}` }));
+}
+
+// 고른 내장 레슨의 Level 1·2·3 데이터를 levels에 깊은 복사로 채운다(편집해도 원본 시드는 그대로).
+function applyBundledNewsLesson(base) {
+  const lesson = ECHO_NEWS_LESSONS[base];
   restoreNewsLevels(3);
-  setNewsLevelAvailability(3);
-  selectedArticleBase = BUNDLED_ARTICLE_BASE;
+  if (lesson) {
+    [1, 2, 3].forEach((level) => {
+      const rows = lesson.levels[level];
+      levels[level] = { trackId: null, duration: `${rows.length} LINES`, url: "", title: lesson.title, base, echo: true, lessons: rows.map(echoLessonFromRow) };
+    });
+    selectedArticleBase = base;
+  } else {
+    selectedArticleBase = BUNDLED_ARTICLE_BASE;
+  }
+  localStorage.setItem("echoArticleBase", selectedArticleBase);
+  shadowIndex = 0;
+}
+
+function syncBundledNewsList() {
+  const category = $("#categorySelect").value || "all";
+  const entries = bundledNewsEntries(category);
   const select = $("#articleSelect");
   select.innerHTML = "";
-  select.add(new Option("Starter English · Biodegradable alternatives", BUNDLED_ARTICLE_BASE));
-  select.value = BUNDLED_ARTICLE_BASE;
-  select.disabled = true;
-  $("#categorySelect").disabled = true;
+  entries.forEach((entry) => {
+    const option = new Option(entry.title, entry.base);
+    option.dataset.meta = entry.meta;
+    select.add(option);
+  });
+  select.value = selectedArticleBase;
+  select.disabled = false;
+  $("#categorySelect").disabled = false;
   $("#refreshCatalog").classList.remove("loading");
+  const label = category === "all" ? "" : `${Object.fromEntries(contentModes.news.categories)[category]} `;
+  setCatalogStatus(`${label}내장 뉴스 레슨 ${entries.length}개 중에서 골라요. Echo가 직접 쓴 레슨과 기사 원문 1개가 들어 있어요.`, "success");
   syncShadowLearningControls();
+}
+
+function loadBundledNewsCatalog() {
+  setNewsLevelAvailability(3);
+  applyBundledNewsLesson(isBundledNewsBase(selectedArticleBase) ? selectedArticleBase : BUNDLED_ARTICLE_BASE);
+  syncBundledNewsList();
   renderLevel();
-  setCatalogStatus("서버 없이 사용할 수 있는 내장 영어 레슨을 불러왔어요. Level 1·2·3을 모두 연습할 수 있습니다.", "success");
 }
 
 function optionMarkup(options) {
@@ -379,14 +626,28 @@ function localLessonFromRow(row) {
   };
 }
 
-function packToLevel(pack, level) {
+// 학습자에게 보이는 팩 이름: 내부 영어 이름 대신 한국어 이름과 날짜를 쓴다(서버가 준 제목이 영어여도 같다).
+const DAILY_PACK_NAMES = { routine: "일상 회화", coreverbs: "기본동사", speed: "듣기 속도" };
+function koreanDateLabel(dateKey) {
+  const [, month, day] = String(dateKey || "").split("-").map(Number);
+  return month && day ? `${month}월 ${day}일` : "";
+}
+function dailyPackTitle(id, pack = localPacks[id]) {
+  const name = DAILY_PACK_NAMES[id] || "일상 회화";
+  const date = koreanDateLabel(pack?.dailyDate);
+  if (!date) return name;
+  return `${pack.dailyDate === todayKey() ? "오늘의 " : ""}${name} · ${date}`;
+}
+
+function packToLevel(pack, level, packId = selectedLocalPack) {
   return {
     trackId: null,
     duration: `${pack.levels[level].length} LINES`,
     url: pack.url,
-    title: pack.title,
+    title: dailyPackTitle(packId, pack),
     description: pack.description,
     local: true,
+    echo: false,
     dynamic: true,
     base: `local:${pack.title}`,
     lessons: pack.levels[level].map(localLessonFromRow)
@@ -397,22 +658,56 @@ function applyLocalPack(packId = selectedLocalPack, level = currentLevel) {
   const pack = localPacks[packId] || localPacks.routine;
   selectedLocalPack = Object.keys(localPacks).includes(packId) ? packId : "routine";
   localStorage.setItem("echoLocalPack", selectedLocalPack);
-  levels[level] = { ...levels[level], ...packToLevel(pack, level) };
+  levels[level] = { ...levels[level], ...packToLevel(pack, level, selectedLocalPack) };
   shadowIndex = 0;
   renderLevel();
+}
+
+// 레벨 비교: 같은 번호의 문장을 세 레벨에서 나란히 보여 준다(번호는 세션의 현재 문장에서 시작).
+let compareIndex = 0;
+const COMPARE_LEVEL_NAMES = ["기본", "보통", "심화"];
+
+function compareLessonsFor(level) {
+  if (currentContentMode === "daily") return (localPacks[selectedLocalPack]?.levels?.[level] || []).map(localLessonFromRow);
+  const data = levels[level];
+  // 서버에서 불러온 기사는 현재 레벨만 들어 있어서, 같은 기사가 아닌 레벨은 비교하지 않는다.
+  if (!data || (data.base || "") !== (levels[currentLevel]?.base || "")) return null;
+  return data.lessons;
+}
+
+function compareTotal() {
+  const sizes = [1, 2, 3].map(compareLessonsFor).filter(Boolean).map((list) => list.length);
+  return Math.max(1, Math.min(...sizes));
 }
 
 function renderCompareCards() {
   const cards = $$(".level-grid article");
   if (!cards.length) return;
-  const activePack = currentContentMode === "daily" ? localPacks[selectedLocalPack] : null;
+  const lists = [1, 2, 3].map(compareLessonsFor);
+  const total = compareTotal();
+  compareIndex = Math.max(0, Math.min(compareIndex, total - 1));
   cards.forEach((card, index) => {
-    const level = index + 1;
-    const sample = activePack ? localLessonFromRow(activePack.levels[level][0]) : levels[level].lessons[0];
-    card.querySelector("span").textContent = `LEVEL ${level} · ${level === 1 ? "CORE" : level === 2 ? "NATURAL" : "ADVANCED"}`;
-    card.querySelector("p").innerHTML = highlighted(sample.sentence, sample.phrase);
-    card.querySelector("small").textContent = `${sample.pattern || "핵심 덩어리"} · ${sample.difficulty || "적당함"}`;
+    const lesson = lists[index]?.[compareIndex];
+    card.querySelector("span").textContent = `Level ${index + 1} · ${COMPARE_LEVEL_NAMES[index]}`;
+    card.querySelector("p").innerHTML = lesson ? highlighted(lesson.sentence, lesson.phrase) : "이 기사는 지금 레벨만 불러와 있어요. 레슨 고르기에서 레벨을 바꾸면 볼 수 있어요.";
+    const meaning = lesson && lesson.meaning && lesson.meaning !== GENERIC_CHUNK_MEANING ? ` · ${lesson.meaning}` : "";
+    card.querySelector("small").textContent = lesson ? `핵심 덩어리 · ${lesson.phrase}${meaning}` : "";
   });
+  $("#compareLabel").textContent = `문장 ${compareIndex + 1} / ${total}`;
+  $("#compareNav").hidden = total < 2;
+  $("#compareNote").textContent = currentContentMode === "daily"
+    ? "일상 회화는 레벨마다 다른 표현이에요. 같은 번호의 문장을 나란히 놓고 길이와 말투를 견줘 보세요."
+    : lists.every(Boolean) ? "레벨이 올라갈수록 문장이 길어지고 단어가 바뀌어요." : "서버에서 불러온 기사는 지금 레벨의 문장만 볼 수 있어요.";
+  const chain = currentContentMode === "daily" ? null : levels[currentLevel]?.swap;
+  const note = $("#swapNote");
+  note.hidden = !chain;
+  note.innerHTML = chain ? `<strong>바꿔 말하기 공식</strong><div class="swap-chain">${chain.map((item) => `<em>${escapeHtml(item)}</em>`).join("<b>→</b>")}</div>` : "";
+}
+
+function stepCompare(delta) {
+  const total = compareTotal();
+  compareIndex = (compareIndex + delta + total) % total;
+  renderCompareCards();
 }
 
 function setCategoryOptions(mode = currentContentMode) {
@@ -616,9 +911,8 @@ function loadVocabulary() {
 }
 
 let activeDictionaryEntry = null;
-let selectedVocabularyDate = todayKey();
-let vocabularyGameIndex = 0;
-let vocabularyGameRevealed = false;
+let selectedVocabularyDate = "all";
+let vocabularyDeleteWord = "";
 const LOCAL_DICTIONARY = {
   "rank as": { phonetic: "/ræŋk æz/", meaning: "~로 평가되다, ~로 꼽히다", kind: "phrase" },
   "looking into": { phonetic: "/ˈlʊkɪŋ ˈɪntuː/", meaning: "자세히 알아보다, 검토하다", kind: "phrase" },
@@ -646,7 +940,7 @@ const LOCAL_DICTIONARY = {
 };
 const LOCAL_PARTS_OF_SPEECH = { biodegradable: "형용사", products: "명사", plastic: "명사·형용사", alternative: "명사·형용사", "single-use": "형용사", period: "명사", common: "형용사", item: "명사", researchers: "명사", materials: "명사", necessary: "형용사", chemicals: "명사", sustainable: "형용사", cultivation: "명사", efforts: "명사", to: "전치사·부정사 표지", issue: "명사·동사", tackle: "동사", this: "한정사·대명사" };
 Object.entries(LOCAL_PARTS_OF_SPEECH).forEach(([word, partOfSpeech]) => { if (LOCAL_DICTIONARY[word]) LOCAL_DICTIONARY[word].partOfSpeech = partOfSpeech; });
-function partOfSpeechLabel(value) { const labels = { noun: "명사", verb: "동사", adjective: "형용사", adverb: "부사", pronoun: "대명사", preposition: "전치사", conjunction: "접속사", interjection: "감탄사", determiner: "한정사" }; return labels[String(value || "").toLowerCase()] || value || "품사 정보 없음"; }
+function partOfSpeechLabel(value) { const labels = { noun: "명사", verb: "동사", adjective: "형용사", adverb: "부사", pronoun: "대명사", preposition: "전치사", conjunction: "접속사", interjection: "감탄사", determiner: "한정사" }; return labels[String(value || "").toLowerCase()] || value || ""; }
 
 async function fetchDictionaryDefinition(word) {
   const sources = [
@@ -704,7 +998,7 @@ async function openDictionary(word, { phrase = false } = {}) {
   $("#dictionaryBreakdown").hidden = true;
   if (localEntry) {
     activeDictionaryEntry = { ...activeDictionaryEntry, ...localEntry };
-    $("#dictionaryPartOfSpeech").textContent = localEntry.partOfSpeech || (phrase ? "숙어" : "품사 정보 없음");
+    $("#dictionaryPartOfSpeech").textContent = localEntry.partOfSpeech || (phrase ? "숙어" : "");
     $("#dictionaryPronunciation").textContent = localEntry.phonetic;
     $("#dictionaryDefinition").textContent = localEntry.meaning;
     $("#dictionaryStatus").textContent = "내장 사전 · 오프라인에서도 확인 가능";
@@ -714,7 +1008,7 @@ async function openDictionary(word, { phrase = false } = {}) {
     const parts = normalized.split(/\s+/).filter(Boolean);
     $("#dictionaryPronunciation").textContent = "일반 단어 묶음 · 단어별 뜻 확인";
     $("#dictionaryDefinition").textContent = "등록된 숙어가 아니어서 선택한 범위를 단어별로 나눠 보여드려요.";
-    $("#dictionaryBreakdown").innerHTML = parts.map((part) => ({ word: part, entry: LOCAL_DICTIONARY[part] })).map(({ word, entry }) => `<span><strong>${escapeHtml(word)}</strong><small>${escapeHtml(entry?.partOfSpeech || "품사 확인 필요")} · ${escapeHtml(entry?.meaning || "개별 단어 뜻은 온라인 사전에서 확인")}</small></span>`).join("");
+    $("#dictionaryBreakdown").innerHTML = parts.map((part) => ({ word: part, entry: LOCAL_DICTIONARY[part] })).map(({ word, entry }) => `<span><strong>${escapeHtml(word)}</strong><small>${escapeHtml(entry?.partOfSpeech ? `${entry.partOfSpeech} · ` : "")}${escapeHtml(entry?.meaning || "개별 단어 뜻은 온라인 사전에서 확인")}</small></span>`).join("");
     $("#dictionaryBreakdown").hidden = false;
     $("#dictionaryStatus").textContent = "숙어로 확인되지 않아 단어별 의미를 표시했어요.";
     activeDictionaryEntry = { ...activeDictionaryEntry, meaning: parts.map((part) => LOCAL_DICTIONARY[part]?.meaning || part).join(" + ") };
@@ -725,7 +1019,7 @@ async function openDictionary(word, { phrase = false } = {}) {
     activeDictionaryEntry = { ...activeDictionaryEntry, phonetic, meaning, partOfSpeech };
     $("#dictionaryPronunciation").textContent = phonetic;
     $("#dictionaryDefinition").textContent = meaning;
-    $("#dictionaryPartOfSpeech").textContent = activeDictionaryEntry.partOfSpeech || "품사 정보 없음";
+    $("#dictionaryPartOfSpeech").textContent = activeDictionaryEntry.partOfSpeech || "";
     if (loadVocabulary()[normalized]) $("#saveWordButton").textContent = "저장됨 · 복습 대기 중";
   } catch {
     $("#dictionaryPronunciation").textContent = phrase ? "표현 발음 · 브라우저 음성 사용 가능" : "오프라인 사전 안내";
@@ -735,7 +1029,7 @@ async function openDictionary(word, { phrase = false } = {}) {
       activeDictionaryEntry = { ...activeDictionaryEntry, ...fallback };
       $("#dictionaryPronunciation").textContent = fallback.phonetic;
       $("#dictionaryDefinition").textContent = fallback.meaning;
-      $("#dictionaryPartOfSpeech").textContent = fallback.partOfSpeech || "품사 정보 없음";
+      $("#dictionaryPartOfSpeech").textContent = fallback.partOfSpeech || "";
       $("#dictionaryStatus").textContent = "내장 사전으로 뜻을 표시했어요.";
     } else {
       activeDictionaryEntry = { ...activeDictionaryEntry, meaning: phrase ? "여러 단어가 함께 쓰여 하나의 의미를 만드는 표현입니다." : "뜻을 찾지 못했어요." };
@@ -770,11 +1064,9 @@ function saveDictionaryWord() {
 function vocabularySavedDates() {
   const dates = new Set();
   Object.values(loadVocabulary()).forEach((entry) => {
-    (entry.savedDates || []).forEach((date) => dates.add(date));
-    if (entry.savedAt) dates.add(entry.savedAt.slice(0, 10));
-    if (entry.updatedAt) dates.add(entry.updatedAt.slice(0, 10));
+    const saved = entry.savedDates?.length ? entry.savedDates : [(entry.savedAt || entry.updatedAt || "").slice(0, 10)];
+    saved.filter(Boolean).forEach((date) => dates.add(date));
   });
-  if (!dates.size) dates.add(todayKey());
   return [...dates].sort().reverse();
 }
 
@@ -787,34 +1079,75 @@ function vocabularyDueEntries() {
   return Object.values(loadVocabulary()).filter((entry) => !entry.retired && (!entry.due || entry.due <= today)).sort((a, b) => a.word.localeCompare(b.word));
 }
 
+// 단어장: 저장한 단어를 목록으로 보여 준다. 복습은 홈의 "오늘 복습"에서만 한다.
+function vocabularyDateText(key) {
+  return key === todayKey() ? "오늘" : koreanDateLabel(key);
+}
+
+function vocabularySavedOn(entry) {
+  return [...(entry.savedDates?.length ? entry.savedDates : [(entry.savedAt || entry.updatedAt || "").slice(0, 10)])].filter(Boolean).sort()[0] || "";
+}
+
+function vocabularyRowMarkup(entry) {
+  const word = escapeHtml(entry.word);
+  const pos = entry.partOfSpeech && !/^품사 (정보 없음|확인 중)$/.test(entry.partOfSpeech) ? `<span class="vocab-pos">${escapeHtml(entry.partOfSpeech)}</span>` : "";
+  const saved = vocabularySavedOn(entry);
+  const next = entry.retired ? "복습 끝" : `다음 복습 ${entry.due && entry.due > todayKey() ? vocabularyDateText(entry.due) : "오늘"}`;
+  const confirming = vocabularyDeleteWord === entry.word;
+  const actions = confirming
+    ? `<p class="vocab-confirm" role="alertdialog" aria-label="${word} 삭제 확인">‘${word}’을(를) 단어장에서 지울까요?</p>
+       <div class="vocab-actions"><button class="ls-chip-btn" type="button" data-vocab-cancel="${word}">취소</button><button class="ls-chip-btn vocab-danger" type="button" data-vocab-confirm="${word}">지우기</button></div>`
+    : `<div class="vocab-actions"><button class="ls-chip-btn" type="button" data-vocab-say="${word}" aria-label="${word} 듣기">듣기</button><button class="ls-chip-btn" type="button" data-vocab-del="${word}" aria-label="${word} 삭제">삭제</button></div>`;
+  return `<li class="vocab-row${confirming ? " confirming" : ""}" data-word="${word}">
+      <div class="vocab-main"><b>${word}</b>${pos}</div>
+      ${entry.meaning ? `<p class="vocab-meaning">${escapeHtml(entry.meaning)}</p>` : ""}
+      <p class="vocab-dates">${saved ? `${vocabularyDateText(saved)} 저장 · ` : ""}${next}</p>
+      ${actions}
+    </li>`;
+}
+
 function renderVocabularySection() {
-  const select = $("#vocabularyDateSelect");
-  if (!select) return;
+  const list = $("#vocabularyList");
+  if (!list) return;
   const dates = vocabularySavedDates();
-  if (!dates.includes(selectedVocabularyDate)) selectedVocabularyDate = dates[0];
-  select.innerHTML = dates.map((date) => `<option value="${date}">${date === todayKey() ? "오늘" : date}</option>`).join("");
+  if (selectedVocabularyDate !== "all" && !dates.includes(selectedVocabularyDate)) selectedVocabularyDate = "all";
+  const filter = $("#vocabularyFilter");
+  const select = $("#vocabularyDateSelect");
+  filter.hidden = dates.length < 2;
+  select.innerHTML = `<option value="all">전체</option>${dates.map((date) => `<option value="${date}">${vocabularyDateText(date)}</option>`).join("")}`;
   select.value = selectedVocabularyDate;
-  const entries = vocabularyEntriesForDate(selectedVocabularyDate);
-  const complete = entries.length > 0 && vocabularyGameIndex >= entries.length;
-  const current = complete ? null : entries[vocabularyGameIndex];
-  $("#vocabularyGameCount").textContent = entries.length ? `${Math.min(vocabularyGameIndex + 1, entries.length)} / ${entries.length}` : "0 / 0";
-  $("#vocabularyGameStatus").textContent = complete ? `${selectedVocabularyDate} · 복습 완료` : `${selectedVocabularyDate} 저장 단어 · ${entries.length}개`;
-  $("#flashcardWord").textContent = complete ? "오늘 복습 완료" : (current?.word || "복습할 단어가 없어요");
-  $("#flashcardPart").textContent = complete ? "🎉" : (current?.partOfSpeech || "품사 정보 없음");
-  $("#flashcardMeaning").textContent = complete ? "모든 단어를 확인했어요. 다시 복습할 수 있습니다." : (vocabularyGameRevealed && current ? (current.meaning || "뜻 정보 없음") : "카드를 눌러 뜻 확인");
-  $("#flashcardButton").classList.toggle("revealed", complete || vocabularyGameRevealed);
-  $("#flashcardAgain").disabled = !current || !vocabularyGameRevealed;
-  $("#flashcardKnown").disabled = !current || !vocabularyGameRevealed;
-  const restart = $("#flashcardRestart");
-  if (restart) restart.hidden = !complete;
+  const all = Object.values(loadVocabulary()).filter((entry) => entry && entry.word);
+  const entries = (selectedVocabularyDate === "all" ? all : vocabularyEntriesForDate(selectedVocabularyDate))
+    .sort((a, b) => vocabularySavedOn(b).localeCompare(vocabularySavedOn(a)) || a.word.localeCompare(b.word));
+  $("#vocabularySummary").textContent = selectedVocabularyDate === "all" ? `저장한 단어 ${all.length}개` : `${vocabularyDateText(selectedVocabularyDate)} 저장 · ${entries.length}개 (전체 ${all.length}개)`;
+  list.innerHTML = entries.length ? entries.map(vocabularyRowMarkup).join("") : '<li class="vocab-empty">아직 저장한 단어가 없어요. 문장 속 단어를 눌러 사전에서 저장해 보세요.</li>';
 }
 
 function openVocabularySection() {
   const section = $("#vocabularySection");
   if (!section) return;
   section.hidden = false;
+  $("#homeVocab").hidden = true;
   renderVocabularySection();
   section.scrollIntoView({ behavior: "smooth", block: "start" });
+  $("#vocabularyTitle").focus({ preventScroll: true });
+}
+
+function closeVocabularySection() {
+  vocabularyDeleteWord = "";
+  $("#vocabularySection").hidden = true;
+  renderHome();
+  $("#homeVocab").focus({ preventScroll: true });
+}
+
+function deleteVocabularyWord(word) {
+  const vocabulary = loadVocabulary();
+  delete vocabulary[word];
+  localStorage.setItem(vocabularyStorageKey(), JSON.stringify(vocabulary));
+  vocabularyDeleteWord = "";
+  renderVocabularySection();
+  renderHome();
+  $("#vocabularyTitle").focus({ preventScroll: true });
 }
 
 function reviewVocabularyWord(word, action) {
@@ -1077,6 +1410,8 @@ function syncLessonSheetMode() {
   const daily = currentContentMode === "daily";
   if ($("#sheetNews")) $("#sheetNews").hidden = daily;
   if ($("#sheetDaily")) $("#sheetDaily").hidden = !daily;
+  // 새로고침은 서버의 실시간 목록을 다시 읽는 버튼이라 서버가 없으면 숨긴다.
+  if ($("#refreshCatalog")) $("#refreshCatalog").hidden = serverApiAvailable === false;
   $$("#sheetModeSeg button").forEach((button) => {
     const active = button.dataset.mode === currentContentMode;
     button.classList.toggle("active", active);
@@ -1101,8 +1436,8 @@ function renderDailyPage() {
   $$("#dailyCategoryTabs button").forEach((button) => button.classList.toggle("active", button.dataset.category === category));
   $("#dailyPackGrid").innerHTML = entries.map(([id, item]) => `
     <button type="button" class="lesson-opt" data-pack="${id}" aria-pressed="${id === selectedLocalPack}">
-      <b>${escapeHtml(item.title)}</b>
-      <span>${item.levels[currentLevel].length}문장 · ${escapeHtml(item.category)}${item.dailyDate ? ` · ${item.dailyDate}` : ""} · ${dailyOpenSources[item.sourceKey]?.license || "Open"}</span>
+      <b>${escapeHtml(dailyPackTitle(id, item))}</b>
+      <span>${item.levels[currentLevel].length}문장 · ${escapeHtml(Object.fromEntries(contentModes.daily.categories)[item.category] || "일상 회화")} · ${dailyOpenSources[item.sourceKey]?.license || "공개 라이선스"}</span>
     </button>
   `).join("");
   $("#dailyLicenseName").textContent = source.name;
@@ -1308,12 +1643,12 @@ function ensureDailySourcePanel() {
   if ($("#dailySourcePanel")) return;
   $(".shadow-console")?.insertAdjacentHTML("beforeend", `
     <div class="daily-source-panel" id="dailySourcePanel" hidden>
-      <span>OPEN SOURCE SHADOWING</span>
+      <span>공개 자료로 만든 문장</span>
       <strong id="dailySourceName">Mozilla Common Voice</strong>
       <p id="dailySourceRole">저작권 리스크가 낮은 공개 자료 기반 문장입니다.</p>
       <dl>
-        <div><dt>License</dt><dd id="dailySourceLicense">CC0</dd></div>
-        <div><dt>Update</dt><dd id="dailySourceUpdate">정기적으로 문장 후보를 갱신</dd></div>
+        <div><dt>라이선스</dt><dd id="dailySourceLicense">CC0</dd></div>
+        <div><dt>갱신 방식</dt><dd id="dailySourceUpdate">정기적으로 문장 후보를 갱신</dd></div>
       </dl>
       <a id="dailySourceLink" href="#" target="_blank" rel="noreferrer">출처 확인 ↗</a>
     </div>
@@ -1366,29 +1701,8 @@ async function readApiJson(response, fallbackMessage) {
   return payload;
 }
 
+// 레슨 시트의 레슨 목록을 현재 선택에 맞춘다(연습 도구에는 따로 고르는 곳이 없다).
 function syncShadowLearningControls() {
-  const sourceSelect = $("#shadowArticleSelect");
-  const primarySelect = $("#articleSelect");
-  if (!sourceSelect || !primarySelect) return;
-
-  const optionSignature = JSON.stringify(
-    Array.from(primarySelect.options, (option) => [option.value, option.textContent])
-  );
-  if (sourceSelect.dataset.options !== optionSignature) {
-    sourceSelect.replaceChildren(...Array.from(primarySelect.options, (option) => option.cloneNode(true)));
-    sourceSelect.dataset.options = optionSignature;
-  }
-  sourceSelect.value = currentContentMode === "daily" ? selectedLocalPack : selectedArticleBase;
-  sourceSelect.disabled = primarySelect.disabled;
-
-  $$("#shadowLevelPicker button").forEach((button) => {
-    const level = Number(button.dataset.shadowLevel);
-    const primaryButton = $(`.sheet-levels button[data-level="${level}"]`);
-    const selected = level === currentLevel;
-    button.disabled = Boolean(primaryButton?.disabled);
-    button.classList.toggle("active", selected);
-    button.setAttribute("aria-pressed", String(selected));
-  });
   renderSheetArticles();
 }
 
@@ -1400,8 +1714,9 @@ function renderSheetArticles() {
   const options = [...select.options].filter((option) => option.value);
   const busy = select.disabled && serverApiAvailable !== false;
   list.setAttribute("aria-busy", String(busy));
+  const current = currentContentMode === "news" ? selectedArticleBase : select.value;
   list.innerHTML = options.length
-    ? options.map((option) => `<button type="button" class="lesson-opt" data-value="${escapeHtml(option.value)}" aria-pressed="${option.value === select.value}"><b>${escapeHtml(option.textContent)}</b></button>`).join("")
+    ? options.map((option) => `<button type="button" class="lesson-opt" data-value="${escapeHtml(option.value)}" aria-pressed="${option.value === current}"><b>${escapeHtml(option.textContent)}</b>${option.dataset.meta ? `<span>${escapeHtml(option.dataset.meta)}</span>` : ""}</button>`).join("")
     : '<p class="sheet-note">목록을 불러오는 중이에요.</p>';
 }
 
@@ -1412,10 +1727,9 @@ async function loadArticle(base, level = currentLevel) {
     return true;
   }
   if (!base) return false;
-  if (serverApiAvailable === false || base === BUNDLED_ARTICLE_BASE) {
-    restoreNewsLevels(3);
+  if (serverApiAvailable === false || isBundledNewsBase(base)) {
+    applyBundledNewsLesson(isBundledNewsBase(base) ? base : BUNDLED_ARTICLE_BASE);
     renderLevel();
-    setCatalogStatus(`내장 영어 레슨 Level ${level}을 준비했어요.`, "success");
     return true;
   }
   const requestId = ++articleRequestId;
@@ -1460,7 +1774,7 @@ async function loadCatalog({ chooseFirst = false } = {}) {
     const packs = Object.entries(localPacks).filter(([, pack]) => category === "daily" ? true : pack.category === category);
     const select = $("#articleSelect");
     select.innerHTML = "";
-    packs.forEach(([id, pack]) => select.add(new Option(pack.title, id)));
+    packs.forEach(([id, pack]) => select.add(new Option(dailyPackTitle(id, pack), id)));
     if (!packs.some(([id]) => id === selectedLocalPack) || chooseFirst) selectedLocalPack = packs[0]?.[0] || "routine";
     select.value = selectedLocalPack;
     localStorage.setItem("echoDailyCategory", category);
@@ -1533,8 +1847,10 @@ function renderLevel() {
     button.setAttribute("aria-pressed", String(selected));
   });
   syncShadowLearningControls();
-  $("#sourceLink").href = level.url;
+  $("#sourceLink").href = level.url || "https://www.newsinlevels.com/";
   $("#sourceLink").textContent = level.local ? "출처 보기 ↗" : `Level ${currentLevel} 원문 ↗`;
+  $("#sourceLink").hidden = Boolean(level.echo);
+  $("#echoSourceNote").hidden = !level.echo;
   const officialMediaUrl = level.mediaUrl || (level.trackId ? soundCloudUrl(level.trackId) : "");
   const audioFrame = $("#sourceAudio");
   const audioTool = $('.practice-switch [data-tool="audio"]');
@@ -1590,14 +1906,12 @@ function renderShadow() {
   const lines = lessons();
   shadowIndex = Math.min(shadowIndex, lines.length - 1);
   const line = lines[shadowIndex];
-  const words = line.sentence.replace(/[.,]/g, "").split(/\s+/);
-  const rhythmWords = words.filter((word, index) => index % Math.max(2, Math.floor(words.length / 4)) === 0).slice(0, 4);
+  const stressed = soundWords(line.sentence).filter((word) => !SOUND_SOFT_WORDS.has(soundCleanWord(word)));
   $("#shadowIndex").textContent = shadowIndex + 1;
   $("#shadowTotal").textContent = lines.length;
-  $("#shadowText").textContent = line.sentence;
   $("#stageSentence").textContent = line.sentence;
-  $("#rhythmLine").textContent = rhythmWords.map((word) => `● ${word}`).join("   ");
-  $("#generatedLevel").textContent = currentContentMode === "daily" ? `OPEN SOURCE · LEVEL ${currentLevel}` : `LEVEL ${currentLevel} · REGENERATED VOICE`;
+  $("#shadowStress").innerHTML = `<span>힘을 주는 단어</span> ${stressed.map((word) => `<b>${escapeHtml(word.toUpperCase())}</b>`).join(" ")}`;
+  $("#generatedLevel").textContent = `${levels[currentLevel]?.title || "오늘의 레슨"} · Level ${currentLevel}`;
   $("#generatedCaption").textContent = currentContentMode === "daily" ? `오픈 라이선스 기반 ${lines.length}개 구어체 문장을 한 문장씩 재생성해 쉐도잉합니다.` : `Level ${currentLevel}의 ${lines.length}개 문장을 한 문장씩 끝까지 연습합니다.`;
   $("#stageProgress").style.width = `${(shadowIndex / lines.length) * 100}%`;
   renderDailySourcePanel();
@@ -1615,7 +1929,7 @@ function stopShadowSequence() {
   $("#sequenceButton").textContent = "가운데 재생 버튼 하나로 전체 문장을 이어서 진행해요";
   $("#shadowMainAction")?.setAttribute("aria-label", "전체 쉐도잉 시작");
   $("#shadowPhase").textContent = "준비";
-  $("#turnLabel").textContent = "LISTEN & REPEAT";
+  $("#turnLabel").textContent = "연속 쉐도잉";
 }
 
 async function playSingleShadow() {
@@ -1624,12 +1938,12 @@ async function playSingleShadow() {
   player.classList.remove("complete", "repeating");
   player.classList.add("listening");
   $("#shadowPhase").textContent = "듣는 중";
-  $("#turnLabel").textContent = "LISTEN";
+  $("#turnLabel").textContent = "듣기";
   await speak(lessons()[shadowIndex].sentence, $("#shadowPlay"), Math.min(speechRate, 0.9));
   player.classList.remove("listening");
   player.classList.add("repeating");
   $("#shadowPhase").textContent = "따라 말할 차례";
-  $("#turnLabel").textContent = "YOUR TURN";
+  $("#turnLabel").textContent = "따라 말하기";
 }
 
 async function playShadowSequence() {
@@ -1647,7 +1961,7 @@ async function playShadowSequence() {
     player.classList.remove("repeating");
     player.classList.add("listening");
     $("#shadowPhase").textContent = "듣는 중";
-    $("#turnLabel").textContent = "LISTEN";
+    $("#turnLabel").textContent = "듣기";
     await speak(lessons()[index].sentence, null, Math.min(speechRate, 0.9));
     if (token !== sequenceRunId) return;
     player.classList.remove("listening");
@@ -1657,7 +1971,7 @@ async function playShadowSequence() {
     for (let remaining = repeatSeconds; remaining > 0; remaining -= 1) {
       if (token !== sequenceRunId) return;
       $("#shadowPhase").textContent = `따라 말하기 ${remaining}`;
-      $("#turnLabel").textContent = `YOUR TURN · ${remaining}s`;
+      $("#turnLabel").textContent = `따라 말하기 · ${remaining}초`;
       $("#stageProgress").style.width = `${((index + (repeatSeconds - remaining + 1) / repeatSeconds) / lessons().length) * 100}%`;
       await waitForTurn(1000);
     }
@@ -1668,7 +1982,7 @@ async function playShadowSequence() {
   player.classList.add("complete");
   $("#stageProgress").style.width = "100%";
   $("#shadowPhase").textContent = "완료";
-  $("#turnLabel").textContent = "ALL DONE";
+  $("#turnLabel").textContent = "모두 완료";
   $("#sequenceButton").textContent = "✓ 완료 · 다시 시작";
   $("#shadowMainAction")?.setAttribute("aria-label", "전체 쉐도잉 다시 시작");
 }
@@ -1768,7 +2082,6 @@ async function chooseLearningContent(value) {
 }
 
 $$(".sheet-levels button").forEach((button) => button.addEventListener("click", () => chooseLearningLevel(button.dataset.level)));
-$$("#shadowLevelPicker button").forEach((button) => button.addEventListener("click", () => chooseLearningLevel(button.dataset.shadowLevel)));
 // Dictation: the app reads a random sentence from the current lesson, the learner
 // types it, and we grade word by word. Sentences stay hidden until grading.
 var dictationState = null;
@@ -2119,18 +2432,19 @@ $("#dictationView").addEventListener("keydown", (event) => {
   }
 });
 
+$("#comparePrev").addEventListener("click", () => stepCompare(-1));
+$("#compareNext").addEventListener("click", () => stepCompare(1));
 $("#shadowPrev").addEventListener("click", () => { stopShadowSequence(); shadowIndex = (shadowIndex - 1 + lessons().length) % lessons().length; renderShadow(); });
 $("#shadowNext").addEventListener("click", () => { stopShadowSequence(); shadowIndex = (shadowIndex + 1) % lessons().length; renderShadow(); });
 $("#shadowPlay").addEventListener("click", playSingleShadow);
 $("#shadowMainAction").addEventListener("click", playShadowSequence);
-$("#scriptToggle").addEventListener("change", (event) => $("#shadowText").classList.toggle("hidden-script", !event.target.checked));
+$("#scriptToggle").addEventListener("change", (event) => $$("#stageSentence, #shadowStress").forEach((el) => el.classList.toggle("hidden-script", !event.target.checked)));
 $("#categorySelect").addEventListener("change", async (event) => {
   localStorage.setItem(currentContentMode === "daily" ? "echoDailyCategory" : "echoCategory", event.currentTarget.value);
   await loadCatalog({ chooseFirst: true });
   if (currentContentMode === "daily") renderDailyPage();
 });
 $("#articleSelect").addEventListener("change", (event) => chooseLearningContent(event.currentTarget.value));
-$("#shadowArticleSelect").addEventListener("change", (event) => chooseLearningContent(event.currentTarget.value));
 $("#refreshCatalog").addEventListener("click", () => loadCatalog());
 $("#copyRunCommand").addEventListener("click", async (event) => { try { await navigator.clipboard.writeText("start-app.cmd"); event.currentTarget.textContent = "복사됨 ✓"; } catch { event.currentTarget.textContent = "폴더에서 start-app.cmd 실행"; } });
 
@@ -2766,8 +3080,8 @@ function sessionMoreAction(name) {
 // ---- 연습 도구: 레벨 비교·연속 쉐도잉·받아쓰기. 평소에는 숨겨 두고 세션에서 열며, 한 번에 하나만 보여 준다. ----
 const PRACTICE_TOOLS = {
   audio: "기사 전체 원음을 처음부터 끝까지 들어요.",
-  compare: "같은 의미가 레벨마다 어떻게 바뀌는지 봐요.",
-  shadow: "원음을 듣고 바로 뒤따라 말하며 끝까지 이어 가요.",
+  compare: "같은 기사, 레벨별 문장",
+  shadow: "문장을 듣고 바로 따라 말하며 끝까지 이어 가요.",
   dictation: "들은 그대로 적고, 틀린 소리만 다시 들어요."
 };
 let practiceTool = "";
@@ -2793,9 +3107,9 @@ function showPracticeTool(tool) {
   if (tool === "dictation") {
     if (!dictationState || dictationState.key !== dictationSessionKey()) resetDictationSession();
   } else if (tool === "compare") {
+    compareIndex = learningSession.idx;
     renderCompareCards();
-    const level = levels[currentLevel] || {};
-    $("#swapNote").hidden = Boolean(level.local || level.dynamic);
+    if (currentContentMode === "daily") $("#practiceTitle").textContent = "레벨별 문장 비교";
   } else if (tool === "shadow") {
     renderShadow();
   } else if (tool === "audio") {
@@ -2911,7 +3225,7 @@ function renderHome() {
   $("#todayMeta").textContent = `${total}문장 · 약 ${minutes}분 · 문장마다 듣기 → 확인 → 소리 → 말하기`;
   $("#homeStart").textContent = sessionFinished() ? "다시 하기" : started ? `이어서 하기 · ${s.idx + 1}번째 문장` : "레슨 시작";
   renderReviewCard();
-  $("#homeVocab").hidden = Object.keys(loadVocabulary()).length === 0;
+  $("#homeVocab").hidden = Object.keys(loadVocabulary()).length === 0 || !$("#vocabularySection").hidden;
 }
 
 function setAppView(view) {
@@ -3023,7 +3337,24 @@ function setupHomeAndSheets() {
   $("#homePick").addEventListener("click", openLessonSheet);
   $("#homeSettings").addEventListener("click", openSettingsSheet);
   $("#homeVocab").addEventListener("click", openVocabularySection);
-  $("#closeVocabulary").addEventListener("click", () => { $("#vocabularySection").hidden = true; $("#homeVocab").focus({ preventScroll: true }); });
+  $("#closeVocabulary").addEventListener("click", closeVocabularySection);
+  $("#vocabularyList").addEventListener("click", (event) => {
+    const say = event.target.closest("[data-vocab-say]");
+    const del = event.target.closest("[data-vocab-del]");
+    const cancel = event.target.closest("[data-vocab-cancel]");
+    const confirmDelete = event.target.closest("[data-vocab-confirm]");
+    if (say) speak(say.dataset.vocabSay, say, speechRate);
+    else if (del) {
+      vocabularyDeleteWord = del.dataset.vocabDel;
+      renderVocabularySection();
+      $("#vocabularyList [data-vocab-cancel]")?.focus({ preventScroll: true });
+    } else if (cancel) {
+      const word = vocabularyDeleteWord;
+      vocabularyDeleteWord = "";
+      renderVocabularySection();
+      [...$$("#vocabularyList [data-vocab-del]")].find((button) => button.dataset.vocabDel === word)?.focus({ preventScroll: true });
+    } else if (confirmDelete) deleteVocabularyWord(confirmDelete.dataset.vocabConfirm);
+  });
   $("#reviewList").addEventListener("click", (event) => {
     const button = event.target.closest("[data-say]");
     if (button) speak(button.dataset.say, button, speechRate);
@@ -3329,11 +3660,7 @@ $("#speakWordButton")?.addEventListener("click", () => {
   if (activeDictionaryEntry?.word) speak(activeDictionaryEntry.word, $("#speakWordButton"), 0.78);
 });
 $("#saveWordButton")?.addEventListener("click", saveDictionaryWord);
-$("#vocabularyDateSelect")?.addEventListener("change", (event) => { selectedVocabularyDate = event.target.value; vocabularyGameIndex = 0; vocabularyGameRevealed = false; renderVocabularySection(); });
-$("#flashcardButton")?.addEventListener("click", () => { if ($("#flashcardWord").textContent !== "복습할 단어가 없어요") { vocabularyGameRevealed = !vocabularyGameRevealed; renderVocabularySection(); } });
-$("#flashcardAgain")?.addEventListener("click", () => { const entry = vocabularyEntriesForDate(selectedVocabularyDate)[vocabularyGameIndex]; if (entry) reviewVocabularyWord(entry.word, "again"); vocabularyGameIndex += 1; vocabularyGameRevealed = false; renderVocabularySection(); });
-$("#flashcardKnown")?.addEventListener("click", () => { const entry = vocabularyEntriesForDate(selectedVocabularyDate)[vocabularyGameIndex]; if (entry) reviewVocabularyWord(entry.word, "known"); vocabularyGameIndex += 1; vocabularyGameRevealed = false; renderVocabularySection(); });
-$("#flashcardRestart")?.addEventListener("click", () => { vocabularyGameIndex = 0; vocabularyGameRevealed = false; renderVocabularySection(); });
+$("#vocabularyDateSelect")?.addEventListener("change", (event) => { selectedVocabularyDate = event.target.value; vocabularyDeleteWord = ""; renderVocabularySection(); });
 $("#dictionaryDialog")?.addEventListener("click", (event) => {
   if (event.target === event.currentTarget) event.currentTarget.close("cancel");
 });

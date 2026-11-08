@@ -117,7 +117,7 @@
         <div class="workspace-header">
           <div>
             <p class="kicker">연습 도구</p>
-            <h2 id="practiceTitle">같은 의미가 레벨마다 어떻게 바뀌는지 봐요.</h2>
+            <h2 id="practiceTitle">같은 기사, 레벨별 문장</h2>
           </div>
           <div class="practice-actions">
             <div class="practice-switch" role="group" aria-label="연습 도구 고르기">
@@ -131,19 +131,20 @@
         </div>
 
         <div class="view-panel" id="compareView">
-          <div class="compare-intro">
-            <div>
-              <span class="comparison-badge">PARAPHRASING LAB</span>
-              <h3>같은 의미가 레벨마다 어떻게 바뀌는지 보세요.</h3>
+          <div class="compare-bar">
+            <p class="compare-note" id="compareNote">레벨이 올라갈수록 문장이 길어지고 단어가 바뀌어요.</p>
+            <div class="compare-nav" id="compareNav" role="group" aria-label="비교할 문장 고르기">
+              <button type="button" id="comparePrev" aria-label="이전 문장">←</button>
+              <b id="compareLabel" aria-live="polite">문장 1 / 5</b>
+              <button type="button" id="compareNext" aria-label="다음 문장">→</button>
             </div>
-            <p>단어만 바뀌는 게 아니라 문장의 밀도와 연결 방식도 달라집니다.</p>
           </div>
           <div class="level-grid">
-            <article><span>LEVEL 1 · CORE</span><p>The Parliament wants to find <mark>better options</mark>.</p><small>짧고 직접적인 기본 표현</small></article>
-            <article><span>LEVEL 2 · NATURAL</span><p>It is necessary to look for <mark>alternatives</mark>.</p><small>일반적인 뉴스·업무 표현</small></article>
-            <article><span>LEVEL 3 · ADVANCED</span><p>Efforts include developing biopolymer-based <mark>alternatives</mark>.</p><small>명사화로 정보 밀도를 높인 표현</small></article>
+            <article><span>Level 1</span><p></p><small></small></article>
+            <article><span>Level 2</span><p></p><small></small></article>
+            <article><span>Level 3</span><p></p><small></small></article>
           </div>
-          <div class="swap-note" id="swapNote"><strong>바꿔 말하기 공식</strong><span>find better options</span><b>→</b><span>look for alternatives</span><b>→</b><span>develop alternatives</span></div>
+          <div class="swap-note" id="swapNote" hidden></div>
         </div>
 
         <div class="view-panel" id="audioView">
@@ -158,10 +159,10 @@
             <div class="video-wrap">
               <div class="generated-player" id="generatedPlayer">
                 <div class="generated-head">
-                  <span id="generatedLevel">LEVEL 1 · REGENERATED VOICE</span>
+                  <span id="generatedLevel">오늘의 레슨</span>
                   <strong id="shadowPhase">준비</strong>
                 </div>
-                <span class="turn-label" id="turnLabel">LISTEN & REPEAT</span>
+                <span class="turn-label" id="turnLabel">연속 쉐도잉</span>
                 <button class="voice-orbit" id="shadowMainAction" type="button" aria-label="전체 쉐도잉 시작"><i></i><i></i><i></i></button>
                 <div class="waveform" id="shadowWave" aria-hidden="true">
                   <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
@@ -173,21 +174,8 @@
               <div class="video-caption" id="generatedCaption">선택한 레벨의 모든 문장을 한 문장씩 끝까지 연습합니다.</div>
             </div>
             <div class="shadow-console">
-              <div class="shadow-source-controls" aria-label="쉐도잉 콘텐츠 설정">
-                <label for="shadowArticleSelect">
-                  <span>음성 콘텐츠</span>
-                  <select id="shadowArticleSelect" aria-label="쉐도잉 음성 콘텐츠"></select>
-                </label>
-                <div class="shadow-level-picker" id="shadowLevelPicker" role="group" aria-label="쉐도잉 레벨">
-                  <span>LEVEL</span>
-                  <button type="button" data-shadow-level="1" aria-pressed="false">1</button>
-                  <button type="button" data-shadow-level="2" aria-pressed="false">2</button>
-                  <button type="button" data-shadow-level="3" aria-pressed="false">3</button>
-                </div>
-              </div>
-              <div class="shadow-top"><span>SHADOWING LINE</span><strong><span id="shadowIndex">1</span> / <span id="shadowTotal">5</span></strong></div>
-              <p id="shadowText">The European Parliament wants to find better options.</p>
-              <div class="rhythm-line" id="rhythmLine"></div>
+              <div class="shadow-top"><span>문장</span><strong><span id="shadowIndex">1</span> / <span id="shadowTotal">5</span></strong></div>
+              <div class="shadow-stress" id="shadowStress"></div>
               <div class="shadow-controls">
                 <button id="shadowPrev" type="button">←</button>
                 <button class="shadow-play" id="shadowPlay" type="button">▶ 한 문장 듣기</button>
@@ -264,7 +252,7 @@
             </div>
 
             <aside class="dictation-side">
-              <p class="kicker">THIS SESSION</p>
+              <p class="kicker">이번 세션</p>
               <h3>이번 세션 기록</h3>
               <div class="dictation-stats">
                 <div><strong id="dictationAvg">—</strong><span>평균 점수</span></div>
@@ -280,17 +268,18 @@
         </div>
       </section>
 
-      <section class="vocabulary-section" id="vocabularySection" hidden>
+      <section class="vocabulary-section" id="vocabularySection" aria-labelledby="vocabularyTitle" hidden>
         <div class="vocabulary-head">
+          <div>
+            <h2 id="vocabularyTitle" tabindex="-1">단어장</h2>
+            <p id="vocabularySummary">저장한 단어 0개</p>
+          </div>
           <button class="ls-link" id="closeVocabulary" type="button">닫기</button>
-          <div><p class="kicker">WORD LAB · REVIEW</p><h2>학습을 끝낸 뒤, 오늘의 모르는 단어를 복습해요.</h2><p>카드를 눌러 뜻을 확인하고, 다시 보기 또는 알았어요로 기억을 정리하세요.</p></div>
-          <label>저장 날짜<select id="vocabularyDateSelect"></select></label>
         </div>
-        <div class="vocabulary-game" id="vocabularyGame">
-          <div class="vocabulary-progress"><span id="vocabularyGameCount">0 / 0</span><span id="vocabularyGameStatus">오늘 저장한 단어</span></div>
-          <button class="flashcard" id="flashcardButton" type="button"><span class="flashcard-label">영어 단어</span><strong id="flashcardWord">복습할 단어가 없어요</strong><span class="flashcard-pos" id="flashcardPart">—</span><small id="flashcardMeaning">카드를 눌러 뜻 확인</small></button>
-          <div class="vocabulary-game-actions"><button id="flashcardAgain" type="button" disabled>다시 보기</button><button class="primary" id="flashcardKnown" type="button" disabled>알았어요 →</button><button id="flashcardRestart" type="button" hidden>다시 복습하기</button></div>
-        </div>
+        <label class="vocabulary-filter" id="vocabularyFilter" hidden>저장 날짜
+          <select id="vocabularyDateSelect"></select>
+        </label>
+        <ul class="vocab-list" id="vocabularyList"></ul>
       </section>
 
       <footer>
@@ -333,6 +322,7 @@
         <select id="articleSelect" hidden aria-hidden="true" tabindex="-1"><option value="">목록을 불러오는 중…</option></select>
         <p class="catalog-status" id="catalogStatus">선택한 Level에 맞는 기사를 준비하고 있어요.</p>
         <a class="sheet-source" id="sourceLink" href="https://www.newsinlevels.com/" target="_blank" rel="noreferrer">원문 보기 ↗</a>
+        <p class="sheet-source" id="echoSourceNote" hidden>Echo 자체 제작 레슨 · 외부 기사 원문이나 원음은 없어요.</p>
       </div>
       <div class="sheet-section" id="sheetDaily" hidden>
         <div class="seg sheet-tabs" id="dailyCategoryTabs" role="group" aria-label="일상 회화 카테고리">
@@ -387,7 +377,7 @@
   <dialog class="dictionary-dialog" id="dictionaryDialog">
     <form method="dialog">
       <button class="dialog-close" type="submit" aria-label="닫기">×</button>
-      <span class="comparison-badge">WORD LAB</span>
+      <span class="comparison-badge">단어 사전</span>
       <h2 id="dictionaryWord">word</h2>
       <span class="part-of-speech" id="dictionaryPartOfSpeech">품사 확인 중</span>
       <p class="dictionary-pronunciation" id="dictionaryPronunciation">발음을 불러오는 중…</p>
@@ -404,7 +394,7 @@
   <dialog class="auth-dialog" id="authDialog">
     <form method="dialog" id="authForm" novalidate>
       <button class="dialog-close" id="closeAuthDialog" type="button" aria-label="닫기">×</button>
-      <span class="comparison-badge">MY ECHO</span>
+      <span class="comparison-badge">내 프로필</span>
       <h2>학습 프로필</h2>
       <p>이 브라우저에만 저장되며 다른 기기와 동기화되지 않아요.</p>
       <div id="authFormFields">
