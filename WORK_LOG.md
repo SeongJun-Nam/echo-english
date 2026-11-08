@@ -640,3 +640,5 @@
 - 커밋 전 비밀값 검사: 추적·미추적 파일에서 API 키·토큰 패턴과 .env 파일을 찾았고 없었다(.env는 .gitignore에 있음).
 - REDESIGN_PLAN.md에서 F1~F3 상태를 '완료'로 바꿨다. F4(회귀 검수·캐시 버전·재배포)는 남아 있다.
 - 남은 리스크: control-audit 미실행. 캐시 버전을 올리지 않았고 재배포도 하지 않았다(F4).
+- 커밋: `521f023` (F1~F3), 이전 `5b93466` (taste 샘플).
+- GitHub: 비공개 저장소 https://github.com/SeongJun-Nam/echo-english 를 만들었다(`gh repo create --private --source . --remote origin --push`). main이 origin/main을 추적한다. 이후에는 커밋 후 `git push`만 하면 된다.
