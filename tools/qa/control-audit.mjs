@@ -1,9 +1,11 @@
 // Dead-control sweep: in every shared UI state, click each visible control (or change each select)
 // and report controls that change nothing, visible-but-disabled controls, and exceptions.
-// Run from the repo root (local server on :8765, or ECHO_URL=...): node tools/qa/control-audit.mjs [1280|390t]
+// Run from the repo root (local server on :8765, or ECHO_URL=...): node tools/qa/control-audit.mjs [1280|390t] [from] [to]
+// A full sweep takes over ten minutes; [from] [to] audit only STATES.slice(from, to) so it can run in parts.
 import { launch, sleep } from './cdp.mjs';
-import { STATES, click } from './states.mjs';
+import { STATES as ALL_STATES, click } from './states.mjs';
 
+const STATES = ALL_STATES.slice(Number(process.argv[3] || 0), process.argv[4] ? Number(process.argv[4]) : undefined);
 const mode = process.argv[2] || '1280';
 const touch = mode.endsWith('t');
 const width = parseInt(mode, 10);

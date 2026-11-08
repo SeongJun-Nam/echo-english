@@ -642,3 +642,17 @@
 - 남은 리스크: control-audit 미실행. 캐시 버전을 올리지 않았고 재배포도 하지 않았다(F4).
 - 커밋: `521f023` (F1~F3), 이전 `5b93466` (taste 샘플).
 - GitHub: 비공개 저장소 https://github.com/SeongJun-Nam/echo-english 를 만들었다(`gh repo create --private --source . --remote origin --push`). main이 origin/main을 추적한다. 이후에는 커밋 후 `git push`만 하면 된다.
+
+## 2026-11-08 — Small: F4 회귀 검수·캐시 버전·재배포 (릴리즈)
+
+- 목표: F1~F3를 운영(https://echo-english-db6.pages.dev/)에 반영한다. 사용자가 "네 진행"에 이어 "릴리즈"라고 지시했다.
+- control-audit:
+  - 전체 실행은 10분을 넘는다. 1차는 590초 제한에서 25개 상태 중 18개까지만 돌고 보고서 없이 끝났다.
+  - `tools/qa/control-audit.mjs`에 `[from] [to]` 인자를 추가했다. STATES.slice로 나눠 돌릴 수 있다.
+  - 1280에서 상태 0~8을 돌렸다: 예외 0, 비활성 0, 옵션 1개짜리 select 0. noEffect 8건은 이미 선택된 탭(뉴스 원문·일상 회화·Level 1)을 다시 누른 경우라 정상이다.
+  - 사용자가 릴리즈를 지시해서 나머지(1280 상태 9~24, 390t 전체)는 실행하지 않았다.
+- 캐시 버전: `20261009-redesign-1` → `20261108-f1f3-1` (index.html의 css·js 쿼리, service-worker.js의 ASSET_VERSION·APP_SHELL).
+- 배포 전 확인: `node --check app.js`, `node --check service-worker.js`, `git diff --check` 통과. `build-pages.ps1`로 빌드했다.
+- 배포: `npx.cmd wrangler pages deploy pages-dist --project-name echo-english --branch main --commit-dirty=true` → https://168137fd.echo-english-db6.pages.dev (운영 주소에 반영).
+- 운영 검증: 운영 index.html에 새 버전 쿼리가 있고, 운영 app.js에 내장 뉴스 레슨 8개가 있다. `ECHO_URL=https://echo-english-db6.pages.dev/`로 smoke 4/4, news-flow 78/78 통과.
+- 남은 리스크: control-audit 미완료 범위(1280 상태 9~24, 390 터치 전체). 이미 설치된 PWA는 서비스 워커가 바뀐 뒤 한 번 새로고침해야 새 버전을 받는다.
