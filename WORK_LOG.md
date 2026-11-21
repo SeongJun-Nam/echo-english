@@ -872,3 +872,16 @@
 - 남은 리스크:
   - 긴 문장은 묶음 분할 휴리스틱 때문에 의미 단위와 조금 어긋날 수 있다(예: "a NEW REPAIR / CAFE OPENED").
   - 커밋·배포하지 않았다.
+
+## 2026-11-21 — Small: 릴리즈 (소리 단계 문장 전체 표기)
+
+- 사용자가 "네"로 배포를 지시했다.
+- 캐시 버전: `20261121-kokoro-1` → `20261121-kokoro-2` (index.html, service-worker.js).
+- 배포 전 확인: `node --check app.js`·`service-worker.js`, `git diff --check`를 통과했다. `build-pages.ps1`로 빌드했다(음성 1,749개 파일 포함).
+- 커밋: `7879e52`. `git push`로 origin/main에 반영했다.
+- 배포: `npx.cmd wrangler pages deploy pages-dist --project-name echo-english --branch main --commit-dirty=true` → 새 파일 4개(나머지 1,751개는 이미 있음) → https://a6eb8d43.echo-english-db6.pages.dev (운영 반영).
+- 운영 검증:
+  - index.html과 service-worker.js가 `20261121-kokoro-2`이고, 운영 app.js에 `sentenceNotationMarkup`이 있다.
+  - 390 터치 화면 소리 단계: 표기 "the‿EUROPEAN‿PARLIAMENT / WANTS‿to‿FIND / BETTER‿OPTIONS"가 끊어 읽기 3묶음과 같고 예외 0이다.
+  - `ECHO_URL=https://echo-english-db6.pages.dev/`로 `smoke.mjs` 4/4, `tts-flow.mjs` 22/22 통과했다.
+- 남은 리스크: 설치한 PWA는 한 번 새로고침해야 새 버전을 받는다.
