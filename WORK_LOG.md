@@ -834,3 +834,22 @@
   - 헤드리스 검사는 실제 소리를 듣지 않는다. 실기기 청취 확인이 필요하다.
   - 캐시 버전(index.html·service-worker.js)을 올리지 않았고 배포하지 않았다.
   - 생성 도구(kokoro-js)는 scratchpad에 설치되어 있다. 다시 만들 때는 `npm i kokoro-js@1.2.1`이 필요하다.
+
+## 2026-11-21 — Small: 릴리즈 (사전·끊어 읽기·내 답 비교·Kokoro Heart 고정)
+
+- 사용자가 "네"로 커밋·배포를 지시했다.
+- 캐시 버전: `20261108-f1f3-1` → `20261121-kokoro-1` (index.html의 css·js 쿼리, service-worker.js의 ASSET_VERSION·APP_SHELL). 오디오 캐시 `echo-tts-af_heart-v1`는 버전과 따로 유지한다.
+- 배포 전 확인:
+  - `node --check app.js`, `node --check service-worker.js`, `git diff --check`를 통과했다.
+  - 비밀값 패턴 검색에서 나온 것이 없다.
+  - `build-pages.ps1`로 빌드했다(pages-dist에 음성 1,749개 파일).
+- 커밋: `ed6c165` (오늘 작업 전체 + audio/tts/af_heart 1,749개 파일). `git push`로 origin/main에 반영했다.
+- 배포: `npx.cmd wrangler pages deploy pages-dist --project-name echo-english --branch main --commit-dirty=true` → 1,753개 파일 업로드 → https://57d3f268.echo-english-db6.pages.dev (운영 https://echo-english-db6.pages.dev/ 반영).
+- 운영 검증:
+  - 운영 index.html에 `app.js?v=20261121-kokoro-1`이 있다. service-worker.js 버전이 같다.
+  - manifest.json 200(62,814B). "that works for me" → a206294f43f0.mp3 200 audio/mpeg가 나온다.
+  - `ECHO_URL=https://echo-english-db6.pages.dev/`로 `tts-flow.mjs` 22/22, `smoke.mjs` 4/4 통과했다.
+- 남은 리스크:
+  - 이미 설치한 PWA는 서비스 워커가 바뀐 뒤 한 번 새로고침해야 새 버전을 받는다.
+  - 실기기 청취 확인은 사용자에게 요청했다.
+  - review-flow 5건, session-flow 21건 실패는 이전부터 있던 것이다(변경 전 코드에서도 같다).
