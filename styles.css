@@ -1086,14 +1086,17 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .touch-mobile .learning-session { scroll-margin-top: 88px; }
 .ls-panel { display: grid; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
 .ls-muted { color: var(--muted); font-size: 12px; }
-.ls-notation { color: var(--green); font-size: 24px; letter-spacing: .01em; overflow-wrap: anywhere; }
+.ls-notation { color: var(--ink); font-size: 22px; line-height: 1.5; letter-spacing: .01em; overflow-wrap: anywhere; }
+.ls-note-group.key { color: var(--green); background: var(--mint); border-radius: 8px; padding: 0 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.ls-note-break { color: var(--muted); font-weight: 500; }
+.ls-key-sound b { color: var(--green); margin-right: 4px; }
 .ls-beats { display: flex; align-items: flex-end; gap: 6px; height: 34px; }
 .ls-beats i { flex: 1; height: 10px; border-radius: 6px; background: var(--line); }
 .ls-beats i.s { height: 30px; background: var(--green); }
 .ls-rhythm-words { color: var(--muted); font-size: 14px; line-height: 1.7; }
 .ls-rhythm-words b { color: var(--ink); }
 .ls-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.ls-mini-play { min-height: 32px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--green); font-size: 12px; font-weight: 800; cursor: pointer; }
+.ls-mini-play { white-space: nowrap; flex: 0 0 auto; min-height: 32px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--green); font-size: 12px; font-weight: 800; cursor: pointer; }
 .ls-mini-play.speaking { border-color: var(--green); background: var(--mint); }
 .ls-groups { display: flex; flex-wrap: wrap; gap: 8px; }
 .ls-group { position: relative; display: grid; gap: 8px; flex: 1 1 auto; min-width: 88px; min-height: 44px; padding: 10px 12px 9px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--muted); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s ease, background-color .15s ease, transform .15s ease; }

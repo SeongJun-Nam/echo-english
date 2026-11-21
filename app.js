@@ -2304,10 +2304,16 @@ function soundGroups(sentence, phrase) {
   return groups.map((group) => ({ ...group, words: group.words.map((word) => word.replace(/[.,!?;:]+$/g, "")).filter(Boolean) })).filter((group) => group.words.length);
 }
 
-// 덩어리 단어를 ‿로 이어 쓰고 마지막(힘을 주는) 단어만 대문자로 쓴다.
-function soundNotation(phrase) {
-  const parts = phrase.split(/\s+/);
-  return parts.map((word, index) => index === parts.length - 1 ? word.toUpperCase() : word.toLowerCase()).join("‿");
+// 한 묶음의 단어를 ‿로 이어 쓴다. 힘을 주는 단어는 대문자, 약한 단어는 소문자(끊어 읽기 묶음 표시와 같은 규칙).
+function soundNotation(words) {
+  const parts = (Array.isArray(words) ? words : String(words || "").split(/\s+/)).map((word) => word.replace(/[.,!?;:]+$/g, "")).filter(Boolean);
+  return parts.map((word) => SOUND_SOFT_WORDS.has(soundCleanWord(word)) ? word.toLowerCase() : word.toUpperCase()).join("‿");
+}
+
+// 문장 전체를 끊어 읽기 묶음마다 ‿로 잇고, 묶음 사이는 " / "로 끊어 보여 준다. 핵심 덩어리 묶음은 강조한다.
+function sentenceNotationMarkup(groups) {
+  return groups.map((group) => `<span class="ls-note-group${group.key ? " key" : ""}">${escapeHtml(soundNotation(group.words))}</span>`)
+    .join(`<span class="ls-note-break"> / </span>`);
 }
 
 function renderShadow() {
@@ -3244,11 +3250,12 @@ function sessionSoundMarkup(lesson) {
     <div class="ls-stage-title"><h3 id="sessionStageTitle" tabindex="-1">소리를 붙여서 들어요</h3><p>철자대로가 아니라 실제로 들리는 대로 익혀요.</p></div>
     <div class="ls-panel">
       <div class="ls-panel-head">
-        <span class="ls-label">핵심 덩어리는 이렇게 들려요</span>
-        <button type="button" class="ls-mini-play" data-act="chunk" aria-label="핵심 덩어리 듣기">▶ 듣기</button>
+        <span class="ls-label">문장 전체는 이렇게 들려요</span>
+        <button type="button" class="ls-mini-play" data-act="chunk" aria-label="핵심 덩어리 듣기">▶ 핵심 듣기</button>
       </div>
-      <strong class="ls-notation" id="sessionNotation">${escapeHtml(soundNotation(lesson.phrase))}</strong>
-      <p class="ls-muted">${escapeHtml(lesson.sound)}</p>
+      <strong class="ls-notation" id="sessionNotation">${sentenceNotationMarkup(groups)}</strong>
+      <p class="ls-muted">‿는 이어서 말하고, / 에서는 살짝 쉬어요. 대문자가 힘을 주는 단어예요.</p>
+      <p class="ls-muted ls-key-sound"><b>핵심 · ${escapeHtml(lesson.phrase)}</b> ${escapeHtml(lesson.sound)}</p>
     </div>
     <div class="ls-panel">
       <span class="ls-label">끊어 읽기 · ${groups.length}묶음 · 눌러서 하나씩 들어요</span>

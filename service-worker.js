@@ -1,4 +1,4 @@
-const ASSET_VERSION = "20261121-kokoro-1";
+const ASSET_VERSION = "20261121-kokoro-2";
 const CACHE_NAME = `echo-pwa-v${ASSET_VERSION}`;
 // 미리 만든 Kokoro 음성은 따로 캐시해서, 앱을 새로 배포해도 이미 들은 음성을 다시 받지 않게 한다.
 // 폴더 이름에 목소리 id가 들어 있어서 목소리가 바뀌면 캐시도 바뀐다.
@@ -6,8 +6,8 @@ const AUDIO_CACHE = "echo-tts-af_heart-v1";
 const APP_SHELL = [
   "/",
   "/index.html",
-  "/styles.css?v=20261121-kokoro-1",
-  "/app.js?v=20261121-kokoro-1",
+  "/styles.css?v=20261121-kokoro-2",
+  "/app.js?v=20261121-kokoro-2",
   "/manifest.webmanifest",
   "/icons/echo-icon.svg"
 ];
