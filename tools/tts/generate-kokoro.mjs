@@ -26,6 +26,14 @@ const texts = allTexts.filter((item) => !skipKeys.has(item.key));
 fs.mkdirSync(outDir, { recursive: true });
 const hashOf = (key) => crypto.createHash("sha1").update(key).digest("hex").slice(0, 12);
 
+// 음성 형식. 바꾸면 이 형식으로 만들지 않은 파일을 모두 다시 만든다(파일별 형식은 _formats.json에 기록, 배포에는 안 올림).
+// v2: 앞뒤 무음 제거(-45dB) + MP3 48kbps 모노. 음질은 그대로이고 크기는 약 29% 줄어든다.
+const FORMAT = "mp3-48k-trim-v2";
+const TRIM = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse";
+const formatsFile = path.join(outDir, "_formats.json");
+let formats = {};
+try { formats = JSON.parse(fs.readFileSync(formatsFile, "utf8")); } catch { formats = {}; }
+
 const tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "fp32", device: "cpu" });
 const manifest = {};
 let made = 0;
@@ -35,20 +43,25 @@ for (const [index, item] of texts.entries()) {
   const hash = hashOf(item.key);
   manifest[item.key] = hash;
   const file = path.join(outDir, `${hash}.mp3`);
-  if (fs.existsSync(file)) { skipped += 1; continue; }
+  if (fs.existsSync(file) && formats[hash] === FORMAT) { skipped += 1; continue; }
   const audio = await tts.generate(item.text, { voice: TTS_VOICE });
   const wav = Buffer.from(audio.toWav());
   // 임시 이름으로 만든 뒤 바꿔서, 중간에 멈춰도 반쯤 쓴 파일이 "이미 있음"으로 남지 않게 한다.
   const partial = `${file}.part.mp3`;
-  const result = spawnSync(ffmpeg, ["-loglevel", "error", "-y", "-f", "wav", "-i", "pipe:0", "-ac", "1", "-b:a", "48k", partial], { input: wav });
+  const result = spawnSync(ffmpeg, ["-loglevel", "error", "-y", "-f", "wav", "-i", "pipe:0", "-ac", "1", "-af", TRIM, "-b:a", "48k", partial], { input: wav });
   if (result.status !== 0) throw new Error(`ffmpeg 실패 (${item.text}): ${result.stderr}`);
   fs.renameSync(partial, file);
+  formats[hash] = FORMAT;
   made += 1;
-  if (made % 100 === 0) console.log(`${index + 1}/${texts.length} 생성 중 · ${Math.round((Date.now() - started) / 1000)}초`);
+  if (made % 100 === 0) {
+    fs.writeFileSync(formatsFile, JSON.stringify(formats));
+    console.log(`${index + 1}/${texts.length} 생성 중 · ${Math.round((Date.now() - started) / 1000)}초`);
+  }
 }
 // 목록에 없는 옛 파일은 지운다.
 const keep = new Set(Object.values(manifest).map((h) => `${h}.mp3`));
 fs.readdirSync(outDir).filter((f) => f.endsWith(".mp3") && !keep.has(f)).forEach((f) => fs.unlinkSync(path.join(outDir, f)));
+fs.writeFileSync(formatsFile, JSON.stringify(Object.fromEntries(Object.values(manifest).map((h) => [h, formats[h]]).filter(([, f]) => f))));
 fs.writeFileSync(path.join(outDir, "manifest.json"), JSON.stringify(manifest));
 const size = fs.readdirSync(outDir).reduce((s, f) => s + fs.statSync(path.join(outDir, f)).size, 0);
 console.log(`완료: 새로 ${made}개, 건너뜀 ${skipped}개, 전체 ${Object.keys(manifest).length}개, ${(size / 1024 / 1024).toFixed(1)}MB, ${Math.round((Date.now() - started) / 1000)}초`);

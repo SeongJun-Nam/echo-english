@@ -1,13 +1,17 @@
-const ASSET_VERSION = "20261121-news-1";
+const ASSET_VERSION = "20261122-opt-1";
 const CACHE_NAME = `echo-pwa-v${ASSET_VERSION}`;
 // 미리 만든 Kokoro 음성은 따로 캐시해서, 앱을 새로 배포해도 이미 들은 음성을 다시 받지 않게 한다.
 // 폴더 이름에 목소리 id가 들어 있어서 목소리가 바뀌면 캐시도 바뀐다.
-const AUDIO_CACHE = "echo-tts-af_heart-v1";
+// v2: 앞뒤 무음을 뺀 새 음성(같은 파일 이름)으로 바뀌어서, 예전 캐시는 지우고 새로 받는다.
+const AUDIO_CACHE = "echo-tts-af_heart-v2";
+// 휴대폰 저장 공간 보호: 들은 음성은 최대 1,500개(약 12MB)까지만 두고, 넘으면 먼저 받은 것부터 지운다.
+const MAX_AUDIO_ENTRIES = 1500;
+let audioPutsSinceTrim = 0;
 const APP_SHELL = [
   "/",
   "/index.html",
-  "/styles.css?v=20261121-news-1",
-  "/app.js?v=20261121-news-1",
+  "/styles.css?v=20261122-opt-1",
+  "/app.js?v=20261122-opt-1",
   "/manifest.webmanifest",
   "/icons/echo-icon.svg"
 ];
@@ -54,8 +58,20 @@ async function audioCacheFirst(request) {
   const cached = await cache.match(request);
   if (cached) return cached;
   const response = await fetch(request);
-  if (response && response.ok && response.status === 200) await cache.put(request, response.clone());
+  if (response && response.ok && response.status === 200) {
+    await cache.put(request, response.clone());
+    audioPutsSinceTrim += 1;
+    if (audioPutsSinceTrim >= 25) { audioPutsSinceTrim = 0; trimAudioCache(cache); }
+  }
   return response;
+}
+
+async function trimAudioCache(cache) {
+  try {
+    const keys = await cache.keys();
+    const extra = keys.length - MAX_AUDIO_ENTRIES;
+    for (let i = 0; i < extra; i += 1) await cache.delete(keys[i]);
+  } catch { /* 다음에 다시 정리한다 */ }
 }
 
 async function cacheFirst(request) {

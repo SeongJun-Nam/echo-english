@@ -17,6 +17,12 @@
 - `content/news/`와 `audio/tts/af_heart/news/`는 git에 넣지 않는다(매일 다시 만든다).
 - AI: `functions/api/enrich.js`(Workers AI `@cf/google/gemma-4-26b-a4b-it`)는 헤더 `X-Echo-Key`가 Pages 비밀값 `ECHO_PIPELINE_KEY`와 같을 때만 동작한다. 로컬 키는 `tools/news/.pipeline-key`, 로컬 개발용은 `.dev.vars`(둘 다 git 제외).
 - 작업 스케줄러 작업 이름: `Echo 뉴스 콘텐츠 매일 생성`(매일 08:00, 놓치면 켜진 뒤 실행, 최대 4시간). 실행은 `conhost.exe --headless powershell.exe ... -File tools
+- 자원·용량 최적화(2026-11-22):
+  - 예약 작업은 우선순위 7(보통 아래)로 돌아 다른 프로그램을 방해하지 않는다.
+  - 코드 커밋과 `catalog.json`이 지난 배포와 같으면 빌드·배포를 건너뛴다(`tools/news/logs/last-deploy.txt`). 배포 뒤 `pages-dist`는 지운다(디스크에 음성 두 벌 방지).
+  - 음성 형식 `mp3-48k-trim-v2`: 앞뒤 무음 제거 + MP3 48kbps 모노. 음질 그대로 약 29% 작다. 파일별 형식은 각 음성 폴더의 `_formats.json`에 있고 배포하지 않는다. 형식 상수를 바꾸면 다음 실행에서 해당 파일만 다시 만든다.
+  - 서비스 워커는 음성 캐시를 1,500개까지만 둔다(휴대폰 저장 공간 보호). 캐시 이름 `echo-tts-af_heart-v2`.
+  - `npm install`(tools/tts) 뒤에는 `node tools/tts/prune-node-modules.mjs`로 다른 운영체제용 실행 파일(약 140MB)을 지운다.
 ewsun-daily.ps1`라서 창이 뜨지 않는다(기본 터미널이 Windows Terminal이면 -WindowStyle Hidden이 무시되기 때문). 로그아웃 상태 실행(S4U)은 관리자 권한이 필요해 쓰지 않았다. 수동 실행: `powershell -NoProfile -ExecutionPolicy Bypass -File .	ools
 ewsun-daily.ps1`.
 - 확인: 빌드 후 `pages-dist`를 정적 서버로 띄워 `node tools/qa/news-daily-flow.mjs`. 새 기사 콘텐츠가 없을 때(내장 레슨만)의 흐름은 `news-flow.mjs`.

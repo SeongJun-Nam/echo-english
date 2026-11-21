@@ -35,6 +35,8 @@ $audioTarget = Join-Path $outputPath "audio\tts\af_heart"
 if (Test-Path $audioTarget) { Remove-Item -LiteralPath $audioTarget -Recurse -Force }
 New-Item -ItemType Directory -Path $audioTarget -Force | Out-Null
 Copy-Item -Path (Join-Path $audioSource "*") -Destination $audioTarget -Recurse -Force
+# 생성 기록(_formats.json)과 생성 중 임시 파일은 배포하지 않는다.
+Get-ChildItem -Path $audioTarget -Recurse -File | Where-Object { $_.Name -eq "_formats.json" -or $_.Name -like "*.part.mp3" } | Remove-Item -Force
 
 # 매일 만든 뉴스(content/news: catalog.json·articles·img). 없으면 내장 레슨만 배포한다.
 $newsSource = Join-Path $projectRoot "content\news"

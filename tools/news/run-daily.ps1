@@ -63,8 +63,20 @@ try {
     Write-Host "커밋하지 않은 코드 변경이 있어 배포를 건너뜁니다:"
     $dirty | ForEach-Object { Write-Host "  $_" }
   } else {
-    Invoke-Step "5/6 빌드" { powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "build-pages.ps1") }
-    Invoke-Step "6/6 배포" { npx.cmd wrangler pages deploy pages-dist --project-name echo-english --branch main --commit-dirty=true }
+    # 코드(커밋)와 공개 목록이 지난 배포와 같으면 빌드·배포를 건너뛴다(새 기사가 없는 날 자원 절약).
+    $stateFile = Join-Path $logDir "last-deploy.txt"
+    $catalog = Join-Path $root "content\news\catalog.json"
+    $state = "{0}|{1}" -f (git rev-parse HEAD), $(if (Test-Path $catalog) { (Get-FileHash $catalog -Algorithm SHA256).Hash } else { "none" })
+    if ((Test-Path $stateFile) -and ((Get-Content $stateFile -Raw).Trim() -eq $state)) {
+      Write-Host ""
+      Write-Host "새 기사도 코드 변경도 없어 빌드·배포를 건너뜁니다."
+    } else {
+      Invoke-Step "5/6 빌드" { powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "build-pages.ps1") }
+      Invoke-Step "6/6 배포" { npx.cmd wrangler pages deploy pages-dist --project-name echo-english --branch main --commit-dirty=true }
+      Set-Content -Path $stateFile -Value $state -Encoding UTF8
+      # 배포용 복사본은 다음 빌드 때 다시 만든다. 디스크에 같은 음성이 두 벌 남지 않게 지운다.
+      Remove-Item -LiteralPath (Join-Path $root "pages-dist") -Recurse -Force -ErrorAction SilentlyContinue
+    }
   }
   Write-Host ""
   Write-Host ("완료 ({0:HH:mm:ss})" -f (Get-Date))

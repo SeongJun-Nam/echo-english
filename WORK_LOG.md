@@ -1002,3 +1002,38 @@
   - PC가 꺼져 있으면 생성되지 않는다(켜진 뒤 실행).
   - 서버에서 돌리려면 GitHub Actions + 사용자가 만든 Cloudflare API 토큰이 필요하다.
   - node 단계별 상세 출력이 로그에 안 남으므로, 필요하면 run-daily.ps1에서 node 출력을 파일로 남기게 보완한다.
+
+## 2026-11-22 — Medium: 안 쓰는 KV 삭제, PC 자원·용량 최적화
+
+- 사용자 요청: 안 쓰는 KV 저장소 삭제, 컴퓨터 자원 최적화, 매일 늘어나는 음성·콘텐츠 용량을 최소로 쓰는 방법.
+- KV 정리:
+  - `echo-news-summaries`(fc56433da60e46cf800e254b49213708)가 키 0개이고 코드 참조가 없음을 확인한 뒤 `wrangler kv namespace delete --skip-confirmation`으로 삭제했다.
+  - 다른 프로젝트 KV 4개(BOARDS, gongin-progress, investment-dashboard-cache, kr-property-flow-STATE)는 그대로 뒀다.
+- 측정(전): 임시 폴더 755MB(첫 테스트용 kokoro 설치 721MB 포함), tools/tts/node_modules 721MB(모델 311MB, onnxruntime-node macOS·Linux 바이너리 141MB), pages-dist 59MB(배포 중복본), 뉴스 음성 27.3MB/기사 10개(문장 8.7, 묶음 8.9, 단어 7.0, 표현 2.7MB).
+- 형식 실험(샘플 20개):
+  - MP3 48k 무음 제거 −29%(재생 길이 44.2→30.8초).
+  - MP3 32k 무음 제거 −52%.
+  - Opus 24k 무음 제거 −60%.
+  - 음질·호환성 영향이 없는 무음 제거만 적용했다.
+- 수행:
+  - `generate-kokoro.mjs`:
+    - 형식 `mp3-48k-trim-v2`(silenceremove −45dB, 앞 0.05초·뒤 0.08초 여유)로 바꿨다. 파일별 형식은 `_formats.json`에 기록하고, 형식이 다르면 다시 만든다.
+    - 내장 1,748개와 뉴스 2,043개를 낮은 우선순위(BelowNormal)로 다시 만들었다. 내장 19.8→12.9MB(−35%, 544초), 뉴스 27.3→19.3MB(−29%, 942초).
+    - 단어 표본 234개 중 최단 0.39초("give")였고 0.2초 미만은 없다.
+  - `build-pages.ps1`: `_formats.json`과 `*.part.mp3`를 배포본에서 뺀다. 배포본은 59→44MB, 3,833 파일이다.
+  - `run-daily.ps1`:
+    - 커밋과 catalog.json 해시가 지난 배포(`tools/news/logs/last-deploy.txt`)와 같으면 빌드·배포를 건너뛴다.
+    - 배포 뒤 pages-dist를 삭제한다.
+  - 예약 작업 우선순위를 7(보통 아래)로 바꿨다.
+  - `service-worker.js`: 음성 캐시를 `echo-tts-af_heart-v2`로 올렸다(예전 무음 포함 음성 폐기). 최대 1,500개, 넣기 25번마다 오래된 것부터 정리한다.
+  - `tools/tts/prune-node-modules.mjs`(새로 만듦): onnxruntime-node의 다른 운영체제 바이너리를 삭제해 141MB를 확보했다(721→581MB).
+  - 임시 폴더 정리: 755MB → 1MB 이하. 목소리 비교 페이지 원본(tts-test)만 남겼다.
+  - 문서: DEPLOYMENT.md "자원·용량 최적화", AGENTS.md 음성 생성 절차를 갱신했다.
+- 캐시 버전은 `20261122-opt-1`.
+- 검증(pages-dist 정적 서버): `news-daily-flow` 22/22, `tts-flow` 22/22, `smoke` 4/4, `dictation-flow` 8/8 통과.
+- 용량 전망(기사 60개 보관 기준):
+  - 뉴스 음성 약 115MB(전 약 165MB), 배포 파일 약 1.4만 개(Pages 한 배포 2만 개 제한 안).
+  - 더 줄이려면 MP3 32k(약 75MB, 음질 약간 손해), Opus 24k(약 65MB, 아이폰 구형 Safari 호환 위험), 보관 30개(절반)를 고를 수 있다. 사용자 결정 대기.
+- 남은 리스크:
+  - 실제 청취로 무음 제거 결과(단어 앞 자음)를 확인하지 않았다. 자동 길이 점검만 했다.
+  - git에 내장 음성 새 버전(약 13MB)이 한 번 더 쌓인다.
