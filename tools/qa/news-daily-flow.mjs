@@ -33,6 +33,16 @@ for (const [width, touch] of [[1280, false], [390, true]]) {
   const home = await b.ev("({ title: levels[currentLevel].title, base: selectedArticleBase, count: lessons().length })");
   r.check(`${tag}: news mode opens the newest article by default (${home.title}, ${home.count} sentences)`, home.base === newest.base && home.count === newest.counts[1]);
   await b.click("#homePick"); await sleep(400);
+  // 썸네일은 지연 로딩이라, 카드를 하나씩 화면에 보이게 한 뒤 다 받을 때까지(최대 8초) 기다린다.
+  await b.ev(`(async () => {
+    for (const img of document.querySelectorAll('#sheetArticleList img.news-thumb')) {
+      img.scrollIntoView({ block: 'nearest' });
+      const until = Date.now() + 8000;
+      while (!(img.complete && img.naturalWidth > 0) && Date.now() < until) await new Promise((r) => setTimeout(r, 100));
+    }
+    document.querySelector('#sheetArticleList').scrollTop = 0;
+    return true;
+  })()`);
   const list = await b.ev("({ cards: document.querySelectorAll('#sheetArticleList .news-card').length, imgs: [...document.querySelectorAll('#sheetArticleList img.news-thumb')].filter((img) => img.complete && img.naturalWidth > 0).length, summaries: [...document.querySelectorAll('#sheetArticleList .news-summary:not(.pending)')].length, bundled: document.querySelectorAll('#sheetArticleList .lesson-opt:not(.news-card)').length, status: document.querySelector('#catalogStatus').textContent })");
   r.check(`${tag}: lesson sheet shows ${list.cards} new-article cards (${list.imgs} thumbnails loaded, ${list.summaries} Korean summaries) above ${list.bundled} built-in lessons`, list.cards === articles.length && list.imgs === articles.length && list.summaries === articles.length && list.bundled >= 7);
   r.check(`${tag}: status explains new articles (${list.status.slice(0, 40)}…)`, /새 기사 \d+개/.test(list.status));
