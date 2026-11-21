@@ -498,6 +498,14 @@ let selectedArticleBase = localStorage.getItem("echoArticleBase") || "https://ww
 let catalogRequestId = 0;
 let articleRequestId = 0;
 let serverApiAvailable = null;
+let serverFeatures = {};
+// 뉴스 목록 카드에 쓰는 기사 정보(썸네일·날짜·발췌문·한국어 요약). 키는 기사 주소(base).
+const newsCatalogMeta = {};
+// 매일 만드는 뉴스 콘텐츠(tools/news/run-daily.ps1). 음성까지 다 만든 기사만 catalog.json에 실린다.
+const GENERATED_NEWS_ROOT = "content/news/";
+let generatedNewsCatalog = [];
+let generatedNewsCatalogRequest = null;
+const generatedNewsArticles = {};
 const BUNDLED_ARTICLE_BASE = "bundled:biodegradable-tampons";
 const BUNDLED_ARTICLE_TITLE = "Starter English · Biodegradable alternatives";
 const BUNDLED_ARTICLE_CATEGORY = "science";
@@ -539,6 +547,8 @@ async function detectServerApi() {
     }
     const payload = await response.json();
     serverApiAvailable = payload?.ok === true;
+    // 운영(Cloudflare Pages Functions)은 실시간 뉴스만 제공하고 일상 회화는 앱 안의 날짜별 팩을 쓴다.
+    serverFeatures = payload?.features && typeof payload.features === "object" ? payload.features : {};
     return serverApiAvailable;
   } catch {
     serverApiAvailable = false;
@@ -550,16 +560,103 @@ async function detectServerApi() {
 
 // ---- 서버 없이 쓰는 뉴스 카탈로그: News in Levels 기사 1개 + Echo 자체 제작 레슨(ECHO_NEWS_LESSONS) ----
 function isBundledNewsBase(base) {
-  return base === BUNDLED_ARTICLE_BASE || Object.prototype.hasOwnProperty.call(ECHO_NEWS_LESSONS, base);
+  return base === BUNDLED_ARTICLE_BASE || Object.prototype.hasOwnProperty.call(ECHO_NEWS_LESSONS, base) || Boolean(generatedNewsEntry(base));
+}
+
+// ---- 매일 만든 뉴스 콘텐츠 (News in Levels 기사 + 한국어 번역·핵심 표현 + Kokoro Heart 음성) ----
+function generatedNewsEntry(base) {
+  return generatedNewsCatalog.find((entry) => entry.base === base) || null;
+}
+
+function loadGeneratedNewsCatalog() {
+  if (!generatedNewsCatalogRequest) {
+    generatedNewsCatalogRequest = fetch(`${GENERATED_NEWS_ROOT}catalog.json`, { cache: "no-cache" })
+      .then((response) => (response.ok ? response.json() : { articles: [] }))
+      .catch(() => ({ articles: [] }))
+      .then((payload) => {
+        generatedNewsCatalog = (Array.isArray(payload?.articles) ? payload.articles : []).filter((entry) => entry?.base && entry?.slug && entry?.title);
+        generatedNewsCatalog.forEach((entry) => {
+          newsCatalogMeta[entry.base] = { ...newsCatalogMeta[entry.base], title: entry.title, date: entry.date, summary: entry.summary || "", image: entry.image ? `${GENERATED_NEWS_ROOT}${entry.image}` : "" };
+        });
+        return generatedNewsCatalog;
+      });
+  }
+  return generatedNewsCatalogRequest;
+}
+
+async function loadGeneratedNewsArticle(base) {
+  const entry = generatedNewsEntry(base);
+  if (!entry) return null;
+  if (!generatedNewsArticles[entry.slug]) {
+    const response = await fetch(`${GENERATED_NEWS_ROOT}articles/${encodeURIComponent(entry.slug)}.json`, { cache: "no-cache" });
+    if (!response.ok) throw new Error("기사 파일을 불러오지 못했습니다.");
+    generatedNewsArticles[entry.slug] = await response.json();
+  }
+  return generatedNewsArticles[entry.slug];
+}
+
+// 생성된 문장 하나 → 레슨. 한국어 번역·핵심 표현·뜻이 있으면 쓰고, 없으면 기존 자동 규칙을 쓴다.
+function newsLessonFromGenerated(item) {
+  const lesson = lessonFromSourceSentence(item.sentence);
+  if (item.ko) lesson.korean = item.ko;
+  if (item.phrase) {
+    lesson.phrase = item.phrase;
+    lesson.sound = `${item.phrase.split(/\s+/).join("‿")}를 끊지 말고 한 호흡으로 연결해 보세요.`;
+    lesson.examples = [[item.sentence, "기사의 실제 문장"], [item.phrase, "핵심 덩어리만 분리해서 연습"]];
+  }
+  if (item.meaning) lesson.meaning = item.meaning;
+  return lesson;
+}
+
+function applyGeneratedNewsArticle(article) {
+  restoreNewsLevels(3);
+  [1, 2, 3].forEach((level) => {
+    const data = article.levels?.[level];
+    if (!data?.items?.length) return;
+    levels[level] = {
+      trackId: data.trackId || null,
+      mediaUrl: data.mediaUrl || null,
+      duration: `${data.items.length} LINES`,
+      url: data.sourceUrl,
+      title: article.title,
+      base: article.base,
+      dynamic: true,
+      generated: true,
+      lessons: data.items.map(newsLessonFromGenerated)
+    };
+  });
+  selectedArticleBase = article.base;
+  localStorage.setItem("echoArticleBase", selectedArticleBase);
+  shadowIndex = 0;
+}
+
+// 내장 레슨이든 생성된 기사든 골라서 levels에 채운다.
+async function applyNewsLesson(base) {
+  if (generatedNewsEntry(base)) {
+    try {
+      applyGeneratedNewsArticle(await loadGeneratedNewsArticle(base));
+      return true;
+    } catch {
+      setCatalogStatus("새 기사 파일을 불러오지 못해 내장 레슨을 열었어요.", "warn");
+      base = BUNDLED_ARTICLE_BASE;
+    }
+  }
+  applyBundledNewsLesson(isBundledNewsBase(base) ? base : BUNDLED_ARTICLE_BASE);
+  return true;
 }
 
 function bundledNewsEntries(category = "all") {
   const labels = Object.fromEntries(contentModes.news.categories);
   const entries = [{ base: BUNDLED_ARTICLE_BASE, title: BUNDLED_ARTICLE_TITLE, category: BUNDLED_ARTICLE_CATEGORY, echo: false, sentences: newsLevelSeeds[1].lessons.length }];
   Object.entries(ECHO_NEWS_LESSONS).forEach(([base, lesson]) => entries.push({ base, title: lesson.title, category: lesson.category, echo: true, sentences: lesson.levels[1].length }));
-  return entries
+  const bundled = entries
     .filter((entry) => category === "all" || entry.category === category)
     .map((entry) => ({ ...entry, meta: `${labels[entry.category] || ""} · ${entry.sentences}문장 · ${entry.echo ? ECHO_LESSON_LABEL : "News in Levels 기사 · 원음 있음"}` }));
+  // 매일 만든 새 기사가 먼저(최신순), 그 뒤에 내장 레슨.
+  const generated = generatedNewsCatalog
+    .filter((entry) => category === "all" || (entry.categories || []).includes(category))
+    .map((entry) => ({ base: entry.base, title: entry.title, category: (entry.categories || [])[0] || "news", generated: true, sentences: entry.counts?.[currentLevel] || 0, meta: `${labels[(entry.categories || [])[0]] || ""} · ${entry.counts?.[currentLevel] || ""}문장 · News in Levels · 원음 있음` }));
+  return [...generated, ...bundled];
 }
 
 // 고른 내장 레슨의 Level 1·2·3 데이터를 levels에 깊은 복사로 채운다(편집해도 원본 시드는 그대로).
@@ -594,13 +691,19 @@ function syncBundledNewsList() {
   $("#categorySelect").disabled = false;
   $("#refreshCatalog").classList.remove("loading");
   const label = category === "all" ? "" : `${Object.fromEntries(contentModes.news.categories)[category]} `;
-  setCatalogStatus(`${label}내장 뉴스 레슨 ${entries.length}개 중에서 골라요. Echo가 직접 쓴 레슨과 기사 원문 1개가 들어 있어요.`, "success");
+  const fresh = entries.filter((entry) => entry.generated).length;
+  setCatalogStatus(fresh
+    ? `${label}새 기사 ${fresh}개와 내장 레슨 ${entries.length - fresh}개 중에서 골라요. 새 기사는 매일 음성까지 만든 뒤 올라와요.`
+    : `${label}내장 뉴스 레슨 ${entries.length}개 중에서 골라요. Echo가 직접 쓴 레슨과 기사 원문 1개가 들어 있어요.`, "success");
   syncShadowLearningControls();
 }
 
-function loadBundledNewsCatalog() {
+async function loadBundledNewsCatalog() {
   setNewsLevelAvailability(3);
-  applyBundledNewsLesson(isBundledNewsBase(selectedArticleBase) ? selectedArticleBase : BUNDLED_ARTICLE_BASE);
+  await loadGeneratedNewsCatalog();
+  // 고른 레슨이 없거나 목록에서 빠졌으면 가장 최근 새 기사(없으면 기본 내장 레슨)로 연다.
+  const target = isBundledNewsBase(selectedArticleBase) ? selectedArticleBase : (generatedNewsCatalog[0]?.base || BUNDLED_ARTICLE_BASE);
+  await applyNewsLesson(target);
   syncBundledNewsList();
   renderLevel();
 }
@@ -1624,12 +1727,12 @@ async function refreshDailyConversation({ force = false, date = selectedDailyDat
     setDailyRefreshStatus(`${dateLabel} 일상 회화가 적용되어 있어요 · ${targetDate}`, "success");
     return true;
   }
-  if (serverApiAvailable === false) {
+  if (serverApiAvailable === false || serverFeatures.daily === false) {
     const restored = restoreCachedDailyPacks(targetDate);
     if (!restored) mergeDailyPacks(buildLocalDailyPayload(targetDate));
     renderDailyDateList();
     applySelectedDailyPacks();
-    setDailyRefreshStatus(`${dateLabel} 콘텐츠를 우측 학습 화면에 반영했어요 · ${targetDate}`, restored ? "success" : "warn");
+    setDailyRefreshStatus(`${dateLabel} 콘텐츠를 우측 학습 화면에 반영했어요 · ${targetDate}`, restored || serverFeatures.daily === false ? "success" : "warn");
     return true;
   }
   setDailyRefreshStatus(`${dateLabel} 일상 회화 문장을 받아오는 중…`);
@@ -1984,7 +2087,17 @@ function syncShadowLearningControls() {
   renderSheetArticles();
 }
 
-// 레슨 시트의 뉴스 목록: 카탈로그 select의 옵션을 그대로 목록으로 보여 준다.
+function newsDateLabel(date) {
+  if (!date) return "";
+  const today = todayKey();
+  if (date === today) return "오늘";
+  const yesterday = new Date(Date.now() - 86400000);
+  if (date === `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, "0")}-${String(yesterday.getDate()).padStart(2, "0")}`) return "어제";
+  const [, month, day] = date.split("-");
+  return `${Number(month)}월 ${Number(day)}일`;
+}
+
+// 레슨 시트의 뉴스 목록: 실시간 기사는 썸네일·날짜·한국어 요약 카드로, 내장 레슨은 기존 목록으로 보여 준다.
 function renderSheetArticles() {
   const list = $("#sheetArticleList");
   const select = $("#articleSelect");
@@ -1993,9 +2106,22 @@ function renderSheetArticles() {
   const busy = select.disabled && serverApiAvailable !== false;
   list.setAttribute("aria-busy", String(busy));
   const current = currentContentMode === "news" ? selectedArticleBase : select.value;
-  list.innerHTML = options.length
-    ? options.map((option) => `<button type="button" class="lesson-opt" data-value="${escapeHtml(option.value)}" aria-pressed="${option.value === current}"><b>${escapeHtml(option.textContent)}</b>${option.dataset.meta ? `<span>${escapeHtml(option.dataset.meta)}</span>` : ""}</button>`).join("")
-    : '<p class="sheet-note">목록을 불러오는 중이에요.</p>';
+  const card = (option) => {
+    const meta = newsCatalogMeta[option.value];
+    if (!meta) return `<button type="button" class="lesson-opt" data-value="${escapeHtml(option.value)}" aria-pressed="${option.value === current}"><b>${escapeHtml(option.textContent)}</b>${option.dataset.meta ? `<span>${escapeHtml(option.dataset.meta)}</span>` : ""}</button>`;
+    const summary = meta.summary
+      ? `<span class="news-summary">${escapeHtml(meta.summary)}</span>`
+      : `<span class="news-summary pending">${escapeHtml(meta.excerpt || "한국어 요약을 준비하고 있어요")}</span>`;
+    const thumb = meta.image
+      ? `<img class="news-thumb" src="${escapeHtml(meta.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
+      : `<span class="news-thumb placeholder" aria-hidden="true">${escapeHtml(option.textContent.slice(0, 1))}</span>`;
+    const date = newsDateLabel(meta.date);
+    return `<button type="button" class="lesson-opt news-card" data-value="${escapeHtml(option.value)}" aria-pressed="${option.value === current}">
+      ${thumb}
+      <span class="news-text"><b>${escapeHtml(option.textContent)}</b>${summary}<small class="news-date${date === "오늘" ? " today" : ""}">${[date, meta.summary ? "AI 요약" : ""].filter(Boolean).map(escapeHtml).join(" · ")}</small></span>
+    </button>`;
+  };
+  list.innerHTML = options.length ? options.map(card).join("") : '<p class="sheet-note">목록을 불러오는 중이에요.</p>';
 }
 
 async function loadArticle(base, level = currentLevel) {
@@ -2006,7 +2132,7 @@ async function loadArticle(base, level = currentLevel) {
   }
   if (!base) return false;
   if (serverApiAvailable === false || isBundledNewsBase(base)) {
-    applyBundledNewsLesson(isBundledNewsBase(base) ? base : BUNDLED_ARTICLE_BASE);
+    await applyNewsLesson(base);
     renderLevel();
     return true;
   }
@@ -2065,7 +2191,7 @@ async function loadCatalog({ chooseFirst = false } = {}) {
     return;
   }
   if (serverApiAvailable === false) {
-    loadBundledNewsCatalog();
+    await loadBundledNewsCatalog();
     return;
   }
   setNewsLevelAvailability(3);
@@ -2081,7 +2207,10 @@ async function loadCatalog({ chooseFirst = false } = {}) {
     if (requestId !== catalogRequestId) return;
     const select = $("#articleSelect");
     select.innerHTML = "";
-    payload.articles.forEach((article) => select.add(new Option(article.title, article.base)));
+    payload.articles.forEach((article) => {
+      newsCatalogMeta[article.base] = { ...newsCatalogMeta[article.base], ...article };
+      select.add(new Option(article.title, article.base));
+    });
     if (!payload.articles.length) throw new Error("이 카테고리에서 기사를 찾지 못했습니다.");
     const savedExists = payload.articles.some((article) => article.base === selectedArticleBase);
     if (chooseFirst || !savedExists) selectedArticleBase = payload.articles[0].base;
@@ -2163,19 +2292,23 @@ let ttsManifestRequest = null;
 let ttsAudio = null;
 let ttsPlayback = null;
 
+// 음성 목록은 두 개다: 내장 레슨(audio/tts/af_heart/manifest.json)과 매일 만든 뉴스(audio/tts/af_heart/news/manifest.json).
+// 합친 목록의 값은 "<폴더>/<해시>" 형태로 둔다.
 function loadTtsManifest() {
   if (!ttsManifestRequest) {
-    ttsManifestRequest = fetch(`${TTS_AUDIO_BASE}manifest.json`, { cache: "no-cache" })
+    const readManifest = (folder) => fetch(`${TTS_AUDIO_BASE}${folder}manifest.json`, { cache: "no-cache" })
       .then((response) => (response.ok ? response.json() : {}))
       .catch(() => ({}))
-      .then((manifest) => { ttsManifest = manifest && typeof manifest === "object" ? manifest : {}; return ttsManifest; });
+      .then((manifest) => Object.fromEntries(Object.entries(manifest && typeof manifest === "object" ? manifest : {}).map(([key, hash]) => [key, `${folder}${hash}`])));
+    ttsManifestRequest = Promise.all([readManifest(""), readManifest("news/")])
+      .then(([base, news]) => { ttsManifest = { ...news, ...base }; return ttsManifest; });
   }
   return ttsManifestRequest;
 }
 
 function prerenderedAudioUrl(text) {
-  const hash = ttsManifest?.[ttsKey(text)];
-  return hash ? `${TTS_AUDIO_BASE}${hash}.mp3` : "";
+  const file = ttsManifest?.[ttsKey(text)];
+  return file ? `${TTS_AUDIO_BASE}${file}.mp3` : "";
 }
 
 function hasPrerenderedAudio(text) {

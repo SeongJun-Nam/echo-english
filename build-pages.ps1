@@ -34,5 +34,17 @@ if (-not (Test-Path (Join-Path $audioSource "manifest.json"))) {
 $audioTarget = Join-Path $outputPath "audio\tts\af_heart"
 if (Test-Path $audioTarget) { Remove-Item -LiteralPath $audioTarget -Recurse -Force }
 New-Item -ItemType Directory -Path $audioTarget -Force | Out-Null
-Copy-Item -Path (Join-Path $audioSource "*") -Destination $audioTarget -Force
+Copy-Item -Path (Join-Path $audioSource "*") -Destination $audioTarget -Recurse -Force
+
+# 매일 만든 뉴스(content/news: catalog.json·articles·img). 없으면 내장 레슨만 배포한다.
+$newsSource = Join-Path $projectRoot "content\news"
+$newsTarget = Join-Path $outputPath "content\news"
+if (Test-Path $newsTarget) { Remove-Item -LiteralPath $newsTarget -Recurse -Force }
+if (Test-Path (Join-Path $newsSource "catalog.json")) {
+  New-Item -ItemType Directory -Path $newsTarget -Force | Out-Null
+  foreach ($item in @("catalog.json", "articles", "img")) {
+    $from = Join-Path $newsSource $item
+    if (Test-Path $from) { Copy-Item -Path $from -Destination $newsTarget -Recurse -Force }
+  }
+}
 Write-Host "Cloudflare Pages bundle ready: $outputPath"

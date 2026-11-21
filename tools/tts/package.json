@@ -1,0 +1,9 @@
+{
+  "name": "echo-tts-tools",
+  "private": true,
+  "description": "Kokoro Heart 미리 만든 음성 생성 도구 (generate-kokoro.mjs)",
+  "type": "module",
+  "dependencies": {
+    "kokoro-js": "1.2.1"
+  }
+}

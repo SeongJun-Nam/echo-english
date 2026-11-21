@@ -1,0 +1,10 @@
+# Cloudflare Pages 설정 (wrangler pages deploy가 읽는다).
+# functions/api/enrich.js: 매일 뉴스 콘텐츠 생성 파이프라인 전용 AI 엔드포인트(비밀값 ECHO_PIPELINE_KEY 필요).
+name = "echo-english"
+pages_build_output_dir = "./pages-dist"
+compatibility_date = "2026-11-01"
+
+# 한국어 요약·문장 번역·핵심 표현 (Workers AI 무료 할당 안에서 기사마다 한 번)
+[ai]
+binding = "AI"
+

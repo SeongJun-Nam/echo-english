@@ -1236,6 +1236,19 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .lesson-opt b { font-size: 14px; }
 .lesson-opt span { color: var(--muted); font-size: 12px; }
 .lesson-opt[aria-pressed="true"] { border-color: var(--green); background: var(--mint); }
+.lesson-list:has(.news-card) { max-height: 52vh; }
+/* 높이가 정해진 목록 안에서 카드 행이 내용보다 작게 눌리지 않게 한다(요약이 다음 카드를 덮던 문제). */
+.lesson-list { grid-auto-rows: max-content; align-content: start; }
+.lesson-opt.news-card { grid-template-columns: 104px minmax(0, 1fr); align-items: start; gap: 12px; padding: 10px; }
+.news-thumb { width: 104px; aspect-ratio: 2 / 1; border-radius: 10px; object-fit: cover; background: var(--mint); }
+.news-thumb.placeholder { display: grid; place-items: center; color: var(--green); font-size: 22px; font-weight: 800; }
+.news-text { display: grid; gap: 4px; min-width: 0; }
+.news-text b { font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+.lesson-opt .news-summary { color: var(--ink); font-size: 13px; line-height: 1.45; }
+.lesson-opt .news-summary.pending { color: var(--muted); }
+.lesson-opt .news-date { color: var(--muted); font-size: 11px; font-weight: 700; }
+.lesson-opt .news-date.today { color: var(--green); }
+@media (max-width: 420px) { .lesson-opt.news-card { grid-template-columns: 84px minmax(0, 1fr); } .news-thumb { width: 84px; } }
 .sheet-label { color: var(--muted); font-size: 12px; font-weight: 700; }
 .sheet-dates-wrap { display: grid; gap: 6px; }
 .sheet-dates { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; max-height: 132px; overflow: auto; }

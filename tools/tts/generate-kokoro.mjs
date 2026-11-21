@@ -1,7 +1,9 @@
 // tools/tts/texts.json의 모든 텍스트를 Kokoro af_heart 음성 MP3로 만든다.
 // 출력: audio/tts/af_heart/<해시>.mp3 + audio/tts/af_heart/manifest.json ({ key: 해시 })
-// 실행 (이 폴더에서 kokoro-js@1.2.1 설치 필요): node tools/tts/generate-kokoro.mjs
-//   KOKORO_DIR=kokoro-js가 설치된 폴더, FFMPEG=ffmpeg 실행 파일 경로
+// 실행 (tools/tts에서 `npm install`로 kokoro-js@1.2.1 설치): node tools/tts/generate-kokoro.mjs
+//   KOKORO_DIR=kokoro-js가 설치된 폴더(기본 tools/tts), FFMPEG=ffmpeg 실행 파일 경로
+//   TEXTS=입력 텍스트 목록(기본 tools/tts/texts.json), OUT=출력 폴더(기본 audio/tts/af_heart)
+//   매일 뉴스: TEXTS=content/news/tts-texts.json OUT=audio/tts/af_heart/news
 // 이미 있는 파일은 건너뛰므로 중간에 멈춰도 다시 실행하면 이어서 만든다.
 import fs from "node:fs";
 import path from "node:path";
@@ -12,12 +14,15 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 
 export const TTS_VOICE = "af_heart";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const outDir = path.join(root, "audio", "tts", TTS_VOICE);
+const outDir = path.resolve(root, process.env.OUT || path.join("audio", "tts", TTS_VOICE));
 const ffmpeg = process.env.FFMPEG || "ffmpeg";
-const require = createRequire(path.join(process.env.KOKORO_DIR || root, "package.json"));
+const require = createRequire(path.join(path.resolve(root, process.env.KOKORO_DIR || path.join("tools", "tts")), "package.json"));
 const { KokoroTTS } = await import(pathToFileURL(require.resolve("kokoro-js")).href);
 
-const texts = JSON.parse(fs.readFileSync(path.join(root, "tools", "tts", "texts.json"), "utf8"));
+const allTexts = JSON.parse(fs.readFileSync(path.resolve(root, process.env.TEXTS || path.join("tools", "tts", "texts.json")), "utf8"));
+// SKIP_MANIFEST에 이미 있는 텍스트(예: 내장 레슨 음성의 흔한 단어)는 다시 만들지 않는다. 앱은 두 목록을 합쳐서 찾는다.
+const skipKeys = process.env.SKIP_MANIFEST ? new Set(Object.keys(JSON.parse(fs.readFileSync(path.resolve(root, process.env.SKIP_MANIFEST), "utf8")))) : new Set();
+const texts = allTexts.filter((item) => !skipKeys.has(item.key));
 fs.mkdirSync(outDir, { recursive: true });
 const hashOf = (key) => crypto.createHash("sha1").update(key).digest("hex").slice(0, 12);
 
@@ -33,8 +38,11 @@ for (const [index, item] of texts.entries()) {
   if (fs.existsSync(file)) { skipped += 1; continue; }
   const audio = await tts.generate(item.text, { voice: TTS_VOICE });
   const wav = Buffer.from(audio.toWav());
-  const result = spawnSync(ffmpeg, ["-loglevel", "error", "-y", "-f", "wav", "-i", "pipe:0", "-ac", "1", "-b:a", "48k", file], { input: wav });
+  // 임시 이름으로 만든 뒤 바꿔서, 중간에 멈춰도 반쯤 쓴 파일이 "이미 있음"으로 남지 않게 한다.
+  const partial = `${file}.part.mp3`;
+  const result = spawnSync(ffmpeg, ["-loglevel", "error", "-y", "-f", "wav", "-i", "pipe:0", "-ac", "1", "-b:a", "48k", partial], { input: wav });
   if (result.status !== 0) throw new Error(`ffmpeg 실패 (${item.text}): ${result.stderr}`);
+  fs.renameSync(partial, file);
   made += 1;
   if (made % 100 === 0) console.log(`${index + 1}/${texts.length} 생성 중 · ${Math.round((Date.now() - started) / 1000)}초`);
 }

@@ -885,3 +885,96 @@
   - 390 터치 화면 소리 단계: 표기 "the‿EUROPEAN‿PARLIAMENT / WANTS‿to‿FIND / BETTER‿OPTIONS"가 끊어 읽기 3묶음과 같고 예외 0이다.
   - `ECHO_URL=https://echo-english-db6.pages.dev/`로 `smoke.mjs` 4/4, `tts-flow.mjs` 22/22 통과했다.
 - 남은 리스크: 설치한 PWA는 한 번 새로고침해야 새 버전을 받는다.
+
+## 2026-11-21 — Large: 실시간 News in Levels(일 단위 반영·전체 문장·썸네일·한국어 한 줄 요약)
+
+- 문제(사용자 제보):
+  - newsinlevels.com에는 기사가 매일 많이 올라오는데 앱에는 반영이 안 된다.
+  - 레벨별 문장이 조금밖에 안 나온다.
+  - 주제를 고를 때 썸네일이나 한국어 줄거리로 내용을 미리 알고 싶다.
+- 원인: 운영은 정적 Pages라 `/api` 서버(server.py)가 없다. 그래서 뉴스는 내장 레슨 8개(레슨당 4~5문장)로만 동작했다. 실제 기사 Level 1은 8~27문장이다.
+- 조사:
+  - newsinlevels.com은 일반 요청을 허용한다(nginx 200, robots.txt Disallow 없음).
+  - 카테고리 페이지는 `.news-block` 카드 10개/쪽에 썸네일·날짜·발췌문이 있다. 검색 기반 카테고리(경제·건강·과학)는 썸네일이 없다.
+  - 본문은 `<div id="nContent">`의 `<p>`, 대표 이미지는 `og:image`에 있다.
+  - Pages Functions에서 Cache API는 pages.dev에서도 동작한다(문서 확인).
+- 수행:
+  - `functions/_lib/nil.js`:
+    - 목록 파서(카드 단위, 요청 레벨만, 중복 제거, 썸네일·날짜·발췌문)와 본문 파서(nContent 문단, 문장 분리는 server.py와 동일, og:image, SoundCloud 트랙)를 만들었다.
+    - 원문 가져오기는 Cache API를 쓴다(목록 3시간, 본문 24시간). News in Levels 주소만 허용한다.
+    - 한국어 요약은 Workers AI `@cf/google/gemma-4-26b-a4b-it`, 생각 모드 끔, 45자 안팎 한 문장이다.
+  - `functions/api/health.js`(`features: { news: true, daily: false, summary }`), `articles.js`(최신순, 최대 40), `article.js`, `summaries.js`(최대 12개, KV `summary:v1:<슬러그>`에 한 번 저장)를 만들었다.
+  - KV 네임스페이스 `echo-news-summaries`를 만들었다(id fc56433da60e46cf800e254b49213708). `wrangler.toml`에 AI·KV 바인딩과 pages_build_output_dir를 넣었다.
+  - app.js:
+    - `serverFeatures`를 추가했다. daily:false면 일상 회화는 앱 안의 팩을 경고 없이 쓴다.
+    - `newsCatalogMeta`를 추가하고, 목록을 받으면 `loadNewsSummaries()`로 12개씩 요약을 받아 카드에 채운다(이 기기 localStorage에 최대 200개 저장).
+    - 레슨 시트 뉴스 목록을 카드로 바꿨다(썸네일·제목·한국어 요약·"오늘/어제/날짜 · AI 요약"). 요약 전에는 영어 발췌문을 보여 준다.
+  - styles.css: 뉴스 카드 스타일. `.lesson-list { grid-auto-rows: max-content; align-content: start }`.
+  - `tools/qa/news-live-flow.mjs`(17개 검사)를 추가했다. DEPLOYMENT.md에 실시간 뉴스 구조와 확인 방법을 적었다.
+- 시도와 수정:
+  - 목록 파서가 `news-block-right`에서도 카드를 잘라 한 기사가 둘로 나뉘었다. `class="news-block(공백|끝)"`으로 고쳤다.
+  - 검색 결과에 세 레벨이 섞여 나와서 요청 레벨만 거르게 했다.
+  - 발췌문 끝에 `<div` 조각이 남아 잘린 태그를 지웠다.
+  - "전체 최신"이 1쪽(10개)뿐이어서 2쪽을 추가했다.
+  - 카드가 높이 제한 목록 안에서 눌려 요약이 다음 카드를 덮었다. grid-auto-rows max-content로 고쳤다.
+  - 검사의 원음 확인이 원음 없는 안내 글("Learn English with Funny Jokes")에 걸려서 시사 카테고리 첫 기사로 바꿨다.
+  - 테스트 출력에서 "s"가 빠진 것은 셸 heredoc의 백슬래시 문제였다. 화면 캡처로 앱은 정상임을 확인했다.
+- 검증(로컬 `wrangler pages dev pages-dist --port 8788`, AI는 원격 호출):
+  - 요약 예: "정부는 AI 부정행위를 막기 위해 시험 전 스마트 안경을 점검하는 등 규제를 강화한다." 첫 생성은 5개에 약 30초가 걸리고 이후는 KV를 쓴다.
+  - `news-live-flow.mjs` 17/17 통과: 카드 20개·썸네일 20개, 겹침 없음, 카드 선택 시 전체 문장(11/11), Level 2 유지(6/6), 일상 회화 경고 없음, 예외 0(1280·390 터치).
+  - 같은 환경에서 `smoke` 4/4, `tts-flow` 22/22, `dictation-flow` 8/8 통과했다.
+  - 정적 모드(대체 경로): pages-dist를 단순 정적 서버(8790)로 띄워 `news-flow.mjs` 78/78 통과했다.
+  - server.py(8765): `session-flow` FAIL 20건(이전 21건)이다. 바뀐 항목은 오늘 최신 기사가 "Learn English with Funny Jokes"("Do you like jokes?")로 바뀌어 생긴 실데이터 의존 실패다. `review-flow` 68/73(이전과 같음), `smoke` 4/4다.
+- 남은 리스크:
+  - 요약은 AI가 만들어 틀릴 수 있다("AI 요약"으로 표시).
+  - 실시간 기사 문장은 미리 만든 Kokoro 음성이 없어 예비 브라우저 음성으로 읽는다.
+  - 원문·이미지는 News in Levels에 있다. 원문 링크와 원음 임베드는 유지한다.
+  - Workers AI 무료 할당(하루 10,000뉴런)을 넘으면 요약만 비고 목록은 쓸 수 있다.
+  - 배포·커밋은 하지 않았다.
+
+## 2026-11-21 — Large: 뉴스를 실시간 대신 "매일 생성 → 음성까지 끝나면 공개" 구조로 전환
+
+- 사용자 지시: 실시간까지는 필요 없다. 업데이트된 기사로 콘텐츠를 만들고 Kokoro Heart 음성을 입히면 된다. 생성에 시간이 걸리는 동안은 이전 자료로 학습한다.
+- 바로 앞 작업(실시간 Pages Functions: articles·article·summaries·health, KV echo-news-summaries)은 배포 전에 걷어 냈다. KV 네임스페이스(fc56433da60e46cf800e254b49213708)는 계정에 비어 있는 채로 남아 있다(바인딩 제거).
+- 구조:
+  - `tools/news/nil-parse.mjs`: 목록·본문 파서(앞 작업 것을 Node용으로 옮김, 요청 사이 1.2초 간격).
+  - `tools/news/update-news.mjs`(1단계):
+    - 전체 최신 2쪽 + 시사·스포츠(카테고리 2쪽) + 경제·건강·과학(검색)을 훑어 최근 60개를 대상으로 한다.
+    - 새 기사는 최대 6개씩 처리한다: Level 1·2·3 전체 문장, 썸네일 다운로드(목록 썸네일 → og:image의 -300x150 → og:image 순), 한국어 요약, 12문장씩 번역·핵심 표현·뜻.
+    - 덜 채워진 기사는 다음 실행에 보완한다. 카테고리가 없으면 news로 둔다. 60개를 넘는 오래된 기사는 지운다.
+  - `functions/api/enrich.js`: 파이프라인 전용 Workers AI(gemma-4-26b-a4b-it).
+    - 헤더 X-Echo-Key가 Pages 비밀값 ECHO_PIPELINE_KEY와 같아야 한다(키 없으면 403).
+    - 핵심 표현은 문장에 실제로 있을 때만 쓴다.
+  - `tools/news/collect-news-texts.mjs`(2단계): 헤드리스 Chrome에서 앱 함수(newsLessonFromGenerated·soundGroups·cleanToken)로 음성 텍스트와 기사별 열쇠를 모은다.
+  - `tools/tts/generate-kokoro.mjs`: TEXTS·OUT·SKIP_MANIFEST 환경변수를 추가했다. 내장 음성에 있는 키는 건너뛴다. 임시 파일(.part.mp3)로 만든 뒤 이름을 바꾼다. KOKORO_DIR 기본값은 tools/tts(`npm install`로 kokoro-js 1.2.1을 영구 설치).
+  - `tools/news/publish-catalog.mjs`(3단계): 기사별 필요한 음성이 모두 있는 기사만 `content/news/catalog.json`에 싣는다.
+  - `tools/news/run-daily.ps1`(UTF-8 BOM, PS 5.1):
+    - 1~4단계 → 빌드 → 배포 순서다. 실패하면 배포하지 않는다.
+    - 커밋 안 된 코드 변경이 있으면 배포를 건너뛴다. 잠금 파일로 겹쳐 실행을 막는다. 로그는 tools/news/logs(30일).
+  - app.js:
+    - 생성 콘텐츠 카탈로그·기사 로드(`loadGeneratedNewsCatalog`, `loadGeneratedNewsArticle`)를 추가했다.
+    - `newsLessonFromGenerated`(번역·표현·뜻 반영), `applyNewsLesson`(비동기)을 추가했다. 뉴스 목록에는 새 기사를 먼저(최신순) 두고 그 뒤에 내장 레슨을 둔다. 기본 레슨은 가장 최근 새 기사다.
+    - 음성 목록은 내장 + news 두 개를 합친다. 앞 작업의 실시간 요약 코드는 제거했다.
+  - service-worker.js: /content/news/*.json은 네트워크 우선, 썸네일은 캐시 우선이다. build-pages.ps1은 content/news와 af_heart 하위 폴더까지 복사한다.
+  - .gitignore: content/news, audio/tts/af_heart/news, tools/tts/node_modules, tools/news/.pipeline-key, tools/news/logs, .dev.vars.
+  - 문서: DEPLOYMENT.md "매일 뉴스 콘텐츠", AGENTS.md "4. 뉴스는 매일 만들어 음성까지 끝난 것만 공개".
+  - 테스트: `tools/qa/news-daily-flow.mjs`(22개)를 추가했다. news-flow는 내장 레슨만 있는 빌드용이라고 주석을 달았다.
+- 실패와 복구:
+  - 로컬 `wrangler pages dev`가 앞 작업의 것과 두 개 떠서 같은 포트를 잡아 요청이 멈췄다. 두 작업을 TaskStop하고 하나만 다시 띄웠다.
+  - 첫 실행에서 3개 기사의 카테고리가 비었다(전체 최신에만 있음). 기본값 news를 추가하고 NEWS_MAX_NEW=0으로 다시 돌려 채웠다.
+  - 음성 생성이 느렸던 원인은 다른 프로젝트(InvestmentDashboard)의 wrangler dev가 CPU를 쓰고 있었던 것이다. 그 프로세스는 건드리지 않았다.
+- 첫 생성(로컬 엔드포인트 사용):
+  - 기사 4개(Jokes 81문장, South Korea 22, Czechs 19, Goosebumps 32)를 만들었다. 기사당 약 40초, 번역·표현은 모든 문장에 있다.
+  - 음성 텍스트 950개 중 내장에 없는 785개를 Kokoro Heart로 만들었다(13MB). 4개 모두 공개됐다.
+- 검증:
+  - pages-dist를 정적 서버로 띄워 `news-daily-flow` 22/22 통과(1280·390 터치):
+    - 기본 레슨이 최신 기사이고, 카드 4개(썸네일·요약)가 내장 8개 위에 있다.
+    - 카드를 고르면 15/15문장에 번역·표현이 있고, 문장·표현·묶음 음성이 모두 있다. 재생은 Kokoro 파일이다. Level 3도 유지된다.
+  - 새 기사가 있는 빌드에서 `smoke` 4/4, `tts-flow` 22/22, `dictation-flow` 8/8, `review-flow` 68/73(이전과 같음) 통과.
+  - 새 기사가 없는 빌드(복사본에서 content/news 제거)에서 `news-flow` 78/78 통과.
+  - 새 기사가 있는 빌드에서 news-flow는 66/78이다. 실패 12건은 "기본 레슨이 tampons", "내장 레슨만" 같은 내장 전용 가정이라 의도된 차이다.
+- 운영 준비: `wrangler pages secret put ECHO_PIPELINE_KEY --project-name echo-english`(로컬 파일에서 읽음). 캐시 버전은 `20261121-news-1`.
+- 남은 리스크:
+  - 작업 스케줄러는 이 PC가 켜져 있고 로그인돼 있어야 돈다(꺼져 있으면 다음 로그인 때 실행).
+  - 기사 60개 보관 시 음성은 약 150~200MB, 파일 약 1.2만 개로 추정한다(Pages 한 배포 2만 파일 제한 안).
+  - AI 번역·요약은 틀릴 수 있다(카드에 "AI 요약" 표시).
