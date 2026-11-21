@@ -1,0 +1,121 @@
+# 매일 뉴스 콘텐츠 만들기 + 배포 (GitHub Actions).
+# 운영 사이트가 곧 콘텐츠 저장소다: 실행할 때마다 공개된 기사·음성을 사이트에서 되살리고, 새 기사만 만들어 더한 뒤 배포한다.
+# 매일 생기는 음성은 git에 넣지 않는다(지운 파일도 git 기록에 영원히 남아 저장소가 끝없이 커지기 때문).
+#
+# 필요한 저장소 비밀값(Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN   Cloudflare Pages 편집 권한 토큰(사용자가 만든다)
+#   CLOUDFLARE_ACCOUNT_ID  Cloudflare 계정 ID
+#   ECHO_PIPELINE_KEY      /api/enrich 비밀키(Pages 비밀값과 같은 값)
+name: 매일 뉴스 콘텐츠
+
+on:
+  schedule:
+    - cron: "0 23 * * *" # 매일 08:00 한국 시각(UTC 23:00)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+
+concurrency:
+  group: echo-daily-news
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      SITE_URL: https://echo-english-db6.pages.dev
+      HAS_DEPLOY_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - name: 배포 토큰 확인
+        if: env.HAS_DEPLOY_TOKEN != 'true'
+        run: echo "::notice::CLOUDFLARE_API_TOKEN 비밀값이 없어 아무것도 하지 않고 끝냅니다. DEPLOYMENT.md의 GitHub Actions 절을 보세요."
+
+      - uses: actions/checkout@v4
+        if: env.HAS_DEPLOY_TOKEN == 'true'
+
+      - uses: actions/setup-node@v4
+        if: env.HAS_DEPLOY_TOKEN == 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tools/tts/package-lock.json
+
+      - name: 도구 설치(ffmpeg, Kokoro)
+        if: env.HAS_DEPLOY_TOKEN == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          npm ci --prefix tools/tts --no-audit --no-fund
+          node tools/tts/prune-node-modules.mjs
+
+      - name: Kokoro 음성 모델 캐시(311MB, 매번 받지 않게)
+        if: env.HAS_DEPLOY_TOKEN == 'true'
+        uses: actions/cache@v4
+        with:
+          path: tools/tts/node_modules/@huggingface/transformers/.cache
+          key: kokoro-82m-v1.0-onnx-fp32
+
+      - name: 운영 사이트에서 공개된 뉴스·음성 되살리기
+        if: env.HAS_DEPLOY_TOKEN == 'true'
+        run: |
+          node tools/news/restore-from-site.mjs
+          sha256sum content/news/catalog.json 2>/dev/null | cut -d' ' -f1 > "$RUNNER_TEMP/catalog-before" || echo none > "$RUNNER_TEMP/catalog-before"
+
+      - name: 1 새 기사 수집·번역·요약
+        if: env.HAS_DEPLOY_TOKEN == 'true' && github.event_name != 'push'
+        env:
+          ECHO_PIPELINE_KEY: ${{ secrets.ECHO_PIPELINE_KEY }}
+        run: |
+          printf '%s' "$ECHO_PIPELINE_KEY" > tools/news/.pipeline-key
+          node tools/news/update-news.mjs
+          rm -f tools/news/.pipeline-key
+
+      - name: 2 음성 텍스트 모으기
+        if: env.HAS_DEPLOY_TOKEN == 'true'
+        run: |
+          python3 -m http.server 8797 --bind 127.0.0.1 > /dev/null 2>&1 &
+          sleep 2
+          ECHO_URL=http://127.0.0.1:8797/ node tools/news/collect-news-texts.mjs
+
+      - name: 3 Kokoro Heart 음성 생성(새 기사만)
+        if: env.HAS_DEPLOY_TOKEN == 'true'
+        env:
+          TEXTS: content/news/tts-texts.json
+          OUT: audio/tts/af_heart/news
+          SKIP_MANIFEST: audio/tts/af_heart/manifest.json
+        run: node tools/tts/generate-kokoro.mjs
+
+      - name: 4 음성까지 끝난 기사만 공개 목록에
+        if: env.HAS_DEPLOY_TOKEN == 'true'
+        run: node tools/news/publish-catalog.mjs
+
+      - name: 바뀐 것이 있는지 확인
+        id: changes
+        if: env.HAS_DEPLOY_TOKEN == 'true'
+        run: |
+          after=$(sha256sum content/news/catalog.json | cut -d' ' -f1)
+          before=$(cat "$RUNNER_TEMP/catalog-before")
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$after" = "$before" ]; then
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::새 기사가 없어 배포를 건너뜁니다."
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 5 빌드
+        if: env.HAS_DEPLOY_TOKEN == 'true' && steps.changes.outputs.deploy == 'true'
+        shell: pwsh
+        run: ./build-pages.ps1
+
+      - name: 6 Cloudflare Pages 배포
+        if: env.HAS_DEPLOY_TOKEN == 'true' && steps.changes.outputs.deploy == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.166.0 pages deploy pages-dist --project-name echo-english --branch main --commit-dirty=true

@@ -1037,3 +1037,44 @@
 - 남은 리스크:
   - 실제 청취로 무음 제거 결과(단어 앞 자음)를 확인하지 않았다. 자동 길이 점검만 했다.
   - git에 내장 음성 새 버전(약 13MB)이 한 번 더 쌓인다.
+
+## 2026-11-22 — Large: GitHub Actions로 매일 생성 전환 준비, 동시 생성 사고 수습, 홍보 글 제외
+
+- 사용자 요청: git(GitHub) 중심으로 하면 공간을 더 효율적으로 쓸 수 있을 것 같으니 비교해서 더 나은 방향으로 하라.
+- 비교·결정:
+  - 매일 생기는 음성을 git에 커밋하면 지운 파일도 기록에 남아 저장소가 계속 커진다 → 채택하지 않았다.
+  - GitHub Actions에서 생성하고, 운영 사이트를 저장소로 쓴다(매번 되살린 뒤 새 기사만 추가). 음성 모델은 Actions 캐시에 둔다.
+  - 이 PC 공간은 약 660MB에서 소스만 남기는 수준으로 줄일 수 있고, PC가 꺼져 있어도 돈다. 비공개 저장소 무료 한도 월 2,000분 중 약 360분/월로 추정한다.
+- 수행:
+  - `.github/workflows/daily-news.yml`:
+    - 매일 23:00 UTC(08:00 KST), 수동 실행, main 푸시에 돈다.
+    - 순서: 되살리기 → 수집(푸시 때 제외) → 텍스트 → 음성 → 공개 → 변경 확인 → pwsh 빌드 → wrangler@4.166.0 배포.
+    - concurrency 그룹 하나. CLOUDFLARE_API_TOKEN이 없으면 안내만 남기고 끝난다.
+  - `tools/news/restore-from-site.mjs`(새로 만듦):
+    - 운영에서 catalog·articles·img·뉴스 manifest·_formats·mp3(16개 동시)를 받는다. 없는 파일은 Pages가 HTML로 답하므로 HTML이면 없는 것으로 본다.
+    - 임시 폴더에서 1분 14초 만에 기사 10/10, 음성 2,705개를 받았다.
+  - 운영체제 공통화:
+    - `cdp.mjs`: CHROME_PATH 또는 운영체제별 기본 경로, Linux에서는 --no-sandbox.
+    - `build-pages.ps1`: 경로를 "/"로 바꾸고 전체를 다시 썼다. 셸 치환 실수로 12번 줄이 "icons/*"로 잘못 바뀌었던 것을 Write로 바로잡았다. 뉴스 `_formats.json`은 배포에 포함한다(되살리기용).
+  - GitHub 비밀값: `ECHO_PIPELINE_KEY`(로컬 키 파일에서), `CLOUDFLARE_ACCOUNT_ID`를 `gh secret set`으로 등록했다. `CLOUDFLARE_API_TOKEN`은 사용자가 만들어야 한다.
+  - `run-daily.ps1`: `gh secret list`에 CLOUDFLARE_API_TOKEN이 보이면 PC 실행을 멈춘다(자동 인계).
+  - git gc: .git 47MB(느슨한 객체 3,978개) → 33MB(팩 1개).
+- 사고와 수습(동시 생성):
+  - 2026-11-22 08:00 예약 작업(새 기사 6개 생성)이 같은 시각 수동으로 돌린 무음 제거 재생성과 겹쳤다. 재생성 쪽이 자기 목록에 없는 새 파일 775개를 "안 쓰는 파일"로 지웠다.
+  - publish-catalog가 음성이 다 있는 기사만 공개하므로 운영 공개 기사 10개는 온전했다. 대기 기사 6개만 음성이 빠졌다.
+  - 생성기로 빠진 775개를 다시 만들었다(299초).
+  - `generate-kokoro.mjs`에 폴더별 잠금(`.generate.lock`, pid·4시간)을 추가했다. 실제 프로세스로 시험해 두 번째 실행이 종료 코드 3으로 막히는 것을 확인했다(Git Bash의 $$는 Windows pid가 아니라 첫 시험은 무효였다).
+  - `news-daily-flow`에 "기사의 모든 음성 파일을 실제로 받아 본다" 검사를 추가했다. 기존 검사는 목록에 있는지만 봤다.
+- 홍보 글 제외:
+  - "Learn English with Funny Jokes", "Videos in Levels", "5 Canadian Universities…"는 Difficult words 문단이 없는 사이트 홍보·광고 글이었다. 페이지 아래 "© 2026, All rights reserved."가 문장으로 들어갔다.
+  - 뉴스 13개는 모두 Difficult words가 있음을 확인했다. `nil-parse.mjs`에 `isNews` 판정과 저작권 문구 제외를 넣고, `update-news.mjs`는 isNews가 아니면 건너뛴다. 기존 3개는 삭제했다.
+  - 숫자만 있는 묶음("2026")이 수집에서 빠지던 문제는 `collect-news-texts.mjs`가 숫자도 받게 고쳤다.
+- 핵심 표현 대체 규칙:
+  - AI가 표현을 못 만든 문장에서 derivePhrase가 쉼표를 지운 "1976 Amelia Simmons"를 골라 문장에서 찾을 수 없었다.
+  - app.js에 `inSentencePhrase`를 추가했다. 문장부호를 건너지 않는 2~3단어를 고른다.
+- 결과: 공개 13개(대기 0), 뉴스 음성 2,765개 26.2MB.
+- 캐시 버전은 `20261122-git-1`.
+- 검증(pages-dist 정적 서버):
+  - `news-daily-flow` 24/24(실제 음성 파일 800개 내려받기 포함), `tts-flow` 22/22, `smoke` 4/4, `dictation-flow` 8/8 통과.
+  - `news-flow` 66/78은 새 기사가 있는 빌드에서 예상되는 차이다(내장 전용 가정).
+- 남은 일: 사용자가 CLOUDFLARE_API_TOKEN을 등록하면 workflow_dispatch로 첫 실행을 검증하고, PC 예약 작업 끄기와 로컬 무거운 파일 삭제를 진행한다.

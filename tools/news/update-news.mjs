@@ -113,15 +113,19 @@ for (const item of recent) {
   log(`새 기사: ${item.title} (${item.date})`);
   const levels = {};
   let og = "";
+  let notNews = false;
   for (const level of [1, 2, 3]) {
     try {
       const parsed = parseArticle(await fetchSite(`${item.base}-level-${level}/`), item.base, level);
+      // Level 1에 "Difficult words"가 없으면 뉴스가 아닌 홍보·광고 글이라 만들지 않는다.
+      if (level === 1 && !parsed.isNews) { notNews = true; break; }
       og = og || parsed.image;
       levels[level] = { sourceUrl: parsed.sourceUrl, mediaUrl: parsed.mediaUrl, trackId: parsed.trackId, items: parsed.sentences.map((sentence) => ({ sentence, ko: "", phrase: "", meaning: "" })) };
     } catch (error) {
       log(`  Level ${level} 본문 실패: ${error.message}`);
     }
   }
+  if (notNews) { log("  뉴스 기사가 아닌 홍보·광고 글이라 건너뜀"); continue; }
   if (!levels[1]) { log("  Level 1이 없어 건너뜀"); continue; }
   const thumb300 = og ? og.replace(/(\.(?:jpe?g|png|webp))$/i, "-300x150$1") : "";
   article = {

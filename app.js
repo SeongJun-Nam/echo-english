@@ -596,13 +596,32 @@ async function loadGeneratedNewsArticle(base) {
 }
 
 // 생성된 문장 하나 → 레슨. 한국어 번역·핵심 표현·뜻이 있으면 쓰고, 없으면 기존 자동 규칙을 쓴다.
+// 문장 안에 철자 그대로 들어 있는 2~3단어 표현을 고른다(쉼표 등 문장부호를 건너지 않는다).
+// AI가 핵심 표현을 못 만든 문장의 대체 규칙이다. 자동 규칙(derivePhrase)이 문장 속에 그대로 있으면 그것을 쓴다.
+function inSentencePhrase(sentence) {
+  const derived = derivePhrase(sentence);
+  if (derived && sentence.toLowerCase().includes(derived.toLowerCase())) return derived;
+  const words = sentence.split(/\s+/).filter(Boolean);
+  for (const size of [3, 2]) {
+    for (let start = 0; start + size <= words.length; start += 1) {
+      const run = words.slice(start, start + size);
+      // 마지막 단어를 뺀 단어가 문장부호로 끝나면 문장 속에서 이어진 표현이 아니다.
+      if (run.slice(0, -1).some((word) => /[^A-Za-z0-9']$/.test(word))) continue;
+      const phrase = run.join(" ").replace(/[^A-Za-z0-9']+$/, "");
+      if (phrase.split(" ").length === size && /[A-Za-z]/.test(phrase)) return phrase;
+    }
+  }
+  return words[0] ? words[0].replace(/[^A-Za-z0-9']+$/, "") : derived;
+}
+
 function newsLessonFromGenerated(item) {
   const lesson = lessonFromSourceSentence(item.sentence);
   if (item.ko) lesson.korean = item.ko;
-  if (item.phrase) {
-    lesson.phrase = item.phrase;
-    lesson.sound = `${item.phrase.split(/\s+/).join("‿")}를 끊지 말고 한 호흡으로 연결해 보세요.`;
-    lesson.examples = [[item.sentence, "기사의 실제 문장"], [item.phrase, "핵심 덩어리만 분리해서 연습"]];
+  const phrase = item.phrase || inSentencePhrase(item.sentence);
+  if (phrase !== lesson.phrase) {
+    lesson.phrase = phrase;
+    lesson.sound = `${phrase.split(/\s+/).join("‿")}를 끊지 말고 한 호흡으로 연결해 보세요.`;
+    lesson.examples = [[item.sentence, "기사의 실제 문장"], [phrase, "핵심 덩어리만 분리해서 연습"]];
   }
   if (item.meaning) lesson.meaning = item.meaning;
   return lesson;

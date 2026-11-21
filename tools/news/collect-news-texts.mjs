@@ -23,7 +23,7 @@ const result = await b.ev(`(() => {
   const keysBySlug = {};
   for (const article of articles) {
     const keys = new Set();
-    const add = (kind, text) => { const t = String(text || "").trim(); if (!t || !/[a-z]/i.test(t)) return; const key = ttsKey(t); keys.add(key); if (!out.has(key)) out.set(key, { kind, text: t }); };
+    const add = (kind, text) => { const t = String(text || "").trim(); if (!t || !/[a-z0-9]/i.test(t)) return; const key = ttsKey(t); keys.add(key); if (!out.has(key)) out.set(key, { kind, text: t }); };
     for (const level of Object.values(article.levels || {})) {
       for (const item of level.items || []) {
         const lesson = newsLessonFromGenerated(item);

@@ -84,9 +84,14 @@ export function parseArticle(html, base, level) {
   const start = markup.indexOf('id="nContent"');
   if (start < 0) throw new Error("기사 본문을 찾지 못했습니다.");
   const paragraphs = [];
+  // 실제 뉴스 기사는 본문 끝에 "Difficult words:" 문단이 있다. 없으면 사이트의 홍보·광고 글이다(2026-11-22 확인: 뉴스 13개 모두 있음, 홍보 글 3개 모두 없음).
+  let isNews = false;
   for (const match of markup.slice(start).matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)) {
     const text = cleanText(match[1]);
-    if (/^difficult words:/i.test(text) || /^you can watch/i.test(text)) break;
+    if (/^difficult words:/i.test(text)) { isNews = true; break; }
+    if (/^you can watch/i.test(text)) break;
+    // 페이지 아래쪽 저작권 문구는 본문이 아니다.
+    if (/^©|all rights reserved/i.test(text)) break;
     if (!text || /^\d{2}-\d{2}-\d{4}(\s+\d{2}:\d{2})?$/.test(text) || /^news in levels/i.test(text)) continue;
     paragraphs.push(text);
     if (paragraphs.length >= 30) break;
@@ -116,6 +121,7 @@ export function parseArticle(html, base, level) {
     date: date.length ? `${date[3]}-${date[2]}-${date[1]}` : "",
     trackId,
     mediaUrl,
+    isNews,
     paragraphs,
     sentences,
     sentenceCount: sentences.length

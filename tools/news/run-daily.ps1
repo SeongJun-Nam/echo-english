@@ -13,6 +13,15 @@ Get-ChildItem $logDir -Filter *.log | Where-Object { $_.LastWriteTime -lt (Get-D
 $log = Join-Path $logDir ("{0:yyyy-MM-dd_HHmm}.log" -f (Get-Date))
 Start-Transcript -Path $log -Append | Out-Null
 
+# GitHub Actions(.github/workflows/daily-news.yml)에 배포 토큰이 등록되면 그쪽이 매일 생성을 맡는다.
+# 두 곳이 같은 날 함께 생성·배포하지 않도록, 토큰이 있으면 이 PC는 아무것도 하지 않는다.
+$ghSecrets = gh secret list 2>$null
+if ($LASTEXITCODE -eq 0 -and ($ghSecrets | Select-String -SimpleMatch "CLOUDFLARE_API_TOKEN")) {
+  Write-Host "GitHub Actions가 매일 생성을 담당하므로 이 PC에서는 실행하지 않습니다. (작업 스케줄러의 이 작업은 꺼도 됩니다)"
+  Stop-Transcript | Out-Null
+  exit 0
+}
+
 $lock = Join-Path $logDir "running.lock"
 if ((Test-Path $lock) -and ((Get-Item $lock).LastWriteTime -gt (Get-Date).AddHours(-4))) {
   Write-Host "이미 실행 중이라 이번 실행은 건너뜁니다."

@@ -1,4 +1,5 @@
 $ErrorActionPreference = "Stop"
+# 경로는 "/"로 쓴다. Windows PowerShell과 GitHub Actions(Linux pwsh) 모두에서 동작한다.
 
 $projectRoot = (Resolve-Path $PSScriptRoot).Path
 $outputPath = Join-Path $projectRoot "pages-dist"
@@ -24,23 +25,24 @@ foreach ($file in $files) {
   Copy-Item -LiteralPath (Join-Path $projectRoot $file) -Destination (Join-Path $outputPath $file) -Force
 }
 
-Copy-Item -Path (Join-Path $projectRoot "icons\*") -Destination (Join-Path $outputPath "icons") -Force
+Copy-Item -Path (Join-Path $projectRoot "icons/*") -Destination (Join-Path $outputPath "icons") -Force
 
 # 미리 만든 Kokoro Heart 음성(audio/tts/af_heart). 목록 파일이 없으면 배포를 멈춘다.
-$audioSource = Join-Path $projectRoot "audio\tts\af_heart"
+$audioSource = Join-Path $projectRoot "audio/tts/af_heart"
 if (-not (Test-Path (Join-Path $audioSource "manifest.json"))) {
-  throw "음성 목록이 없습니다: $audioSource\manifest.json (node tools/tts/generate-kokoro.mjs 실행 필요)"
+  throw "음성 목록이 없습니다: $audioSource/manifest.json (node tools/tts/generate-kokoro.mjs 실행 필요)"
 }
-$audioTarget = Join-Path $outputPath "audio\tts\af_heart"
+$audioTarget = Join-Path $outputPath "audio/tts/af_heart"
 if (Test-Path $audioTarget) { Remove-Item -LiteralPath $audioTarget -Recurse -Force }
 New-Item -ItemType Directory -Path $audioTarget -Force | Out-Null
 Copy-Item -Path (Join-Path $audioSource "*") -Destination $audioTarget -Recurse -Force
-# 생성 기록(_formats.json)과 생성 중 임시 파일은 배포하지 않는다.
-Get-ChildItem -Path $audioTarget -Recurse -File | Where-Object { $_.Name -eq "_formats.json" -or $_.Name -like "*.part.mp3" } | Remove-Item -Force
+# 생성 중 임시 파일은 배포하지 않는다. _formats.json(파일별 음성 형식)은 GitHub Actions가
+# 운영 사이트에서 기존 음성을 되살릴 때 쓰므로 함께 배포한다.
+Get-ChildItem -Path $audioTarget -Recurse -File | Where-Object { $_.Name -like "*.part.mp3" } | Remove-Item -Force
 
 # 매일 만든 뉴스(content/news: catalog.json·articles·img). 없으면 내장 레슨만 배포한다.
-$newsSource = Join-Path $projectRoot "content\news"
-$newsTarget = Join-Path $outputPath "content\news"
+$newsSource = Join-Path $projectRoot "content/news"
+$newsTarget = Join-Path $outputPath "content/news"
 if (Test-Path $newsTarget) { Remove-Item -LiteralPath $newsTarget -Recurse -Force }
 if (Test-Path (Join-Path $newsSource "catalog.json")) {
   New-Item -ItemType Directory -Path $newsTarget -Force | Out-Null

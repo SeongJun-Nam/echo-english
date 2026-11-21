@@ -24,6 +24,27 @@ const allTexts = JSON.parse(fs.readFileSync(path.resolve(root, process.env.TEXTS
 const skipKeys = process.env.SKIP_MANIFEST ? new Set(Object.keys(JSON.parse(fs.readFileSync(path.resolve(root, process.env.SKIP_MANIFEST), "utf8")))) : new Set();
 const texts = allTexts.filter((item) => !skipKeys.has(item.key));
 fs.mkdirSync(outDir, { recursive: true });
+
+// 같은 폴더에 생성이 두 개 동시에 돌면, 한쪽이 다른 쪽의 새 파일을 "안 쓰는 파일"로 지운다(2026-11-22 실제 발생).
+// 잠금 파일로 막는다. 남은 잠금은 그 프로세스가 끝났거나 4시간이 지나면 무시한다.
+const lockFile = path.join(outDir, ".generate.lock");
+const lockAlive = () => {
+  try {
+    const { pid, at } = JSON.parse(fs.readFileSync(lockFile, "utf8"));
+    if (Date.now() - at > 4 * 3600 * 1000) return false;
+    process.kill(pid, 0);
+    return true;
+  } catch { return false; }
+};
+if (lockAlive()) {
+  console.error(`다른 음성 생성이 이미 이 폴더에서 진행 중입니다(${lockFile}). 끝난 뒤 다시 실행하세요.`);
+  process.exit(3);
+}
+fs.writeFileSync(lockFile, JSON.stringify({ pid: process.pid, at: Date.now() }));
+const releaseLock = () => { try { if (JSON.parse(fs.readFileSync(lockFile, "utf8")).pid === process.pid) fs.unlinkSync(lockFile); } catch { /* 이미 없음 */ } };
+process.on("exit", releaseLock);
+process.on("SIGINT", () => process.exit(130));
+process.on("SIGTERM", () => process.exit(143));
 const hashOf = (key) => crypto.createHash("sha1").update(key).digest("hex").slice(0, 12);
 
 // 음성 형식. 바꾸면 이 형식으로 만들지 않은 파일을 모두 다시 만든다(파일별 형식은 _formats.json에 기록, 배포에는 안 올림).

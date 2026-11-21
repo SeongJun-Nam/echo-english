@@ -55,6 +55,16 @@ for (const [width, touch] of [[1280, false], [390, true]]) {
   const chosen = await b.ev(`(() => { const ls = lessons(); return { base: selectedArticleBase, count: ls.length, korean: ls.filter((l) => /[가-힣]/.test(l.korean) && !/원문의 정확한 문장/.test(l.korean)).length, phrases: ls.filter((l) => l.sentence.toLowerCase().includes(l.phrase.toLowerCase())).length, audio: ls.filter((l) => hasPrerenderedAudio(l.sentence) && hasPrerenderedAudio(l.phrase)).length, groups: ls.flatMap((l) => soundGroups(l.sentence, l.phrase)).filter((g) => !hasPrerenderedAudio(g.words.join(' '))).length }; })()`);
   r.check(`${tag}: picking "${pick.title}" loads ${chosen.count}/${pick.counts[1]} sentences with Korean translations (${chosen.korean}) and in-sentence chunks (${chosen.phrases})`, chosen.base === pick.base && chosen.count === pick.counts[1] && chosen.korean === chosen.count && chosen.phrases === chosen.count);
   r.check(`${tag}: every sentence and chunk has Kokoro Heart audio (${chosen.audio}/${chosen.count}), groups missing audio: ${chosen.groups}`, chosen.audio === chosen.count && chosen.groups === 0);
+  // 목록에만 있고 파일이 없는 음성을 잡는다(2026-11-22 동시 생성 사고). 이 기사의 문장·표현·묶음·단어 음성 파일을 실제로 받아 본다.
+  const audioCheck = await b.ev(`(async () => {
+    const texts = new Set();
+    lessons().forEach((l) => { texts.add(l.sentence); texts.add(l.phrase); soundGroups(l.sentence, l.phrase).forEach((g) => texts.add(g.words.join(' '))); l.sentence.split(/\\s+/).map(cleanToken).filter(Boolean).forEach((w) => texts.add(w)); });
+    const urls = [...texts].map(prerenderedAudioUrl).filter(Boolean);
+    const bad = [];
+    for (const url of urls) { const res = await fetch(url, { cache: 'no-store' }); if (!res.ok || !(res.headers.get('content-type') || '').includes('audio')) bad.push(url); }
+    return { total: urls.length, bad: bad.slice(0, 3), badCount: bad.length };
+  })()`);
+  r.check(`${tag}: all ${audioCheck.total} audio files of this article actually download (missing ${audioCheck.badCount})`, audioCheck.total > 0 && audioCheck.badCount === 0, JSON.stringify(audioCheck.bad));
   // 세션에서 재생하면 미리 만든 파일
   await b.click("#homeStart"); await sleep(400);
   await b.ev("window.__played.length = 0; true");
