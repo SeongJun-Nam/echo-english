@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261108-f1f3-1" />
+  <link rel="stylesheet" href="styles.css?v=20261121-kokoro-1" />
 </head>
 <body>
   <div class="app-shell">
@@ -349,12 +349,14 @@
       </div>
       <section class="sheet-card" aria-labelledby="ttsLabel">
         <span class="sheet-label" id="ttsLabel">읽어 주는 목소리</span>
-        <strong id="ttsVoiceName">자연스러운 영어 음성 자동 선택 중</strong>
+        <strong id="ttsVoiceName">Kokoro Heart · 미국 영어 (기본, 고정)</strong>
         <p class="sheet-note" id="ttsVoiceNote" hidden></p>
-        <select id="ttsVoiceSelect" aria-labelledby="ttsLabel">
+        <button class="ls-chip-btn" id="ttsPreviewButton" type="button">미리 듣기</button>
+        <span class="sheet-label" id="ttsFallbackLabel">예비 목소리 · 미리 만든 음성이 없을 때</span>
+        <p class="sheet-note" id="ttsFallbackName"></p>
+        <select id="ttsVoiceSelect" aria-labelledby="ttsFallbackLabel">
           <option value="auto">자동 선택 (이 기기에서 가장 자연스러운 음성)</option>
         </select>
-        <button class="ls-chip-btn" id="ttsPreviewButton" type="button">미리 듣기</button>
       </section>
       <section class="sheet-card" aria-labelledby="rateLabel">
         <span class="sheet-label" id="rateLabel">기본 속도</span>
@@ -429,6 +431,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="app.js?v=20261108-f1f3-1"></script>
+  <script src="app.js?v=20261121-kokoro-1"></script>
 </body>
 </html>

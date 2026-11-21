@@ -21,6 +21,16 @@
 - 시도했지만 실패한 방법과 복구 과정도 생략하지 않는다.
 - 배포 주소, 커밋, 중요한 명령처럼 재현에 필요한 정보도 함께 남긴다.
 
+## 3. 읽어 주는 목소리는 Kokoro Heart로 고정 (사용자 지정, 2026-11-21)
+
+- 앱의 기본 목소리는 **Kokoro Heart(`af_heart`)**다. 사용자가 명시적으로 바꾸라고 하기 전에는 다른 목소리·다른 TTS로 바꾸지 않는다.
+- 모든 재생은 `app.js`의 `speak()`를 거친다. `audio/tts/af_heart/manifest.json`에 있는 텍스트는 미리 만든 MP3를 재생한다. 목록에 없는 텍스트만 브라우저 음성(예비 목소리, Google US English 우선)으로 읽는다. 새 재생 기능도 반드시 `speak()` 또는 `speakSequence()`를 쓴다.
+- 레슨 문장·덩어리·예문을 추가하거나 고치면 음성을 다시 만든다.
+  1. 로컬 서버 실행 후 `node tools/tts/collect-texts.mjs`를 실행한다(`tools/tts/texts.json` 갱신).
+  2. `KOKORO_DIR=<kokoro-js@1.2.1 설치 폴더> FFMPEG=<ffmpeg 경로> node tools/tts/generate-kokoro.mjs`를 실행한다(있는 파일은 건너뜀, 안 쓰는 파일은 삭제).
+  3. `ttsKey()`의 정규화 규칙을 바꾸면 수집·생성 결과가 모두 달라지므로 전체를 다시 만든다.
+- 설정 화면의 목소리 선택은 "예비 목소리"만 바꾼다. 기본 목소리 고정을 설정에서 풀 수 있게 만들지 않는다.
+
 ## 프로젝트 시작 체크리스트
 
 1. `AGENTS.md`를 읽는다.

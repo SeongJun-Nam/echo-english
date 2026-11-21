@@ -656,3 +656,181 @@
 - 배포: `npx.cmd wrangler pages deploy pages-dist --project-name echo-english --branch main --commit-dirty=true` → https://168137fd.echo-english-db6.pages.dev (운영 주소에 반영).
 - 운영 검증: 운영 index.html에 새 버전 쿼리가 있고, 운영 app.js에 내장 뉴스 레슨 8개가 있다. `ECHO_URL=https://echo-english-db6.pages.dev/`로 smoke 4/4, news-flow 78/78 통과.
 - 남은 리스크: control-audit 미완료 범위(1280 상태 9~24, 390 터치 전체). 이미 설치된 PWA는 서비스 워커가 바뀐 뒤 한 번 새로고침해야 새 버전을 받는다.
+
+## 2026-11-21 — Medium: 단어 사전 팝업에 필요한 뜻만 보이게 조회 방식 변경
+
+- 목표: 단어를 누르면 의미 없는 데이터가 잔뜩 나오던 문제를 고친다. 사용자 제보 화면에서 "for"를 누르면 품사 "n", "Initialism of Fellowship of Reconciliation…"이 나왔고, 이전에 드래그했던 단어 묶음(that/works/for/me)의 "개별 단어 뜻은 온라인 사전에서 확인" 목록이 그대로 남아 있었다.
+- 원인 조사:
+  - `.dictionary-breakdown { display: grid }`가 `hidden` 속성을 덮어써서, 이전 선택의 단어별 목록이 숨겨지지 않았다.
+  - Free Dictionary API에는 "for"가 없다(404). 그러면 Datamuse로 넘어가는데, Datamuse의 첫 뜻이 약어(Fellowship of Reconciliation)였고, 품사 "n"도 Datamuse 형식이었다.
+  - 단어 묶음에서는 내장 사전에 없는 단어마다 "온라인 사전에서 확인" 안내 문구만 반복해서 보여 줬다.
+- 수행(app.js, styles.css):
+  - 조회 순서를 바꿨다. `lookupWord`: 내장 사전(LOCAL_DICTIONARY + 새 `KOREAN_CORE_DICTIONARY` 약 230개 기초 단어의 한국어 뜻) → 이 기기 캐시(`echoDictionaryCache:v2`, 최대 400개) → Free Dictionary API 순이다.
+  - Datamuse 대체 조회를 없앴다. API 응답에서 약어·고어·철자 변형 등의 뜻은 `USELESS_DEFINITION`으로 거르고, 대문자 표제어는 건너뛰고, 첫 품사의 첫 뜻 하나만 120자 이내로 보여 준다.
+  - 단어가 수업의 핵심 표현(`<mark>`) 안에 있으면 "이 문장에서 on my way = 가는 중이다"처럼 문맥 뜻을 맨 위에 보여 준다. `interactiveSentenceMarkup`에 meaning 인자를 추가했고, 일반 안내 문구(GENERIC_CHUNK_MEANING)는 제외한다.
+  - 단어 묶음에서는 단어마다 `lookupWord`로 뜻을 찾고, 뜻을 찾은 단어만 목록에 넣는다.
+  - 발음 표기가 없으면 "발음 표기 없음" 대신 줄을 숨긴다. 연속으로 클릭했을 때 늦게 온 응답이 화면을 덮지 않도록 `dictionaryRequestId`로 막았다.
+  - CSS: `[hidden]` 숨김을 복구했다. 한국어 뜻은 굵게, 영어 정의는 작게, 문맥 줄은 따로 스타일을 줬다.
+- 시도했다가 버린 방법:
+  - MyMemory 번역 API로 한국어 뜻을 붙여 봤다. 번역 메모리에서 엉뚱한 결과가 나와서 뺐다. 예: me → "넌 항상 내 사랑이 될거야", works → "보유 작품".
+  - 처음에는 정의가 가장 많은 품사를 고르게 했는데, cozy가 "teapot 덮개" 명사로 나왔다. 그래서 사전 순서를 따르도록 바꿨다.
+  - 두 번째 품사 줄도 보여 줬는데, deadline의 항공 용어 같은 잡음이 많아서 뺐다.
+  - 수정 중 정리 스크립트가 `dictionaryContextMarkup` 정의를 지웠다. 브라우저 검증에서 ReferenceError로 발견했고 복구했다.
+- 검증: `node --check app.js`와 `git diff --check`를 통과했다. 로컬 서버(`PORT=8765 python server.py`)를 띄우고 헤드리스 크롬으로 확인했다.
+  - 단어 묶음을 연 뒤 "for"를 열면 목록이 숨겨지고, "전치사 · ~을 위해, ~에게; ~ 동안"과 문맥 뜻이 나온다.
+  - deadline은 "명사 · A time limit…"와 발음이 나온다. 없는 단어(qwzxv)는 "사전에 없는 단어이거나 인터넷 연결이 끊겼어요"가 나온다.
+  - 일상 회화 수업에서 핵심 표현 단어 way를 클릭하면 "이 문장에서 on my way = 가는 중이다 / 방법; 길"이 나온다. 1280과 390 폭 모두 예외 0이다.
+  - `node tools/qa/smoke.mjs`: 4/4 통과했다.
+- 남은 리스크:
+  - 내장 한국어 사전에 없는 단어는 영영 정의만 나온다. Wiktionary 첫 뜻이 흔한 뜻이 아닐 수 있다(예: commute의 첫 뜻이 법률 용어인 '감형하다' 계열).
+  - 캐시 버전을 올리지 않았고, 커밋·배포도 하지 않았다.
+
+## 2026-11-21 — Medium: 소리 단계 끊어 읽기 묶음 UX
+
+- 목표: 사용자 질문은 "덩어리가 여러 개인 것 같은데 눌렀을 때 하나만 나온다"였다. 원래 의도인지 확인하고, 설계에서 빠진 부분이면 가장 나은 UX로 바꾼다.
+- 조사 결과:
+  - 레슨 데이터는 문장마다 핵심 덩어리(`phrase`)가 정확히 하나다. 따라서 "덩어리만 듣기"가 그 하나만 재생하는 것은 의도대로다.
+  - 문제는 아래 "문장 리듬" 막대였다. `I'M TRYING / to / CUT BACK / on / SUGAR`처럼 막대가 묶음처럼 보이는데, 누를 수도 들을 수도 없었다. 설계에서 빠진 부분으로 판단했다.
+- 변경(app.js, styles.css):
+  - `soundGroups(sentence, phrase)`를 추가했다. 핵심 덩어리는 한 묶음으로 두고, 나머지는 쉼표에서 끊는다. 5단어를 넘으면 접속사·전치사 앞에서 끊는다(`splitLongGroup`).
+    - 연결어 둘 사이("so that")는 끊지 않는다.
+    - 연결어가 없으면 가운데쯤에서 끊되, 약한 단어나 관사·소유격 바로 뒤에서는 끊지 않는다.
+    - 약한 단어 하나만 남은 묶음은 옆 묶음에 붙인다.
+  - 소리 단계 UI:
+    - 위 패널은 "핵심 덩어리는 이렇게 들려요"로 바꾸고, 오른쪽에 ▶ 듣기(`data-act=chunk`)를 두었다.
+    - 아래 패널은 "끊어 읽기 · N묶음 · 눌러서 하나씩 들어요"로 바꿨다. 묶음마다 버튼이고, 그 안에 단어별 강세 막대와 단어가 있다. 핵심 묶음은 보라 배경과 '핵심' 태그로 표시한다.
+    - 칩은 "끊어서 차례로 듣기"(`data-act=groups`, 묶음 사이에 0.45초 쉼, 재생 중인 묶음 강조)와 "문장 느리게"로 바꿨다.
+    - `soundPlayId`를 두어, 차례로 듣는 도중 다른 재생을 누르면 순차 재생이 멈춘다.
+  - `tools/qa/session-flow.mjs`의 리듬 검사 선택자를 `#sessionRhythm .ls-beats i`와 `.ls-group-words b`로 바꿨다. 핵심 묶음이 정확히 1개인지도 검사한다.
+- 실패와 복구:
+  - node 스크립트로 치환하다가 `String.replace`가 `$$`를 `$`로 바꿔 `$$(...)`가 `$(...)`가 됐다. session-flow의 콘솔 예외(null.forEach)로 발견해 Edit로 고쳤다.
+  - 셸 이스케이프 때문에 `/\s+/`가 `/s+/`가 되어 단어의 s가 사라졌다("bike lane"). 묶음 덤프로 발견해 고쳤다.
+- 검증:
+  - 내장·일상 문장 116개의 묶음을 덤프했다. 핵심 없는 문장 0개, 최대 5단어다. 사용자 예문은 `I'M TRYING to | [CUT BACK on] | SUGAR`로 나뉜다.
+  - 헤드리스 크롬(1280, 390 터치)에서 확인했다. 묶음 하나를 누르면 그 묶음만 읽고, 차례로 듣기는 전 묶음을 순서대로 읽고, 도중에 ▶ 듣기를 누르면 멈춘다. 예외 0이다.
+  - `smoke.mjs`: 4/4 통과했다.
+  - `session-flow.mjs`: 소리 단계 항목 3개와 콘솔 예외 없음 항목은 통과했다.
+    - 나머지 FAIL은 변경 전 코드(git stash)에서도 똑같이 난다. 로컬 서버가 실제 News in Levels 기사(6~11문장)를 받아와서 테스트가 기대하는 4~5문장과 다르기 때문이다. news 실행은 요약 화면 확인(session-flow.mjs:146)에서 중단된다. 기존 문제다.
+- 남은 리스크:
+  - 묶음 규칙은 휴리스틱이라 문장에 따라 의미 단위와 조금 다를 수 있다(예: "each night can | make mornings easier").
+  - session-flow의 실데이터 의존 문제는 손대지 않았다.
+  - 커밋·캐시 버전·배포는 하지 않았다. 앞의 사전 변경과 함께 대기 중이다.
+
+## 2026-11-21 — Small: 기본 목소리를 Google US English로 변경 + 무료 자연 TTS 조사
+
+- 목표: 사용자가 설정에서 고른 "Google US English"를 모든 학습의 기본 목소리로 한다. 무료로 더 자연스러운 TTS를 붙일 수 있는지 조사한다.
+- 수행(app.js):
+  - `DEFAULT_TTS_VOICE_NAME = "Samantha"`를 `DEFAULT_TTS_VOICE_NAMES = [Google US English, Samantha]` 우선순위로 바꿨다(en-US만 해당).
+  - `defaultVoiceRank`를 추가했고, `voiceScore`와 `preferredVoice`가 이 순서를 따른다.
+  - 기본 목소리가 없을 때의 안내 문구를 바꿨다. `refreshTtsVoices`에서 쓰지 않던 문구 치환 코드는 지웠다.
+  - 모든 재생이 `speak()` → `preferredVoice()`를 거치므로 세션·쉐도잉·받아쓰기·사전·리뷰에 모두 적용된다.
+  - 사용자가 직접 고른 목소리(`echoTtsVoice`)는 그대로 우선한다.
+- 시도와 실패: 처음에는 node 스크립트(heredoc)로 치환했는데 `\s` 이스케이프가 깨져 매칭에 실패했다. 파일을 바꾸기 전에 멈췄고, Edit 도구로 다시 적용했다.
+- 검증:
+  - 가짜 목소리 목록으로 확인했다. Chrome(Windows)과 Mac Chrome은 Google US English, Safari는 Samantha, Edge는 Ava Online(Natural)을 고르고 안내가 나온다. 저장된 사용자 선택(Zira)은 유지된다.
+  - `smoke.mjs`: 4/4 통과했다.
+- 무료 TTS 조사 결과(2026-11-21 기준):
+  - Cloudflare Workers AI(무료 플랜 하루 10,000 뉴런, 넘으면 오류만 나고 과금 없음):
+    - `@cf/deepgram/aura-1`은 1k자당 1,363.64뉴런이라 하루 약 7,300자다.
+    - `aura-2-en`은 1k자당 2,727.27뉴런이라 하루 약 3,600자다.
+    - `@cf/myshell-ai/melotts`는 2026-11-20 deprecation 예정이라 제외했다.
+    - 쓰려면 Pages Functions + AI 바인딩 + 생성 음성 캐시가 필요하다.
+  - Google Cloud TTS: Chirp 3 HD와 Neural2는 월 100만 자, WaveNet은 월 400만 자 무료다. 결제 계정(카드)과 서버 쪽 키가 필요하고, 넘으면 과금 위험이 있다.
+  - Kokoro-82M(Apache-2.0):
+    - kokoro-js로 브라우저에서 돌릴 수 있지만 모델 다운로드가 수십~수백 MB라 휴대폰에 부담이 크다.
+    - 대신 빌드 때 미리 MP3를 만들어 Pages 정적 파일로 두면 무료이고 무제한이다. 정적 운영은 내장 레슨만 쓰기 때문에 실제 운영 문장을 모두 덮을 수 있다.
+  - edge-tts(Edge 읽기 서비스 비공식 사용)는 약관이 불분명해서 제외했다.
+- 남은 리스크:
+  - Google US English는 Chrome 계열에서만 있고 온라인 음성이다(오프라인에서는 다른 음성으로 바뀐다). Edge 사용자는 Natural 음성이 계속 쓰인다.
+  - 외부 TTS 연동은 구조·배포가 바뀌는 Large 작업이라 사용자 결정을 기다린다.
+  - 커밋·배포는 하지 않았다.
+
+## 2026-11-21 — Medium: 확인 단계에 "내가 적은 문장" 비교 패널
+
+- 목표: 확인 단계에서 듣기 때 적은 문장을 함께 보여 준다. 틀린 단어·빠진 자리를 강조하고 왜 헷갈렸는지 비교할 수 있게 한다(사용자 요청).
+- 수행(app.js, styles.css):
+  - `gradeDictationText`: 틀린 op마다 `op.tag`(기존 태그와 같은 이름)를 남긴다.
+  - 정렬 갈림길(LCS 점수가 같은 경우)에서는 철자가 비슷한 단어끼리 짝짓게 했다(`similar`). 예: "a sugars"가 예전에는 a→sugar 교체 + sugars 추가였는데, 이제 a 추가 + sugars→sugar(-s)다. 받아쓰기 도구에도 같이 적용된다.
+  - `sessionTypedCompareMarkup`(확인 단계, 다시 듣기 칩 아래)를 추가했다.
+    - 적은 원문 단어를 그대로 보여 주고, 틀린 단어는 빨간 배경 + 취소선, 빠진 자리는 점선 빈칸으로 표시한다.
+    - 아래 목록(최대 6개)에는 "then → them", "빠짐 → with", "a 추가"와 `DICTATION_REASON_TEXT`의 이유 문장을 보여 준다.
+    - "▶ 앞뒤로"(`data-act=say`)는 정답 문장에서 앞뒤 한 단어씩 붙인 구간을 0.7 속도로 읽는다.
+    - 자막을 엿봤거나 입력이 없거나 모두 맞으면 패널을 숨긴다.
+  - session-flow 설정 시트 검사: 안내 문구 유무를 "기본 목소리가 없을 때만 안내"로 바꿨다. 직전 작업에서 기본 목소리를 Google US English로 바꿨고, 헤드리스 Chrome에 그 음성이 있어서 안내가 사라진 게 맞는 동작이다.
+- 시도와 실패:
+  - 첫 정렬에서 "a sugars"가 어색하게 짝지어져 갈림길 규칙을 추가했다.
+  - 모바일에서 "빠짐 → 500,000"이 세 줄로 갈라졌다(grid 자식 문제). `.cmp-pair` 문단으로 감싸 고쳤다.
+  - 테스트 스크립트를 셸로 넘길 때 백슬래시가 사라져서 Write 도구로 다시 썼다.
+- 검증:
+  - 정렬 사례 5개: 사용자 예문 "make then white chemicals"는 [then✗] white [__], 행은 then→them, 빠짐→with다. 축약형(I'm·They're)과 모두 맞은 경우(패널 없음)도 확인했다.
+  - 실제 흐름(1280, 390 터치): 패널과 행 2개가 나오고, ▶ 앞뒤로가 'than 500,000 students'를 읽는다. 예외 0이다.
+  - `dictation-flow.mjs` 8/8, `smoke.mjs` 4/4 통과했다.
+  - `session-flow.mjs`: FAIL 21건이다. 직전 기록의 기존 FAIL 목록(실데이터 의존)과 같다. 설정 시트 항목은 다시 통과한다.
+- 남은 리스크:
+  - 단어가 쪼개지거나 붙은 경우("in to"/"into")는 교체 + 추가로 나뉘어 보인다.
+  - 커밋·배포는 하지 않았다(사전·소리 묶음·기본 목소리 변경과 함께 대기 중).
+
+## 2026-11-21 — Small: 응답 언어 규칙 강화 + 자연 TTS(A안) 비교 테스트 페이지
+
+- 응답 언어:
+  - 최종 보고 두 번이 영어로 나가 사용자가 지적했다.
+  - 전역 `~/.claude/CLAUDE.md`의 응답 언어 항목을 "결과를 절대로 영어로 쓰지 않는다" 절대 규칙으로 강화했다. 표·목업 문구 포함, 도구 결과가 영어여도 한국어, 보내기 전 확인을 넣었다.
+  - 두 보고를 한국어로 다시 정리해 전달했다.
+- 목표: A안(Kokoro로 미리 만든 음성)을 앱에 넣기 전에 비교 테스트 페이지로 먼저 들어 보고 목소리를 고르게 한다.
+- 수행(모두 세션 scratchpad, 저장소 변경 없음):
+  - `kokoro-js@1.2.1`을 설치하고 `onnx-community/Kokoro-82M-v1.0-ONNX`(fp32, CPU)로 생성했다.
+    - 대상 문장 4개(I'm on my way. / I'm trying to cut back on sugar. / It is not necessary to make them white with chemicals. / More than 500,000 students ...).
+    - 목소리 4종: af_heart, af_bella, am_michael, bf_emma. 총 16개다.
+  - 성능: 첫 실행 모델 내려받기·로드 31초, 이후 로드 0.6초. 문장 하나 생성에 0.2~1.1초다.
+  - ffmpeg(winget Gyan.FFmpeg 9.0.2)로 64kbps 모노 MP3로 바꿨다. 16개 합계 약 650KB, 평균 약 40KB다.
+  - 비교 페이지를 Artifact로 게시했다: https://claude.ai/artifact/Fww1X5qYwgRoM5Sy8eozmy (비공개).
+    - 문장마다 지금 음성(브라우저 TTS, Google US English 우선)과 Kokoro 4종 재생 버튼이 있다.
+    - 0.8/0.9/1.0 속도(MP3는 preservesPitch playbackRate)를 고를 수 있다.
+    - 목소리를 고르면 "선택 문구 복사"로 채팅에 보낼 문구를 만든다.
+- 실패와 복구: 첫 생성에서 `audio.save()`가 비동기라 직후 `statSync`가 ENOENT로 실패했다. `fs.writeFileSync(file, Buffer.from(audio.toWav()))`로 바꿔 해결했다.
+- 남은 리스크:
+  - 사용자 선택을 기다린다.
+  - 전체 적용 시 크기를 다시 추정했다. 문장 약 116개 + 덩어리·묶음까지 한 목소리 기준 약 5~8MB다(이전 추정 3~5MB보다 크다).
+  - 앱 코드·배포는 아직 손대지 않았다.
+
+## 2026-11-21 — Large: 기본 목소리를 Kokoro Heart(미리 만든 음성)로 고정
+
+- 목표: 사용자가 비교 페이지에서 Kokoro Heart(af_heart)를 골랐다. 앱 전체 기본 목소리로 하고, 설정이나 이후 작업으로 바뀌지 않게 고정한다.
+- 수행:
+  - `tools/tts/collect-texts.mjs`: 헤드리스 Chrome에서 내장 데이터를 훑어 읽어 줄 텍스트를 모은다. 데이터는 ECHO_NEWS_LESSONS, newsLevelSeeds, localPacks, LOCAL_DAILY_PACK_SEEDS, dailyBackDataPools다.
+    - 종류: 문장 228, 덩어리 216, 예문 273, 끊어 읽기 묶음 414, 단어 616, 미리 듣기 1. 총 1,748개를 `tools/tts/texts.json`에 쓴다.
+    - 앞뒤 구간(3단어 창) 2,574개는 약 25MB가 늘어나서 제외했다. 확인 단계 "▶ 앞뒤로"는 "▶ 묶음 듣기"로 바꿨다. 그 단어가 속한 끊어 읽기 묶음(`soundGroupForToken`)을 재생한다.
+  - `tools/tts/generate-kokoro.mjs`: kokoro-js 1.2.1, Kokoro-82M-v1.0-ONNX fp32, CPU로 생성한다.
+    - 출력은 ffmpeg 48kbps 모노 MP3 → `audio/tts/af_heart/<sha1 12자>.mp3` + `manifest.json`(열쇠 → 해시)이다.
+    - 있는 파일은 건너뛰고 안 쓰는 파일은 지운다.
+    - 결과: 1,748개, 19.8MB, 469초.
+  - app.js:
+    - `ttsKey()`(소문자·문장부호 제거)와 매니페스트 지연 로드를 추가했다.
+    - `speak()`는 미리 만든 파일을 `<audio>`로 재생한다. playbackRate는 앱 속도를 그대로 쓰되 최소 0.65이고 preservesPitch다.
+    - 목록에 없거나 재생에 실패하면 `speakWithBrowser()`(기존 브라우저 음성)로 넘어간다.
+    - `stopSpeech()`는 두 소리를 다 멈춘다. 쉐도잉 정지에도 쓴다.
+    - `speakSequence()`(받아쓰기 놓친 단어를 단어별 파일로 차례 재생)를 추가했다.
+  - 설정: "Kokoro Heart · 미국 영어 (기본, 고정)"과 안내를 보여 준다. 기존 목소리 선택은 "예비 목소리 · 미리 만든 음성이 없을 때"로 바꿨다(index.html).
+  - service-worker.js: `/audio/tts/` 파일은 별도 캐시(`echo-tts-af_heart-v1`, 배포 때 지우지 않음)에 캐시 우선으로 둔다. manifest는 네트워크 우선이다.
+  - build-pages.ps1: `audio/tts/af_heart`를 배포 폴더로 복사한다. manifest가 없으면 실패한다.
+  - AGENTS.md에 "3. 읽어 주는 목소리는 Kokoro Heart로 고정" 규칙과 다시 만드는 절차를 추가했다.
+  - 테스트:
+    - `tools/qa/tts-flow.mjs`를 새로 만들었다. 매니페스트, 파일 재생, 속도, 목록 밖 대체, 재생 실패 대체, 순차 재생, 설정 표시, 미리 듣기, 예외를 검사한다.
+    - session-flow의 설정 시트 검사를 고정 목소리 표시 확인으로 바꿨다.
+- 실패와 복구:
+  - 생성 스크립트 첫 실행이 Windows 절대 경로 동적 import로 ERR_UNSUPPORTED_ESM_URL_SCHEME가 났다. `pathToFileURL`로 고쳤다.
+  - tts-flow 390 실행에서 로컬 서버가 실시간 뉴스를 받아와 현재 문장이 내장 문장이 아니었고 3건이 실패했다. 검사 문장을 내장 문장 "That works for me."로 고정해 22/22가 됐다.
+  - 서비스워커에 처음 영어 주석을 달았다가 한국어로 고쳤다.
+  - 검증 명령에 섞인 `cat > /dev/null`이 입력을 기다리며 멈춰서 TaskStop으로 중단하고 다시 실행했다.
+- 검증:
+  - `tts-flow.mjs` 22/22, `smoke.mjs` 4/4, `dictation-flow.mjs` 8/8 통과했다.
+  - `review-flow.mjs` 68/73: 실패 5건은 변경 전 코드(git stash)에서도 같다(meaning 저장, guest 복습 끝 화면).
+  - `session-flow.mjs`: FAIL 21건이다. 이전과 같은 목록(실데이터 의존)이다.
+  - `build-pages.ps1`가 pages-dist에 음성 1,749개 파일을 복사했다. ffprobe로 24kHz 모노임을 확인했다.
+  - "묶음 듣기" 예: them·white·with 모두 "make them white with chemicals"(음성 있음)다.
+- 남은 리스크:
+  - 서버에서 받아오는 새 기사, 드래그한 표현, 앞뒤 구간은 브라우저 예비 목소리로 읽는다.
+  - 저장소에 MP3 약 20MB가 추가된다(아직 커밋하지 않음).
+  - 헤드리스 검사는 실제 소리를 듣지 않는다. 실기기 청취 확인이 필요하다.
+  - 캐시 버전(index.html·service-worker.js)을 올리지 않았고 배포하지 않았다.
+  - 생성 도구(kokoro-js)는 scratchpad에 설치되어 있다. 다시 만들 때는 `npm i kokoro-js@1.2.1`이 필요하다.

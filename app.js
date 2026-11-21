@@ -502,7 +502,8 @@ const BUNDLED_ARTICLE_BASE = "bundled:biodegradable-tampons";
 const BUNDLED_ARTICLE_TITLE = "Starter English · Biodegradable alternatives";
 const BUNDLED_ARTICLE_CATEGORY = "science";
 const ECHO_LESSON_LABEL = "Echo 자체 제작 레슨";
-const DEFAULT_TTS_VOICE_NAME = "Samantha";
+// 기본 목소리 우선순위: Chrome의 Google US English → Apple 기기의 Samantha. 둘 다 없으면 점수가 가장 높은 영어 음성.
+const DEFAULT_TTS_VOICE_NAMES = [/^google us english$/i, /^samantha(?:\s|$)/i];
 const DEFAULT_TTS_LANG = "en-US";
 
 const $ = (selector) => document.querySelector(selector);
@@ -942,101 +943,368 @@ const LOCAL_PARTS_OF_SPEECH = { biodegradable: "형용사", products: "명사", 
 Object.entries(LOCAL_PARTS_OF_SPEECH).forEach(([word, partOfSpeech]) => { if (LOCAL_DICTIONARY[word]) LOCAL_DICTIONARY[word].partOfSpeech = partOfSpeech; });
 function partOfSpeechLabel(value) { const labels = { noun: "명사", verb: "동사", adjective: "형용사", adverb: "부사", pronoun: "대명사", preposition: "전치사", conjunction: "접속사", interjection: "감탄사", determiner: "한정사" }; return labels[String(value || "").toLowerCase()] || value || ""; }
 
-async function fetchDictionaryDefinition(word) {
-  const sources = [
-    async () => {
-      const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`, { cache: "force-cache" });
-      if (!response.ok) throw new Error("dictionaryapi unavailable");
-      const entries = await response.json();
-      const entry = entries[0] || {};
-      return {
-        phonetic: entry.phonetic || entry.phonetics?.find((item) => item.text)?.text || "발음 표기 없음",
-        meaning: entry.meanings?.flatMap((item) => item.definitions || []).find((item) => item.definition)?.definition,
-        partOfSpeech: partOfSpeechLabel(entry.meanings?.find((item) => item.partOfSpeech)?.partOfSpeech)
-      };
-    },
-    async () => {
-      const response = await fetch(`https://api.datamuse.com/words?sp=${encodeURIComponent(word)}&md=d&max=1`, { cache: "force-cache" });
-      if (!response.ok) throw new Error("datamuse unavailable");
-      const entry = (await response.json())[0];
-      const rawDefinition = entry?.defs?.[0] || "";
-      const part = rawDefinition.match(/^([a-z]+)\s+/i)?.[1] || "";
-      const definition = rawDefinition.replace(/^[a-z]\s+/i, "");
-      if (!definition) throw new Error("definition unavailable");
-      return { phonetic: "발음 표기 없음", meaning: definition, partOfSpeech: partOfSpeechLabel(part) };
-    }
-  ];
-  for (const source of sources) {
-    try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 3500);
-      const result = await Promise.race([source(), new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 3500))]);
-      clearTimeout(timeout);
-      if (result?.meaning) return result;
-    } catch {}
-  }
-  throw new Error("all dictionary sources unavailable");
+// 자주 나오는 단어는 온라인 사전이 엉뚱한 뜻(약어·고어)을 먼저 주기 쉬워서, 한국어 뜻을 직접 넣어 둔다.
+const CORE_KOREAN_WORDS = `
+a|관사|하나의, 어떤
+an|관사|하나의, 어떤
+the|관사|그 (이미 아는 것을 가리킴)
+i|대명사|나
+me|대명사|나를, 나에게
+my|한정사|나의
+mine|대명사|나의 것
+you|대명사|너, 당신; 너를
+your|한정사|너의, 당신의
+he|대명사|그
+him|대명사|그를, 그에게
+his|한정사|그의
+she|대명사|그녀
+her|대명사|그녀를; 그녀의
+it|대명사|그것
+its|한정사|그것의
+we|대명사|우리
+us|대명사|우리를, 우리에게
+our|한정사|우리의
+they|대명사|그들, 그것들
+them|대명사|그들을, 그것들을
+their|한정사|그들의
+that|한정사·대명사|그, 저; 그것 / ~라는 것
+these|한정사·대명사|이것들, 이
+those|한정사·대명사|저것들, 그
+what|대명사|무엇, 어떤 것
+which|대명사|어느 것, 어떤
+who|대명사|누구; ~하는 사람
+whom|대명사|누구를
+whose|한정사|누구의
+where|부사|어디에, 어디서
+when|부사·접속사|언제; ~할 때
+why|부사|왜
+how|부사|어떻게, 얼마나
+here|부사|여기에
+there|부사|거기에; (there is) ~이 있다
+is|동사|~이다, 있다 (be의 3인칭 단수)
+am|동사|~이다, 있다 (be의 1인칭)
+are|동사|~이다, 있다 (be의 복수)
+was|동사|~이었다, 있었다
+were|동사|~이었다, 있었다
+be|동사|~이다, 있다, 되다
+been|동사|be의 과거분사
+being|동사|be의 -ing형; 존재
+do|동사|하다; (의문·부정문 조동사)
+does|동사|하다 (do의 3인칭 단수)
+did|동사|했다 (do의 과거)
+done|동사|끝난; do의 과거분사
+have|동사|가지다; (완료) ~했다
+has|동사|가지다 (have의 3인칭 단수)
+had|동사|가졌다; (과거완료) ~했었다
+will|조동사|~할 것이다
+would|조동사|~할 텐데, ~하곤 했다
+can|조동사|~할 수 있다
+could|조동사|~할 수 있었다; ~해도 될까요
+should|조동사|~해야 한다, ~하는 게 좋다
+must|조동사|~해야 한다; ~임에 틀림없다
+may|조동사|~해도 된다; ~일지도 모른다
+might|조동사|~일지도 모른다
+shall|조동사|~할까요; ~할 것이다
+to|전치사|~로, ~에게; ~하기 위해 (부정사 표지)
+for|전치사|~을 위해, ~에게; ~ 동안
+of|전치사|~의, ~ 중에서
+in|전치사|~ 안에, ~에 (장소·시간)
+on|전치사|~ 위에; ~에 (날짜·요일)
+at|전치사|~에서, ~에 (지점·시각)
+by|전치사|~에 의해; ~ 옆에; ~까지
+with|전치사|~와 함께; ~을 가지고
+without|전치사|~ 없이
+from|전치사|~로부터, ~에서
+about|전치사|~에 대해; 약, 대략
+into|전치사|~ 안으로
+onto|전치사|~ 위로
+over|전치사|~ 위에; ~을 넘어; 끝난
+under|전치사|~ 아래에
+after|전치사|~ 후에
+before|전치사|~ 전에
+during|전치사|~ 동안
+until|전치사|~까지
+since|전치사·접속사|~ 이후로; ~ 때문에
+through|전치사|~을 통해, ~을 지나서
+between|전치사|~ 사이에
+around|전치사|~ 주위에; 대략
+against|전치사|~에 반대하여; ~에 기대어
+like|전치사·동사|~처럼; 좋아하다
+than|접속사|~보다
+and|접속사|그리고, ~와
+but|접속사|하지만, 그러나
+or|접속사|또는, 아니면
+so|부사·접속사|그래서; 아주, 정말
+because|접속사|~ 때문에
+if|접속사|만약 ~라면; ~인지
+though|접속사|~이지만
+although|접속사|비록 ~이지만
+while|접속사|~하는 동안; 반면에
+as|전치사·접속사|~로서; ~처럼; ~할 때
+not|부사|~ 아니다, ~ 않다
+no|한정사|아니요; 어떤 ~도 없는
+yes|감탄사|네, 응
+just|부사|그냥, 딱; 방금
+also|부사|또한, ~도
+too|부사|너무; ~도
+very|부사|매우, 아주
+really|부사|정말, 진짜
+still|부사|아직도, 여전히
+already|부사|이미, 벌써
+yet|부사|아직; 벌써
+again|부사|다시, 또
+always|부사|항상
+never|부사|결코 ~ 않다, 한 번도 ~ 않다
+often|부사|자주
+sometimes|부사|가끔
+usually|부사|보통, 대개
+now|부사|지금
+then|부사|그때; 그러면, 그다음에
+today|부사·명사|오늘
+tomorrow|부사·명사|내일
+yesterday|부사·명사|어제
+tonight|부사·명사|오늘 밤
+soon|부사|곧
+later|부사|나중에
+maybe|부사|아마, 어쩌면
+probably|부사|아마도
+actually|부사|사실은, 실제로
+only|부사|오직, ~만
+even|부사|~조차, 심지어
+more|부사·한정사|더, 더 많은
+most|부사·한정사|가장; 대부분의
+much|부사·한정사|많이; 많은 (셀 수 없는 것)
+many|한정사|많은 (셀 수 있는 것)
+some|한정사|약간의, 어떤
+any|한정사|어떤 ~라도; (부정·의문) 조금도
+all|한정사|모든, 전부
+every|한정사|모든, ~마다
+each|한정사|각각의
+other|한정사|다른
+another|한정사|또 하나의, 다른
+one|수사·대명사|하나; (앞에 나온 것) ~것
+something|대명사|무언가
+anything|대명사|무엇이든; (부정·의문) 아무것도
+nothing|대명사|아무것도 ~ 않다
+everything|대명사|모든 것
+someone|대명사|누군가
+anyone|대명사|누구든; (부정·의문) 아무도
+everyone|대명사|모든 사람
+up|부사|위로; 완전히 (동사 뒤에서 마무리 의미)
+down|부사|아래로
+out|부사|밖으로
+off|부사|떨어져, 꺼져
+back|부사|뒤로, 다시 돌아가
+away|부사|멀리, 떨어져
+get|동사|얻다; ~하게 되다; 도착하다
+got|동사|get의 과거·과거분사
+go|동사|가다
+going|동사|가는 중; (be going to) ~할 예정이다
+went|동사|갔다 (go의 과거)
+gone|동사|가 버린; go의 과거분사
+come|동사|오다
+came|동사|왔다 (come의 과거)
+make|동사|만들다; ~하게 하다
+made|동사|만들었다; make의 과거분사
+take|동사|가지고 가다; (시간이) 걸리다; 타다
+took|동사|take의 과거
+give|동사|주다
+gave|동사|주었다 (give의 과거)
+know|동사|알다
+knew|동사|알았다 (know의 과거)
+think|동사|생각하다
+thought|동사·명사|생각했다; 생각
+see|동사|보다; 알다
+saw|동사|보았다 (see의 과거)
+look|동사|보다; ~해 보이다
+want|동사|원하다
+need|동사|필요하다
+let|동사|~하게 하다, 허락하다
+say|동사|말하다
+said|동사|말했다 (say의 과거)
+tell|동사|말해 주다, 알려 주다
+told|동사|말해 주었다 (tell의 과거)
+ask|동사|묻다; 부탁하다
+work|동사·명사|일하다; (계획이) 효과가 있다; 일
+works|동사|효과가 있다, 잘 되다; 일하다
+worked|동사|일했다; 효과가 있었다
+working|동사|일하는 중; 작동하는
+feel|동사|느끼다
+try|동사|해 보다, 노력하다
+use|동사|사용하다
+find|동사|찾다; ~라고 생각하다
+keep|동사|계속 ~하다; 유지하다
+put|동사|놓다, 두다
+call|동사|전화하다; 부르다
+help|동사|돕다
+mean|동사|의미하다
+sure|형용사|확실한; (대답) 물론이죠
+okay|형용사·감탄사|괜찮은; 좋아요
+ok|형용사·감탄사|괜찮은; 좋아요
+good|형용사|좋은
+great|형용사|아주 좋은, 훌륭한
+fine|형용사|괜찮은, 좋은
+right|형용사|옳은; 오른쪽의; (부사) 바로
+new|형용사|새로운
+old|형용사|오래된; 나이 든
+big|형용사|큰
+little|형용사|작은; 조금
+last|형용사|마지막의; 지난
+next|형용사|다음의
+same|형용사|같은
+different|형용사|다른
+first|형용사|첫 번째의; 먼저
+own|형용사|자신의
+thing|명사|것, 일
+things|명사|것들, 일들
+time|명사|시간; ~번
+day|명사|날, 하루
+way|명사|방법; 길
+people|명사|사람들
+lot|명사|(a lot) 많이, 많은
+please|부사|부디, ~해 주세요
+thanks|감탄사|고마워요
+thank|동사|감사하다
+sorry|형용사|미안한; 유감스러운
+`;
+const KOREAN_CORE_DICTIONARY = Object.fromEntries(CORE_KOREAN_WORDS.trim().split("\n").map((line) => {
+  const [word, partOfSpeech, meaning] = line.split("|");
+  return [word, { meaning, partOfSpeech, kind: "word" }];
+}));
+
+const DICTIONARY_CACHE_KEY = "echoDictionaryCache:v2";
+function readDictionaryCache() {
+  try { return JSON.parse(localStorage.getItem(DICTIONARY_CACHE_KEY) || "{}") || {}; } catch { return {}; }
+}
+function writeDictionaryCache(word, entry) {
+  try {
+    const cache = readDictionaryCache();
+    cache[word] = { ...entry, cachedAt: Date.now() };
+    const words = Object.keys(cache);
+    if (words.length > 400) words.sort((a, b) => cache[a].cachedAt - cache[b].cachedAt).slice(0, words.length - 400).forEach((key) => delete cache[key]);
+    localStorage.setItem(DICTIONARY_CACHE_KEY, JSON.stringify(cache));
+  } catch {}
 }
 
-async function openDictionary(word, { phrase = false } = {}) {
+// 학습자에게 쓸모없는 뜻(약어, 고어, 철자 변형, 고유명사)을 걸러낸다.
+const USELESS_DEFINITION = /^(initialism|abbreviation|acronym|clipping|alternative (form|spelling|letter-case)|obsolete|archaic|dated|rare|nonstandard|eye dialect|misspelling|pronunciation spelling|the name of the letter|the (\w+ )?letter)\b|\b(obsolete|archaic|dialectal)\)/i;
+
+function pickUsefulDefinition(entries, word) {
+  const candidates = [];
+  (Array.isArray(entries) ? entries : []).forEach((entry) => {
+    if (entry.word && entry.word !== word && entry.word.toLowerCase() === word && /[A-Z]/.test(entry.word)) return; // FOR, Me 같은 약어·고유명사 표제어
+    (entry.meanings || []).forEach((meaning) => {
+      const definitions = (meaning.definitions || []).map((item) => String(item.definition || "").trim()).filter((text) => text && !USELESS_DEFINITION.test(text));
+      if (!definitions.length) return;
+      candidates.push({ partOfSpeech: String(meaning.partOfSpeech || "").toLowerCase(), definitions });
+    });
+  });
+  if (!candidates.length) return null;
+  // Wiktionary는 흔한 뜻을 먼저 싣는다. 걸러낸 뒤 첫 품사의 첫 뜻 하나만 쓴다.
+  const picked = candidates.slice(0, 1);
+  const shorten = (text) => text.length > 120 ? `${text.slice(0, 117).trim()}…` : text;
+  const phonetic = (entries || []).map((entry) => entry.phonetic || entry.phonetics?.find((item) => item.text)?.text).find(Boolean) || "";
+  return {
+    phonetic,
+    partOfSpeech: partOfSpeechLabel(picked[0].partOfSpeech),
+    meaning: shorten(picked[0].definitions[0])
+  };
+}
+
+function withTimeout(promise, ms = 3500) {
+  return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))]);
+}
+
+async function fetchEnglishDefinition(word) {
+  try {
+    const response = await withTimeout(fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`, { cache: "force-cache" }));
+    if (!response.ok) return null;
+    return pickUsefulDefinition(await response.json(), word);
+  } catch {
+    return null;
+  }
+}
+
+// 단어 하나의 뜻: 내장 한국어 사전 → 이 기기 캐시 → 온라인 영어 사전(쓸모없는 뜻은 걸러냄) 순서.
+async function lookupWord(word) {
+  const local = LOCAL_DICTIONARY[word] || KOREAN_CORE_DICTIONARY[word];
+  if (local) return { ...local, source: "local" };
+  const cached = readDictionaryCache()[word];
+  if (cached?.meaning) return { ...cached, source: "cache" };
+  const english = await fetchEnglishDefinition(word);
+  if (!english) return null;
+  const entry = { ...english, kind: "word" };
+  writeDictionaryCache(word, entry);
+  return { ...entry, source: "online" };
+}
+
+function dictionaryContextMarkup(context) {
+  return context?.meaning ? `<span class="dictionary-context"><em>이 문장에서</em> ${escapeHtml(context.phrase)} = ${escapeHtml(context.meaning)}</span>` : "";
+}
+
+function renderDictionaryMeaning(entry, context = null) {
+  const box = $("#dictionaryDefinition");
+  box.innerHTML = dictionaryContextMarkup(context) + `<strong class="dictionary-meaning${/[가-힣]/.test(entry.meaning) ? "" : " is-english"}">${escapeHtml(entry.meaning)}</strong>${entry.definition ? `<span class="dictionary-english">${escapeHtml(entry.definition)}</span>` : ""}`;
+  const pronunciation = $("#dictionaryPronunciation");
+  pronunciation.textContent = entry.phonetic || "";
+  pronunciation.hidden = !entry.phonetic;
+  $("#dictionaryPartOfSpeech").textContent = entry.partOfSpeech || "";
+}
+
+let dictionaryRequestId = 0;
+async function openDictionary(word, { phrase = false, context = null } = {}) {
   const dialog = $("#dictionaryDialog");
   if (!dialog || !word) return;
-  const normalized = cleanToken(word);
+  const normalized = phrase ? word.trim().toLowerCase().split(/\s+/).map(cleanToken).filter(Boolean).join(" ") : cleanToken(word);
   if (!normalized) return;
-  const localEntry = LOCAL_DICTIONARY[normalized];
-  const isKnownPhrase = phrase && localEntry?.kind === "phrase";
-  activeDictionaryEntry = { word: normalized, kind: isKnownPhrase ? "phrase" : phrase ? "selection" : "word" };
+  const requestId = ++dictionaryRequestId;
+  const isCurrent = () => requestId === dictionaryRequestId && dialog.open;
+  const localPhrase = LOCAL_DICTIONARY[normalized];
+  const isKnownPhrase = phrase && localPhrase?.kind === "phrase";
+  const isSelection = phrase && !isKnownPhrase && normalized.includes(" ");
+  activeDictionaryEntry = { word: normalized, kind: isKnownPhrase ? "phrase" : isSelection ? "selection" : "word" };
   $("#dictionaryWord").textContent = normalized;
-  $("#dictionaryPartOfSpeech").textContent = localEntry?.partOfSpeech || (phrase ? "표현" : "품사 확인 중");
-  $("#dictionaryPronunciation").textContent = "발음과 뜻을 불러오는 중…";
-  $("#dictionaryDefinition").textContent = "잠시만 기다려 주세요.";
-  $("#saveWordButton").textContent = activeDictionaryEntry.kind === "phrase" ? "숙어로 저장" : activeDictionaryEntry.kind === "selection" ? "단어 묶음 저장" : "모르는 단어로 저장";
-  $("#dictionaryStatus").textContent = activeDictionaryEntry.kind === "phrase"
-    ? "드래그한 표현은 단어 경계까지 자동 보정했어요."
-    : "Free Dictionary API · Wiktionary 기반";
-  dialog.showModal();
+  $("#dictionaryPartOfSpeech").textContent = "";
+  $("#dictionaryPronunciation").textContent = "";
+  $("#dictionaryPronunciation").hidden = true;
+  $("#dictionaryDefinition").textContent = "뜻을 찾는 중…";
+  $("#dictionaryBreakdown").innerHTML = "";
   $("#dictionaryBreakdown").hidden = true;
-  if (localEntry) {
-    activeDictionaryEntry = { ...activeDictionaryEntry, ...localEntry };
-    $("#dictionaryPartOfSpeech").textContent = localEntry.partOfSpeech || (phrase ? "숙어" : "");
-    $("#dictionaryPronunciation").textContent = localEntry.phonetic;
-    $("#dictionaryDefinition").textContent = localEntry.meaning;
-    $("#dictionaryStatus").textContent = "내장 사전 · 오프라인에서도 확인 가능";
+  $("#dictionaryStatus").textContent = "";
+  $("#saveWordButton").textContent = loadVocabulary()[normalized] ? "저장됨 · 복습 대기 중" : activeDictionaryEntry.kind === "phrase" ? "숙어로 저장" : activeDictionaryEntry.kind === "selection" ? "단어 묶음 저장" : "모르는 단어로 저장";
+  if (!dialog.open) dialog.showModal();
+
+  if (isKnownPhrase) {
+    activeDictionaryEntry = { ...activeDictionaryEntry, ...localPhrase };
+    renderDictionaryMeaning({ ...localPhrase, partOfSpeech: "숙어" });
     return;
   }
-  if (activeDictionaryEntry.kind === "selection") {
-    const parts = normalized.split(/\s+/).filter(Boolean);
-    $("#dictionaryPronunciation").textContent = "일반 단어 묶음 · 단어별 뜻 확인";
-    $("#dictionaryDefinition").textContent = "등록된 숙어가 아니어서 선택한 범위를 단어별로 나눠 보여드려요.";
-    $("#dictionaryBreakdown").innerHTML = parts.map((part) => ({ word: part, entry: LOCAL_DICTIONARY[part] })).map(({ word, entry }) => `<span><strong>${escapeHtml(word)}</strong><small>${escapeHtml(entry?.partOfSpeech ? `${entry.partOfSpeech} · ` : "")}${escapeHtml(entry?.meaning || "개별 단어 뜻은 온라인 사전에서 확인")}</small></span>`).join("");
-    $("#dictionaryBreakdown").hidden = false;
-    $("#dictionaryStatus").textContent = "숙어로 확인되지 않아 단어별 의미를 표시했어요.";
-    activeDictionaryEntry = { ...activeDictionaryEntry, meaning: parts.map((part) => LOCAL_DICTIONARY[part]?.meaning || part).join(" + ") };
+
+  if (isSelection) {
+    const parts = [...new Set(normalized.split(" "))];
+    const results = await Promise.all(parts.map(async (part) => ({ word: part, entry: await lookupWord(part) })));
+    if (!isCurrent()) return;
+    const found = results.filter((item) => item.entry?.meaning);
+    $("#dictionaryPartOfSpeech").textContent = "단어 묶음";
+    $("#dictionaryDefinition").textContent = found.length ? "등록된 숙어가 아니라서 단어별 뜻을 보여드려요." : "단어별 뜻을 지금 불러오지 못했어요. 저장해 두면 문장과 함께 복습할 수 있어요.";
+    $("#dictionaryBreakdown").innerHTML = found.map(({ word: part, entry }) => `<span><strong>${escapeHtml(part)}</strong><small>${escapeHtml(entry.partOfSpeech ? `${entry.partOfSpeech} · ` : "")}${escapeHtml(entry.meaning)}</small></span>`).join("");
+    $("#dictionaryBreakdown").hidden = !found.length;
+    activeDictionaryEntry = { ...activeDictionaryEntry, meaning: found.map(({ entry }) => entry.meaning.split(/[,;]/)[0].trim()).join(" + ") };
     return;
   }
-  try {
-    const { phonetic, meaning, partOfSpeech } = await fetchDictionaryDefinition(normalized);
-    activeDictionaryEntry = { ...activeDictionaryEntry, phonetic, meaning, partOfSpeech };
-    $("#dictionaryPronunciation").textContent = phonetic;
-    $("#dictionaryDefinition").textContent = meaning;
-    $("#dictionaryPartOfSpeech").textContent = activeDictionaryEntry.partOfSpeech || "";
-    if (loadVocabulary()[normalized]) $("#saveWordButton").textContent = "저장됨 · 복습 대기 중";
-  } catch {
-    $("#dictionaryPronunciation").textContent = phrase ? "표현 발음 · 브라우저 음성 사용 가능" : "오프라인 사전 안내";
-    $("#dictionaryDefinition").textContent = phrase ? "선택한 여러 단어를 하나의 표현으로 저장했어요. 문장 속 의미를 기준으로 복습해 보세요." : "이 단어의 뜻을 지금 표시하지 못했지만, 저장 후 발음 듣기와 복습은 계속할 수 있어요.";
-    const fallback = LOCAL_DICTIONARY[normalized];
-    if (fallback) {
-      activeDictionaryEntry = { ...activeDictionaryEntry, ...fallback };
-      $("#dictionaryPronunciation").textContent = fallback.phonetic;
-      $("#dictionaryDefinition").textContent = fallback.meaning;
-      $("#dictionaryPartOfSpeech").textContent = fallback.partOfSpeech || "";
-      $("#dictionaryStatus").textContent = "내장 사전으로 뜻을 표시했어요.";
-    } else {
-      activeDictionaryEntry = { ...activeDictionaryEntry, meaning: phrase ? "여러 단어가 함께 쓰여 하나의 의미를 만드는 표현입니다." : "뜻을 찾지 못했어요." };
-      $("#dictionaryDefinition").textContent = activeDictionaryEntry.meaning;
-      $("#dictionaryStatus").textContent = phrase ? "표현을 저장해 두고 문맥 속 의미를 복습해 보세요." : "연결이 복구되면 뜻을 다시 불러올 수 있어요.";
-    }
+
+  const entry = await lookupWord(normalized);
+  if (!isCurrent()) return;
+  if (!entry) {
+    activeDictionaryEntry = { ...activeDictionaryEntry, meaning: "" };
+    $("#dictionaryDefinition").innerHTML = dictionaryContextMarkup(context) + `<span class="dictionary-english">단어 뜻은 지금 불러오지 못했어요. 저장해 두면 발음 듣기와 복습은 할 수 있어요.</span>`;
+    $("#dictionaryStatus").textContent = "사전에 없는 단어이거나 인터넷 연결이 끊겼어요.";
+    return;
   }
+  const { source, ...data } = entry;
+  activeDictionaryEntry = { ...activeDictionaryEntry, ...data };
+  renderDictionaryMeaning(entry, context);
+  $("#dictionaryStatus").textContent = source === "online" ? "영영 사전(Wiktionary) · 한 번 찾은 뜻은 이 기기에 저장돼요" : "";
 }
 
 function saveDictionaryWord() {
@@ -1473,7 +1741,7 @@ function bindTtsVoiceControls() {
 }
 
 function voiceScore(voice) {
-  if (isDefaultTtsVoice(voice)) return 10000;
+  if (isDefaultTtsVoice(voice)) return 10000 - defaultVoiceRank(voice) * 100;
   const name = voice.name.toLowerCase();
   const lang = voice.lang.toLowerCase();
   let score = 0;
@@ -1492,8 +1760,13 @@ function voiceScore(voice) {
   return score;
 }
 
+function defaultVoiceRank(voice) {
+  if (String(voice?.lang || "").toLowerCase().replace("_", "-") !== DEFAULT_TTS_LANG.toLowerCase()) return -1;
+  return DEFAULT_TTS_VOICE_NAMES.findIndex((pattern) => pattern.test(String(voice?.name || "").trim()));
+}
+
 function isDefaultTtsVoice(voice) {
-  return /^samantha(?:\s|$)/i.test(voice?.name || "") && voice?.lang?.toLowerCase() === DEFAULT_TTS_LANG.toLowerCase();
+  return defaultVoiceRank(voice) >= 0;
 }
 
 function isHumanVoice(voice) {
@@ -1515,8 +1788,9 @@ function preferredVoice() {
     const selected = englishVoices.find((voice) => voice.voiceURI === selectedVoiceURI);
     if (selected) return selected;
   }
-  const samantha = englishVoices.find(isDefaultTtsVoice);
-  if (samantha) return samantha;
+  // sortedEnglishVoices가 기본 목소리를 우선순위대로 맨 앞에 둔다.
+  const defaultVoice = englishVoices.find(isDefaultTtsVoice);
+  if (defaultVoice) return defaultVoice;
   return englishVoices[0] || ttsVoices[0] || null;
 }
 
@@ -1535,15 +1809,18 @@ function renderTtsVoicePanel() {
     selectedVoiceURI = "auto";
     localStorage.setItem("echoTtsVoice", "auto");
   }
-  // 실제로 쓰는 음성 한 줄만 보여 준다. 기본으로 삼는 Samantha가 없을 때만 짧은 안내를 붙인다.
+  // 기본 목소리는 Kokoro Heart로 고정이다. 아래 선택은 미리 만든 음성이 없는 문장에만 쓰는 예비 목소리다.
   const voice = preferredVoice();
-  $("#ttsVoiceName").textContent = voice ? `${voice.name.split(" - ")[0]} · ${voiceLanguageLabel(voice.lang)}` : "기본 브라우저 영어 음성";
-  const note = !voice ? "영어 음성 목록을 아직 불러오지 못했어요. 잠시 후 다시 확인해요."
-    : selectedVoiceURI !== "auto" ? "선택한 목소리를 저장했어요. 다음에도 같은 음성을 써요."
-    : isDefaultTtsVoice(voice) ? ""
-    : "기본으로 쓰는 Samantha 음성이 이 기기에 없어서 가장 가까운 영어 음성을 써요.";
-  $("#ttsVoiceNote").textContent = note;
-  $("#ttsVoiceNote").hidden = !note;
+  renderFixedVoiceName();
+  $("#ttsVoiceNote").textContent = `레슨 문장·덩어리·단어는 모두 ${TTS_VOICE_LABEL} 목소리로 읽어요. 직접 드래그한 표현처럼 미리 만든 음성이 없을 때만 예비 목소리를 써요.`;
+  $("#ttsVoiceNote").hidden = false;
+  const fallback = $("#ttsFallbackName");
+  if (fallback) fallback.textContent = voice ? `지금 예비 목소리: ${voice.name.split(" - ")[0]} · ${voiceLanguageLabel(voice.lang)}` : "영어 음성 목록을 아직 불러오지 못했어요.";
+}
+
+function renderFixedVoiceName() {
+  const name = $("#ttsVoiceName");
+  if (name) name.textContent = `${TTS_VOICE_LABEL} · 미국 영어 (기본, 고정)`;
 }
 
 function voiceLanguageLabel(lang) {
@@ -1555,17 +1832,16 @@ function refreshTtsVoices() {
   if (!("speechSynthesis" in window)) return;
   ttsVoices = window.speechSynthesis.getVoices();
   renderTtsVoicePanel();
-  const note = $("#ttsVoiceNote");
-  if (note) note.textContent = note.textContent.replace(/Google US English 5 \(Natural\)/g, "US English Samantha");
 }
 
 function setupTtsVoices() {
+  loadTtsManifest();
+  renderFixedVoiceName();
   if (!("speechSynthesis" in window)) {
-    $("#ttsVoiceName").textContent = "이 브라우저는 TTS를 지원하지 않습니다.";
-    $("#ttsVoiceNote").textContent = "Chrome 또는 Edge에서 실행하면 음성 재생이 가장 안정적입니다.";
+    // 미리 만든 음성은 그대로 재생된다. 예비 목소리만 쓸 수 없다.
+    $("#ttsVoiceNote").textContent = `레슨 문장은 ${TTS_VOICE_LABEL} 목소리로 읽어요. 이 브라우저는 음성 합성을 지원하지 않아서 미리 만든 음성이 없는 문장은 읽지 못해요.`;
     $("#ttsVoiceNote").hidden = false;
     $("#ttsVoiceSelect").disabled = true;
-    $("#ttsPreviewButton").disabled = true;
     return;
   }
   refreshTtsVoices();
@@ -1589,8 +1865,10 @@ function interactiveWords(text) {
   }).join("");
 }
 
-function interactiveSentenceMarkup(sentence, phrase) {
-  return sentenceUnits(sentence, phrase).map((unit) => unit.highlight ? `<mark>${interactiveWords(unit.text)}</mark>` : interactiveWords(unit.text)).join(" ");
+function interactiveSentenceMarkup(sentence, phrase, meaning = "") {
+  const usefulMeaning = meaning && meaning !== GENERIC_CHUNK_MEANING ? meaning : "";
+  const markOpen = usefulMeaning ? `<mark data-phrase="${escapeHtml(phrase)}" data-meaning="${escapeHtml(usefulMeaning)}">` : "<mark>";
+  return sentenceUnits(sentence, phrase).map((unit) => unit.highlight ? `${markOpen}${interactiveWords(unit.text)}</mark>` : interactiveWords(unit.text)).join(" ");
 }
 
 function cleanToken(token) {
@@ -1869,7 +2147,104 @@ function renderLevel() {
   renderLearningSession();
 }
 
-function speak(text, button, rate = speechRate) {
+// 미리 만든 음성 파일을 찾는 열쇠: 소문자, 문장부호 제거, 공백 하나. tools/tts/collect-texts.mjs와 같은 규칙이어야 한다.
+function ttsKey(text) {
+  return String(text || "").toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9'\s-]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+// ===== 기본 목소리: Kokoro Heart(af_heart)로 미리 만든 음성 — 고정 =====
+// 앱의 모든 재생은 speak()를 거친다. 미리 만든 파일이 있으면 그 파일을, 없으면(사용자가 드래그한 표현, 서버에서 받은 새 기사 등)
+// 브라우저 음성(Google US English 우선)을 쓴다. 목소리를 바꾸려면 tools/tts에서 전체를 다시 만들어야 하므로 설정에서 바꿀 수 없다.
+const TTS_VOICE_ID = "af_heart";
+const TTS_VOICE_LABEL = "Kokoro Heart";
+const TTS_AUDIO_BASE = `audio/tts/${TTS_VOICE_ID}/`;
+let ttsManifest = null;
+let ttsManifestRequest = null;
+let ttsAudio = null;
+let ttsPlayback = null;
+
+function loadTtsManifest() {
+  if (!ttsManifestRequest) {
+    ttsManifestRequest = fetch(`${TTS_AUDIO_BASE}manifest.json`, { cache: "no-cache" })
+      .then((response) => (response.ok ? response.json() : {}))
+      .catch(() => ({}))
+      .then((manifest) => { ttsManifest = manifest && typeof manifest === "object" ? manifest : {}; return ttsManifest; });
+  }
+  return ttsManifestRequest;
+}
+
+function prerenderedAudioUrl(text) {
+  const hash = ttsManifest?.[ttsKey(text)];
+  return hash ? `${TTS_AUDIO_BASE}${hash}.mp3` : "";
+}
+
+function hasPrerenderedAudio(text) {
+  return Boolean(prerenderedAudioUrl(text));
+}
+
+// 재생 중인 소리(미리 만든 음성·브라우저 음성)를 모두 멈춘다.
+function stopSpeech() {
+  try { window.speechSynthesis.cancel(); } catch { /* 지원하지 않는 브라우저 */ }
+  if (ttsAudio) {
+    try { ttsAudio.pause(); } catch { /* 이미 멈춤 */ }
+  }
+  ttsPlayback?.finish();
+}
+
+function playPrerendered(url, button, rate, text = "") {
+  return new Promise((resolve, reject) => {
+    const audio = ttsAudio || (ttsAudio = new Audio());
+    let settled = false;
+    const finish = (error) => {
+      if (settled) return;
+      settled = true;
+      audio.onended = audio.onerror = null;
+      if (ttsPlayback?.finish === finish) ttsPlayback = null;
+      button?.classList.remove("speaking");
+      if (error) reject(error); else resolve();
+    };
+    ttsPlayback = { finish };
+    audio.preservesPitch = true;
+    audio.dataset.text = text; // 지금 재생 중인 문장 (검사 스크립트가 무엇을 읽었는지 확인할 때 쓴다)
+    audio.src = url;
+    // 앱의 속도 값(0.6~1.0)을 그대로 재생 속도로 쓴다. 너무 느리면 소리가 뭉개져서 0.65배까지만 늦춘다.
+    audio.playbackRate = Math.max(0.65, Math.min(1.1, rate));
+    audio.onended = () => finish();
+    audio.onerror = () => finish(new Error("audio load failed"));
+    button?.classList.add("speaking");
+    audio.play().catch((error) => finish(error));
+  });
+}
+
+async function speak(text, button, rate = speechRate) {
+  stopSpeech();
+  if (!ttsManifest) await Promise.race([loadTtsManifest(), waitForTurn(1500)]);
+  const url = prerenderedAudioUrl(text);
+  if (url) {
+    try {
+      await playPrerendered(url, button, rate, text);
+      return;
+    } catch {
+      // 파일을 못 받으면(오프라인에서 처음 듣는 문장 등) 브라우저 음성으로 읽는다.
+    }
+  }
+  return speakWithBrowser(text, button, rate);
+}
+
+// 여러 단어를 차례로 읽는다(받아쓰기에서 놓친 단어 듣기 등). 단어마다 미리 만든 음성을 쓴다.
+async function speakSequence(items, button, rate = speechRate) {
+  const runId = ++speakSequenceRunId;
+  button?.classList.add("speaking");
+  for (const item of items) {
+    if (runId !== speakSequenceRunId) break;
+    await speak(item, null, rate);
+    if (runId === speakSequenceRunId) await waitForTurn(280);
+  }
+  button?.classList.remove("speaking");
+}
+let speakSequenceRunId = 0;
+
+function speakWithBrowser(text, button, rate = speechRate) {
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   const voice = preferredVoice();
@@ -1895,6 +2270,40 @@ function soundWords(sentence) { return sentence.replace(/[.,!?]/g, "").split(/\s
 
 const SOUND_SOFT_WORDS = new Set(["a", "an", "the", "to", "of", "for", "and", "or", "is", "are", "was", "were", "it", "this", "that", "on", "in"]);
 function soundCleanWord(word) { return word.toLowerCase().replace(/[^a-z0-9']/g, ""); }
+// 문장을 숨 쉬는 단위로 나눈다. 핵심 덩어리는 한 묶음으로 두고, 나머지는 쉼표·접속사·전치사 앞에서 끊는다.
+const SOUND_BREAK_WORDS = new Set(["and", "but", "or", "so", "because", "when", "while", "if", "that", "which", "who", "where", "after", "before", "with", "for", "from", "in", "on", "at", "about", "to", "than"]);
+function splitLongGroup(words) {
+  if (words.length <= 5) return [words];
+  const middle = words.length / 2;
+  const nearest = (indexes) => indexes.sort((x, y) => Math.abs(x - middle) - Math.abs(y - middle))[0];
+  const inRange = words.map((_, index) => index).filter((index) => index >= 2 && words.length - index >= 2);
+  // 접속사·전치사 앞이 가장 자연스럽고, 없으면 약한 단어 바로 뒤만 피해서 가운데쯤에서 끊는다.
+  // "so that", "because of"처럼 이어지는 연결어 사이는 끊지 않는다.
+  const cut = nearest(inRange.filter((index) => SOUND_BREAK_WORDS.has(soundCleanWord(words[index])) && !SOUND_BREAK_WORDS.has(soundCleanWord(words[index - 1]))))
+    ?? nearest(inRange.filter((index) => !SOUND_SOFT_WORDS.has(soundCleanWord(words[index - 1])) && !/^(a|an|the|my|your|our|their|his|her|its|this|these|those)$/i.test(soundCleanWord(words[index - 1]))));
+  return cut ? [...splitLongGroup(words.slice(0, cut)), ...splitLongGroup(words.slice(cut))] : [words];
+}
+function soundGroups(sentence, phrase) {
+  const groups = [];
+  let pending = [];
+  const flush = () => { if (pending.length) splitLongGroup(pending).forEach((words) => groups.push({ words, key: false })); pending = []; };
+  sentenceUnits(sentence, phrase).forEach((unit) => {
+    if (unit.highlight) { flush(); groups.push({ words: unit.text.split(/\s+/), key: true }); return; }
+    pending.push(unit.text);
+    if (/[,;:]$/.test(unit.text)) flush();
+  });
+  flush();
+  // "on", "to"처럼 약한 단어 하나만 남은 묶음은 옆 일반 묶음에 붙인다.
+  for (let index = groups.length - 1; index >= 0; index -= 1) {
+    const group = groups[index];
+    if (group.key || group.words.length !== 1 || !SOUND_SOFT_WORDS.has(soundCleanWord(group.words[0]))) continue;
+    const next = groups[index + 1], previous = groups[index - 1];
+    if (next && !next.key) { next.words.unshift(...group.words); groups.splice(index, 1); }
+    else if (previous && !previous.key) { previous.words.push(...group.words); groups.splice(index, 1); }
+  }
+  return groups.map((group) => ({ ...group, words: group.words.map((word) => word.replace(/[.,!?;:]+$/g, "")).filter(Boolean) })).filter((group) => group.words.length);
+}
+
 // 덩어리 단어를 ‿로 이어 쓰고 마지막(힘을 주는) 단어만 대문자로 쓴다.
 function soundNotation(phrase) {
   const parts = phrase.split(/\s+/);
@@ -1922,7 +2331,7 @@ function waitForTurn(milliseconds) { return new Promise((resolve) => setTimeout(
 function stopShadowSequence() {
   sequenceRunId += 1;
   sequenceRunning = false;
-  window.speechSynthesis.cancel();
+  stopSpeech();
   const player = $("#generatedPlayer");
   if (!player) return;
   player.classList.remove("listening", "repeating", "complete");
@@ -2254,8 +2663,12 @@ function gradeDictationText(sentence, answer) {
   const ops = [];
   let i = 0;
   let j = 0;
+  // 점수가 같은 갈림길에서는 철자가 비슷한 단어끼리 짝짓는다. ("a sugars" → a는 추가, sugars는 sugar의 -s 실수)
+  const similar = (a, b) => a !== undefined && b !== undefined && (a.replace(/s$/, "") === b.replace(/s$/, "") || (a.length >= 3 && dictationDistance(a, b) <= Math.max(1, Math.floor(a.length / 3))));
   while (i < n || j < m) {
     if (i < n && j < m && target[i] === typed[j]) { ops.push({ type: "ok", word: target[i] }); i += 1; j += 1; }
+    else if (i < n && j + 1 < m && lcs[i][j + 1] === lcs[i][j] && !similar(target[i], typed[j]) && similar(target[i], typed[j + 1])) { ops.push({ type: "extra", typed: typed[j] }); j += 1; }
+    else if (i + 1 < n && j < m && lcs[i + 1][j] === lcs[i][j] && !similar(target[i], typed[j]) && similar(target[i + 1], typed[j])) { ops.push({ type: "miss", word: target[i] }); i += 1; }
     else if (i < n && j < m && lcs[i + 1][j + 1] >= Math.max(lcs[i + 1][j], lcs[i][j + 1])) { ops.push({ type: "sub", word: target[i], typed: typed[j] }); i += 1; j += 1; }
     else if (j < m && (i >= n || lcs[i][j + 1] >= lcs[i + 1][j])) { ops.push({ type: "extra", typed: typed[j] }); j += 1; }
     else { ops.push({ type: "miss", word: target[i] }); i += 1; }
@@ -2269,17 +2682,18 @@ function gradeDictationText(sentence, answer) {
     else if (op.type === "sub") {
       wrongWords.push(op.word);
       const stem = (word) => word.replace(/(ing|ed|es|s|d)$/, "");
-      if (op.word.replace(/s$/, "") === op.typed.replace(/s$/, "")) tags.add("복수형 -s");
-      else if ((/(ed|ing)$/.test(op.word) || /(ed|ing)$/.test(op.typed)) && stem(op.word) === stem(op.typed)) tags.add("동사 어미");
-      else if (op.word.length >= 4 && dictationDistance(op.word, op.typed) <= 2) { op.type = "spell"; points += 0.5; tags.add("철자"); }
-      else if (DICTATION_ARTICLES.has(op.word) || DICTATION_ARTICLES.has(op.typed)) tags.add("관사");
-      else tags.add("다른 단어로 들음");
+      // op.tag는 확인 단계의 "내가 적은 문장" 비교에서 틀린 이유를 보여 줄 때 쓴다.
+      if (op.word.replace(/s$/, "") === op.typed.replace(/s$/, "")) tags.add(op.tag = "복수형 -s");
+      else if ((/(ed|ing)$/.test(op.word) || /(ed|ing)$/.test(op.typed)) && stem(op.word) === stem(op.typed)) tags.add(op.tag = "동사 어미");
+      else if (op.word.length >= 4 && dictationDistance(op.word, op.typed) <= 2) { op.type = "spell"; points += 0.5; tags.add(op.tag = "철자"); }
+      else if (DICTATION_ARTICLES.has(op.word) || DICTATION_ARTICLES.has(op.typed)) tags.add(op.tag = "관사");
+      else tags.add(op.tag = "다른 단어로 들음");
     } else if (op.type === "miss") {
       wrongWords.push(op.word);
-      tags.add(DICTATION_ARTICLES.has(op.word) ? "관사 빠짐" : op.word.length <= 3 ? "약하게 발음된 기능어" : "단어 빠짐");
+      tags.add(op.tag = DICTATION_ARTICLES.has(op.word) ? "관사 빠짐" : op.word.length <= 3 ? "약하게 발음된 기능어" : "단어 빠짐");
     } else {
       extras += 1;
-      tags.add("없는 단어 추가");
+      tags.add(op.tag = "없는 단어 추가");
     }
   });
   const score = n ? Math.round(Math.max(0, (points - extras * 0.5) / n) * 100) : 0;
@@ -2420,7 +2834,7 @@ $("#dictationRetry").addEventListener("click", () => {
   $("#dictationHintOut").textContent = `고칠 단어 ${dictationState.wrongWords.length}개 · 다시 채점한 점수는 기록에 넣지 않아요.`;
   if (dictationState.mode === "full") $("#dictationInput").focus();
 });
-$("#dictationMissPlay").addEventListener("click", (event) => speak(dictationState.wrongWords.join(", "), event.currentTarget, 0.7));
+$("#dictationMissPlay").addEventListener("click", (event) => speakSequence(dictationState.wrongWords, event.currentTarget, 0.75));
 $("#dictationView").addEventListener("keydown", (event) => {
   if (event.key !== "Enter" || event.isComposing) return;
   if (!dictationState.graded && (event.target.id === "dictationInput" || event.target.id === "dictationBlankInput") && !event.shiftKey) {
@@ -2458,6 +2872,7 @@ const learningSession = { id: "", profileKey: "", total: 0, idx: 0, step: 0, don
 const sessionRec = { token: 0, state: "idle", url: "", transcript: "", note: "", items: null };
 let sessionRecorder = null;
 let sessionAudio = null;
+let soundPlayId = 0; // 새 재생을 누르면 앞선 "차례로 듣기"를 멈춘다.
 let sessionRecTimer = 0;
 
 // ---- 복습 저장: 놓친 단어와 "조금 달라요" 덩어리를 다음 날 복습 대상으로 쌓는다(R3에서 화면에 표시). ----
@@ -2692,7 +3107,7 @@ function sessionListenMarkup(lesson) {
   const s = learningSession;
   const words = lesson.sentence.trim().split(/\s+/).filter(Boolean);
   const stage = s.subsShown
-    ? `<p class="ls-sentence ls-sentence-shown">${interactiveSentenceMarkup(lesson.sentence, lesson.phrase)}</p>`
+    ? `<p class="ls-sentence ls-sentence-shown">${interactiveSentenceMarkup(lesson.sentence, lesson.phrase, lesson.meaning)}</p>`
     : `<div class="ls-slots" role="img" aria-label="${words.length}단어">${words.map((w) => `<i style="width:${Math.max(14, cleanToken(w).length * 7)}px"></i>`).join("")}</div>`;
   return `
     <div class="ls-stage-title"><h3 id="sessionStageTitle" tabindex="-1">먼저 들어 보세요</h3><p>문장과 번역은 아직 숨겨 둡니다. 들린 단어만 적어도 돼요.</p></div>
@@ -2709,11 +3124,93 @@ function sessionListenMarkup(lesson) {
     <textarea class="ls-typed" id="sessionTyped" rows="3" maxlength="600" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type what you hear…">${escapeHtml(s.typed)}</textarea>`;
 }
 
+const DICTATION_REASON_TEXT = {
+  "복수형 -s": "끝의 -s 소리를 놓쳤어요. 단어 끝 자음은 다음 단어에 묻혀 약하게 들려요.",
+  "동사 어미": "-ed·-ing 어미가 다르게 들렸어요. 어미는 짧게 지나가요.",
+  "철자": "소리는 제대로 들었고 철자만 달라요.",
+  "관사": "a·the 같은 관사는 짧고 약하게 지나가요.",
+  "다른 단어로 들음": "소리가 비슷한 다른 단어로 들었어요. 앞뒤를 붙여 다시 들어 보세요.",
+  "관사 빠짐": "관사는 거의 안 들릴 만큼 약하게 발음돼요.",
+  "약하게 발음된 기능어": "짧은 기능어라 앞뒤 단어에 붙어 약하게 들려요.",
+  "단어 빠짐": "이 단어를 통째로 놓쳤어요. 앞뒤 단어와 이어지는 소리를 들어 보세요.",
+  "없는 단어 추가": "문장에 없는 단어예요. 이어진 소리를 단어 하나로 착각했을 수 있어요."
+};
+
+// 받아쓰기 토큰 번호(축약형은 두 토큰)로 그 단어가 속한 끊어 읽기 묶음 문장을 찾는다.
+function soundGroupForToken(lesson, tokenIndex) {
+  const words = lesson.sentence.trim().split(/\s+/).filter(Boolean);
+  const tokenToWord = [];
+  words.forEach((word, wordIndex) => dictationTokens(word).forEach(() => tokenToWord.push(wordIndex)));
+  const groups = soundGroups(lesson.sentence, lesson.phrase);
+  if (!tokenToWord.length || groups.reduce((sum, group) => sum + group.words.length, 0) !== words.length) return "";
+  const wordIndex = tokenToWord[Math.max(0, Math.min(tokenIndex, tokenToWord.length - 1))];
+  let start = 0;
+  for (const group of groups) {
+    if (wordIndex < start + group.words.length) return group.words.join(" ");
+    start += group.words.length;
+  }
+  return "";
+}
+
+// 확인 단계: 내가 적은 문장을 원래 쓴 그대로 보여 주고, 틀린 단어·빠진 자리·이유를 정답과 나란히 놓는다.
+function sessionTypedCompareMarkup(lesson) {
+  const s = learningSession;
+  if (!s.typed.trim() || s.subsUsed) return "";
+  const { ops } = gradeDictationText(lesson.sentence, s.typed);
+  if (!ops.some((op) => op.type !== "ok")) return "";
+  const targetTokens = dictationTokens(lesson.sentence);
+  const typedWords = dictationWords(s.typed);
+  const line = [];
+  const problems = [];
+  let wordIndex = 0;
+  let used = 0;
+  let wrong = false;
+  let targetIndex = 0;
+  const emitSkippedWords = () => {
+    while (wordIndex < typedWords.length && !dictationTokens(typedWords[wordIndex]).length) line.push(escapeHtml(typedWords[wordIndex++]));
+  };
+  ops.forEach((op) => {
+    if (op.type !== "extra") targetIndex += 1;
+    if (op.type !== "ok") {
+      const at = op.type === "extra" ? Math.min(targetIndex, targetTokens.length - 1) : targetIndex - 1;
+      // 그 단어가 들어 있는 끊어 읽기 묶음을 들려준다(미리 만든 음성이 있다). 묶음을 못 찾으면 앞뒤 한 단어씩 붙인 구간.
+      problems.push({ ...op, context: soundGroupForToken(lesson, at) || targetTokens.slice(Math.max(0, at - 1), at + 2).join(" ") });
+    }
+    if (op.type === "miss") { line.push(`<span class="cmp-gap" aria-label="빠진 단어 ${escapeHtml(op.word)}"></span>`); return; }
+    emitSkippedWords();
+    const word = typedWords[wordIndex];
+    if (word === undefined) return;
+    used += 1;
+    wrong = wrong || op.type !== "ok";
+    if (used >= dictationTokens(word).length) {
+      line.push(wrong ? `<span class="cmp-bad">${escapeHtml(word)}</span>` : escapeHtml(word));
+      wordIndex += 1; used = 0; wrong = false;
+    }
+  });
+  emitSkippedWords();
+  typedWords.slice(wordIndex).forEach((word) => line.push(escapeHtml(word)));
+  const label = (op) => op.type === "miss" ? `<em>빠짐</em> → <b>${escapeHtml(op.word)}</b>`
+    : op.type === "extra" ? `<s>${escapeHtml(op.typed)}</s> <em>추가</em>`
+    : `<s>${escapeHtml(op.typed)}</s> → <b>${escapeHtml(op.word)}</b>`;
+  const rows = problems.slice(0, 6).map((op) => `
+        <li>
+          <div class="cmp-what"><p class="cmp-pair">${label(op)}</p><span>${escapeHtml(DICTATION_REASON_TEXT[op.tag] || "")}</span></div>
+          <button type="button" class="ls-mini-play" data-act="say" data-text="${escapeHtml(op.context)}" aria-label="${escapeHtml(op.context)} 듣기">▶ 묶음 듣기</button>
+        </li>`).join("");
+  return `
+    <div class="ls-panel ls-compare" id="sessionCompare">
+      <span class="ls-label">내가 적은 문장</span>
+      <p class="cmp-typed">${line.join(" ")}</p>
+      <ul class="cmp-list">${rows}
+      </ul>
+    </div>`;
+}
+
 function sessionCheckMarkup(lesson) {
   const s = learningSession;
   const graded = Boolean(s.typed.trim()) && !s.subsUsed;
   const missedCount = graded ? sessionMissedFlags(lesson.sentence, s.typed).filter((item) => item.missed).length : 0;
-  const sentenceMarkup = interactiveSentenceMarkup(lesson.sentence, lesson.phrase);
+  const sentenceMarkup = interactiveSentenceMarkup(lesson.sentence, lesson.phrase, lesson.meaning);
   const status = graded
     ? (missedCount ? `물결 밑줄 ${missedCount}개가 놓친 단어예요.` : "모든 단어를 들었어요.")
     : sentenceMarkup.includes("<mark>") ? "보라 밑줄이 이 문장의 핵심 덩어리예요." : "이 문장의 핵심 덩어리는 아래 카드에서 확인해요.";
@@ -2725,7 +3222,7 @@ function sessionCheckMarkup(lesson) {
     <div class="ls-chips ls-chips-start">
       <button type="button" data-act="play">다시 듣기</button>
       <button type="button" data-act="slow">느리게</button>
-    </div>
+    </div>${sessionTypedCompareMarkup(lesson)}
     <div class="ls-chunk-card">
       <span class="ls-label">핵심 덩어리</span>
       <strong>${escapeHtml(lesson.phrase)}</strong>
@@ -2735,22 +3232,32 @@ function sessionCheckMarkup(lesson) {
 }
 
 function sessionSoundMarkup(lesson) {
-  const words = soundWords(lesson.sentence);
   const strong = (word) => !SOUND_SOFT_WORDS.has(soundCleanWord(word));
+  const groups = soundGroups(lesson.sentence, lesson.phrase);
+  const groupMarkup = groups.map((group, index) => `
+        <button type="button" class="ls-group${group.key ? " key" : ""}" data-act="group" data-group="${index}" aria-label="${escapeHtml(group.words.join(" "))} 듣기${group.key ? " (핵심 덩어리)" : ""}">
+          <span class="ls-beats" aria-hidden="true">${group.words.map((word) => `<i class="${strong(word) ? "s" : ""}"></i>`).join("")}</span>
+          <span class="ls-group-words">${group.words.map((word) => strong(word) ? `<b>${escapeHtml(word.toUpperCase())}</b>` : escapeHtml(word.toLowerCase())).join(" ")}</span>
+          ${group.key ? `<span class="ls-group-tag">핵심</span>` : ""}
+        </button>`).join("");
   return `
     <div class="ls-stage-title"><h3 id="sessionStageTitle" tabindex="-1">소리를 붙여서 들어요</h3><p>철자대로가 아니라 실제로 들리는 대로 익혀요.</p></div>
     <div class="ls-panel">
-      <span class="ls-label">이렇게 들려요</span>
+      <div class="ls-panel-head">
+        <span class="ls-label">핵심 덩어리는 이렇게 들려요</span>
+        <button type="button" class="ls-mini-play" data-act="chunk" aria-label="핵심 덩어리 듣기">▶ 듣기</button>
+      </div>
       <strong class="ls-notation" id="sessionNotation">${escapeHtml(soundNotation(lesson.phrase))}</strong>
       <p class="ls-muted">${escapeHtml(lesson.sound)}</p>
     </div>
     <div class="ls-panel">
-      <span class="ls-label">문장 리듬 · 진한 막대가 힘을 주는 단어</span>
-      <div class="ls-beats" id="sessionBeats" aria-hidden="true">${words.map((word) => `<i class="${strong(word) ? "s" : ""}"></i>`).join("")}</div>
-      <p class="ls-rhythm-words" id="sessionRhythmWords">${words.map((word) => strong(word) ? `<b>${escapeHtml(word.toUpperCase())}</b>` : escapeHtml(word.toLowerCase())).join(" ")}</p>
+      <span class="ls-label">끊어 읽기 · ${groups.length}묶음 · 눌러서 하나씩 들어요</span>
+      <div class="ls-groups" id="sessionRhythm">${groupMarkup}
+      </div>
+      <p class="ls-muted">진한 막대와 굵은 대문자가 힘을 주는 단어예요.</p>
     </div>
     <div class="ls-chips ls-chips-start">
-      <button type="button" data-act="chunk">덩어리만 듣기</button>
+      <button type="button" data-act="groups">끊어서 차례로 듣기</button>
       <button type="button" data-act="slow-sentence">문장 느리게</button>
     </div>`;
 }
@@ -2781,7 +3288,7 @@ function sessionSpeakMarkup(lesson) {
     : "원문을 듣고 바로 따라 말해 보세요. 녹음은 선택이에요.";
   return `
     <div class="ls-stage-title"><h3 id="sessionStageTitle" tabindex="-1">따라 말해요</h3><p>원문을 듣고 바로 따라 말한 뒤, 두 소리를 번갈아 들어 보세요.</p></div>
-    <p class="ls-sentence ls-sentence-small" id="sessionSentence">${interactiveSentenceMarkup(lesson.sentence, lesson.phrase)}</p>
+    <p class="ls-sentence ls-sentence-small" id="sessionSentence">${interactiveSentenceMarkup(lesson.sentence, lesson.phrase, lesson.meaning)}</p>
     <div class="ls-panel ls-rec">
       <div class="ls-row">
         <button class="ls-ghost" type="button" data-act="play">① 원문 듣기</button>
@@ -3153,8 +3660,33 @@ function setupLearningSession() {
     if (button.dataset.act === "more") { sessionMoreAction(button.dataset.more); return; }
     if (!lesson) return;
     const act = button.dataset.act;
-    if (act === "play" || act === "slow" || act === "chunk" || act === "slow-sentence") {
+    if (act === "say") {
       try { sessionAudio?.pause(); } catch { /* 재생 중이 아님 */ }
+      soundPlayId += 1;
+      speak(button.dataset.text || "", button, 0.7);
+      return;
+    }
+    if (act === "play" || act === "slow" || act === "chunk" || act === "slow-sentence" || act === "group" || act === "groups") {
+      try { sessionAudio?.pause(); } catch { /* 재생 중이 아님 */ }
+      const playId = ++soundPlayId;
+      $$("#sessionRhythm .ls-group.playing").forEach((item) => item.classList.remove("playing"));
+      if (act === "group" || act === "groups") {
+        const groups = soundGroups(lesson.sentence, lesson.phrase);
+        const buttons = $$("#sessionRhythm .ls-group");
+        const indexes = act === "group" ? [Number(button.dataset.group)] : groups.map((_, index) => index);
+        (async () => {
+          if (act === "groups") button.classList.add("speaking");
+          for (const index of indexes) {
+            if (playId !== soundPlayId || !groups[index]) break;
+            buttons[index]?.classList.add("playing");
+            await speak(groups[index].words.join(" "), act === "group" ? button : null, 0.72);
+            buttons[index]?.classList.remove("playing");
+            if (act === "groups" && playId === soundPlayId) await new Promise((resolve) => setTimeout(resolve, 450));
+          }
+          button.classList.remove("speaking");
+        })();
+        return;
+      }
       if (act === "play") speak(lesson.sentence, button, speechRate);
       else if (act === "slow" || act === "slow-sentence") speak(lesson.sentence, button, act === "slow" ? 0.62 : 0.6);
       else speak(lesson.phrase, button, 0.7);
@@ -3406,7 +3938,7 @@ function startReview() {
 // 놓친 단어는 원문 속 그 단어를, 덩어리는 원문 속 덩어리를 강조한 문장을 보여 준다.
 function reviewSentenceMarkup(item) {
   if (!item.sentence) return "";
-  if (item.kind === "chunk") return interactiveSentenceMarkup(item.sentence, item.text);
+  if (item.kind === "chunk") return interactiveSentenceMarkup(item.sentence, item.text, item.meaning);
   return item.sentence.split(/(\s+)/).map((part) => /^\s+$/.test(part) ? part : cleanToken(part) === item.key ? `<mark>${interactiveWords(part)}</mark>` : interactiveWords(part)).join("");
 }
 
@@ -3701,7 +4233,8 @@ document.addEventListener("click", (event) => {
   const wordButton = event.target.closest(".word-token");
   if (wordButton) {
     event.preventDefault();
-    openDictionary(wordButton.dataset.word);
+    const mark = wordButton.closest("mark[data-meaning]");
+    openDictionary(wordButton.dataset.word, { context: mark ? { phrase: mark.dataset.phrase, meaning: mark.dataset.meaning } : null });
     return;
   }
   const learningControl = event.target.closest([

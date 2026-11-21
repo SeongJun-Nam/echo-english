@@ -25,4 +25,14 @@ foreach ($file in $files) {
 }
 
 Copy-Item -Path (Join-Path $projectRoot "icons\*") -Destination (Join-Path $outputPath "icons") -Force
+
+# 미리 만든 Kokoro Heart 음성(audio/tts/af_heart). 목록 파일이 없으면 배포를 멈춘다.
+$audioSource = Join-Path $projectRoot "audio\tts\af_heart"
+if (-not (Test-Path (Join-Path $audioSource "manifest.json"))) {
+  throw "음성 목록이 없습니다: $audioSource\manifest.json (node tools/tts/generate-kokoro.mjs 실행 필요)"
+}
+$audioTarget = Join-Path $outputPath "audio\tts\af_heart"
+if (Test-Path $audioTarget) { Remove-Item -LiteralPath $audioTarget -Recurse -Force }
+New-Item -ItemType Directory -Path $audioTarget -Force | Out-Null
+Copy-Item -Path (Join-Path $audioSource "*") -Destination $audioTarget -Force
 Write-Host "Cloudflare Pages bundle ready: $outputPath"

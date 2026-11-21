@@ -735,6 +735,12 @@ body {
 .dictionary-pronunciation { margin: 0 0 18px; color: var(--green); font-size: 12px; font-weight: 700; }
 .dictionary-definition { min-height: 64px; padding: 14px; border-radius: 11px; background: #f2f6ef; color: #53625c; font-size: 13px; line-height: 1.55; }
 .dictionary-breakdown { display: grid; gap: 6px; margin-top: 8px; }
+.dictionary-breakdown[hidden], .dictionary-pronunciation[hidden] { display: none; }
+.dictionary-meaning { display: block; color: var(--ink, #1f2a26); font-size: 16px; font-weight: 800; line-height: 1.45; }
+.dictionary-meaning.is-english { font-size: 14px; font-weight: 700; }
+.dictionary-context { display: block; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(0,0,0,.08); color: var(--ink); font-size: 13px; font-weight: 700; }
+.dictionary-context em { margin-right: 6px; color: #7257e8; font-size: 11px; font-style: normal; font-weight: 800; }
+.dictionary-english { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .dictionary-breakdown span { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 10px; border-radius: 8px; background: #faf8ff; }
 .dictionary-breakdown strong { color: #7257e8; font-size: 11px; }.dictionary-breakdown small { color: var(--muted); font-size: 11px; text-align: right; }
 .dictionary-actions { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; margin-top: 15px; }
@@ -1031,6 +1037,19 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .ls-sentence .word-token:hover, .ls-sentence .word-token:focus-visible { background: var(--mint); color: var(--green); }
 .ls-sentence .ls-miss { text-decoration: underline wavy var(--bad); text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
 .ls-ko { color: var(--muted); font-size: 15px; }
+.ls-compare { gap: 10px; border-color: color-mix(in srgb, var(--bad) 22%, var(--line)); }
+.cmp-typed { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.7; color: var(--ink); overflow-wrap: anywhere; }
+.cmp-bad { padding: 1px 4px; border-radius: 6px; background: var(--bad-soft); color: var(--bad); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.cmp-gap { display: inline-block; width: 30px; height: 1.1em; vertical-align: -0.2em; border: 1.5px dashed var(--bad); border-radius: 6px; background: var(--bad-soft); }
+.cmp-list { display: grid; gap: 8px; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--line); list-style: none; }
+.cmp-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cmp-what { display: grid; gap: 2px; font-size: 15px; }
+.cmp-pair { margin: 0; overflow-wrap: anywhere; }
+.cmp-what s { color: var(--bad); text-decoration-thickness: 1.5px; }
+.cmp-what b { color: var(--green); }
+.cmp-what em { color: var(--bad); font-size: 12px; font-style: normal; font-weight: 800; }
+.cmp-what span { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.cmp-list .ls-mini-play { flex: 0 0 auto; }
 .ls-chunk-card { display: grid; gap: 6px; padding: 16px; border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: 16px; background: var(--card); }
 .ls-chunk-card strong { font-size: 19px; }
 .ls-chunk-card > p:not(.rv-sentence) { color: var(--muted); font-size: 14px; }
@@ -1073,6 +1092,26 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .ls-beats i.s { height: 30px; background: var(--green); }
 .ls-rhythm-words { color: var(--muted); font-size: 14px; line-height: 1.7; }
 .ls-rhythm-words b { color: var(--ink); }
+.ls-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ls-mini-play { min-height: 32px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--green); font-size: 12px; font-weight: 800; cursor: pointer; }
+.ls-mini-play.speaking { border-color: var(--green); background: var(--mint); }
+.ls-groups { display: flex; flex-wrap: wrap; gap: 8px; }
+.ls-group { position: relative; display: grid; gap: 8px; flex: 1 1 auto; min-width: 88px; min-height: 44px; padding: 10px 12px 9px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--muted); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s ease, background-color .15s ease, transform .15s ease; }
+.ls-group:hover { border-color: var(--lime); }
+.ls-group:active { transform: scale(.98); }
+.ls-group:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.ls-group.key { border-color: var(--green); background: var(--mint); }
+.ls-group.playing, .ls-group.speaking { border-color: var(--green); box-shadow: 0 0 0 3px rgba(109, 80, 223, .18); }
+.ls-group .ls-beats { gap: 4px; height: 22px; }
+.ls-group .ls-beats i { height: 7px; border-radius: 4px; }
+.ls-group .ls-beats i.s { height: 20px; }
+.ls-group.playing .ls-beats i.s, .ls-group.speaking .ls-beats i.s { animation: lsBeat .5s ease-in-out infinite alternate; }
+.ls-group-words { font-size: 14px; line-height: 1.4; }
+.ls-group-words b { color: var(--ink); }
+.ls-group.key .ls-group-words, .ls-group.key .ls-group-words b { color: var(--green); }
+.ls-group-tag { position: absolute; top: -8px; right: 10px; padding: 1px 7px; border-radius: 999px; background: var(--green); color: #fff; font-size: 10px; font-weight: 800; }
+@keyframes lsBeat { from { transform: scaleY(.7); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .ls-group .ls-beats i.s { animation: none !important; } }
 .ls-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .ls-row > * { flex: 1 1 0; }
 .ls-ghost { min-height: 46px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 700; cursor: pointer; }
