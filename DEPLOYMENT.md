@@ -16,7 +16,8 @@
 
 - `content/news/`와 `audio/tts/af_heart/news/`는 git에 넣지 않는다(매일 다시 만든다).
 - AI: `functions/api/enrich.js`(Workers AI `@cf/google/gemma-4-26b-a4b-it`)는 헤더 `X-Echo-Key`가 Pages 비밀값 `ECHO_PIPELINE_KEY`와 같을 때만 동작한다. 로컬 키는 `tools/news/.pipeline-key`, 로컬 개발용은 `.dev.vars`(둘 다 git 제외).
-- 작업 스케줄러 작업 이름: `Echo 뉴스 콘텐츠 매일 생성`. 수동 실행: `powershell -NoProfile -ExecutionPolicy Bypass -File .	ools
+- 작업 스케줄러 작업 이름: `Echo 뉴스 콘텐츠 매일 생성`(매일 08:00, 놓치면 켜진 뒤 실행, 최대 4시간). 실행은 `conhost.exe --headless powershell.exe ... -File tools
+ewsun-daily.ps1`라서 창이 뜨지 않는다(기본 터미널이 Windows Terminal이면 -WindowStyle Hidden이 무시되기 때문). 로그아웃 상태 실행(S4U)은 관리자 권한이 필요해 쓰지 않았다. 수동 실행: `powershell -NoProfile -ExecutionPolicy Bypass -File .	ools
 ewsun-daily.ps1`.
 - 확인: 빌드 후 `pages-dist`를 정적 서버로 띄워 `node tools/qa/news-daily-flow.mjs`. 새 기사 콘텐츠가 없을 때(내장 레슨만)의 흐름은 `news-flow.mjs`.
 
