@@ -52,6 +52,22 @@ for (const [width, touch] of [[1280, false], [390, true]]) {
   played = await b.ev("window.__played.slice()");
   r.check(`${tag}: playbackRate follows speed (0.8 → ${played[0]?.rate}, 0.6 → ${played[1]?.rate})`, Math.abs(played[0]?.rate - 0.8) < 0.01 && Math.abs(played[1]?.rate - 0.65) < 0.01);
 
+  // 기본 속도 1.0 고정: 예전에 0.8을 저장한 기기에서도 수업·쉐도잉·받아쓰기가 모두 1.0으로 재생된다.
+  await b.ev("localStorage.setItem('echoSpeechRate', '0.8'); true");
+  await b.open(); await sleep(900); await b.ev(STUB.replace("{ kind: \"browser\", text: u.text }", "{ kind: \"browser\", text: u.text, rate: u.rate }")); await b.ev("loadTtsManifest()");
+  const rates = {};
+  await b.click("#homeStart"); await sleep(300);
+  const grab = async (name, action) => { await b.ev("window.__played.length = 0; true"); await action(); await sleep(400); rates[name] = (await b.ev("window.__played.slice()"))[0]?.rate; };
+  await grab("수업", () => b.click("#sessionPlay"));
+  await b.click("#sessionTools"); await b.click("[data-tool=shadow]"); await sleep(300);
+  await grab("쉐도잉", () => b.click("#shadowPlay"));
+  await b.ev("stopShadowSequence(); true");
+  await b.click("#practiceBack"); await sleep(200); await b.click("#sessionTools"); await b.click("[data-tool=dictation]"); await sleep(300);
+  await grab("받아쓰기", () => b.click("#dictationPlay"));
+  await b.click("#practiceBack"); await sleep(200);
+  await grab("예비 목소리", () => b.ev("speak('Zebras juggle purple umbrellas.')"));
+  r.check(`${tag}: default speed is 1.0 everywhere even with 0.8 stored (${JSON.stringify(rates)})`, Object.values(rates).length === 4 && Object.values(rates).every((x) => x === 1) && (await b.ev("localStorage.getItem('echoSpeechRate')")) === null);
+
   // 목록에 없는 텍스트 → 브라우저 음성
   await b.ev("window.__played.length = 0; true");
   await b.ev("speak('Zebras juggle purple umbrellas quietly.', null, 0.8)");

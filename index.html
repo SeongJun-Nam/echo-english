@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261122-git-1" />
+  <link rel="stylesheet" href="styles.css?v=20261122-rate-1" />
 </head>
 <body>
   <div class="app-shell">
@@ -360,11 +360,8 @@
       </section>
       <section class="sheet-card" aria-labelledby="rateLabel">
         <span class="sheet-label" id="rateLabel">기본 속도</span>
-        <div class="seg" id="rateSeg" role="group" aria-labelledby="rateLabel">
-          <button type="button" data-rate="0.8" aria-pressed="true">0.8×</button>
-          <button type="button" data-rate="0.9" aria-pressed="false">0.9×</button>
-          <button type="button" data-rate="1" aria-pressed="false">1.0×</button>
-        </div>
+        <strong id="rateFixed">1.0× (고정)</strong>
+        <p class="sheet-note">"느리게"와 묶음 듣기처럼 천천히 들려주는 버튼은 따로 느린 속도로 재생해요.</p>
       </section>
       <section class="sheet-card sheet-toggle">
         <div>
@@ -431,6 +428,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="app.js?v=20261122-git-1"></script>
+  <script src="app.js?v=20261122-rate-1"></script>
 </body>
 </html>

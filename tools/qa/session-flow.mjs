@@ -348,15 +348,13 @@ async function homeRun(width, touch) {
   await b.click('#closeLessonSheet'); await sleep(250);
   // --- settings sheet
   await b.click('#homeSettings'); await sleep(300);
-  const st0 = await b.ev("({ open: document.querySelector('#settingsSheet').open, focusIn: document.querySelector('#settingsSheet').contains(document.activeElement), voice: !!document.querySelector('#ttsVoiceSelect'), preview: !!document.querySelector('#ttsPreviewButton'), note: document.querySelector('#ttsVoiceNote').textContent.includes('Kokoro Heart') && document.querySelector('#ttsVoiceName').textContent.includes('Kokoro Heart'), rates: [...document.querySelectorAll('#rateSeg button')].map((x) => x.textContent), pressed: [...document.querySelectorAll('#rateSeg [aria-pressed=true]')].map((x) => x.dataset.rate), sw: document.querySelector('#hideSubsSwitch').getAttribute('aria-checked'), role: document.querySelector('#hideSubsSwitch').getAttribute('role') })");
-  r.check(`${tag}: settings sheet: voice select + 미리 듣기 + note, speeds 0.8/0.9/1.0 (0.8 active), subtitle switch on (${JSON.stringify(st0)})`, st0.open && st0.focusIn && st0.voice && st0.preview && st0.note && JSON.stringify(st0.rates) === '["0.8×","0.9×","1.0×"]' && JSON.stringify(st0.pressed) === '["0.8"]' && st0.sw === 'true' && st0.role === 'switch');
+  const st0 = await b.ev("({ open: document.querySelector('#settingsSheet').open, focusIn: document.querySelector('#settingsSheet').contains(document.activeElement), voice: !!document.querySelector('#ttsVoiceSelect'), preview: !!document.querySelector('#ttsPreviewButton'), note: document.querySelector('#ttsVoiceNote').textContent.includes('Kokoro Heart') && document.querySelector('#ttsVoiceName').textContent.includes('Kokoro Heart'), rates: document.querySelectorAll('#rateSeg button').length, fixed: document.querySelector('#rateFixed')?.textContent, sw: document.querySelector('#hideSubsSwitch').getAttribute('aria-checked'), role: document.querySelector('#hideSubsSwitch').getAttribute('role') })");
+  r.check(`${tag}: settings sheet: voice select + 미리 듣기 + note, speed fixed at 1.0×, subtitle switch on (${JSON.stringify(st0)})`, st0.open && st0.focusIn && st0.voice && st0.preview && st0.note && st0.rates === 0 && /1\.0× \(고정\)/.test(st0.fixed || '') && st0.sw === 'true' && st0.role === 'switch');
   await b.ev('window.__spoken.length = 0; true');
   await b.click('#ttsPreviewButton');
-  const p08 = (await b.ev('window.__spoken'))[0];
-  await b.click('#rateSeg [data-rate="1"]');
-  await b.click('#ttsPreviewButton');
-  const p10 = (await b.ev('window.__spoken'))[1];
-  r.check(`${tag}: speed 1.0× persists (echoSpeechRate) and speeds up the preview (${p08?.rate.toFixed(2)} -> ${p10?.rate.toFixed(2)})`, (await b.ev("localStorage.getItem('echoSpeechRate')")) === '1' && await b.ev("speechRate") === 1 && p08 && p10 && Math.abs(p10.rate / p08.rate - 1.25) < 0.03);
+  await sleep(300);
+  const p10 = (await b.ev('window.__spoken'))[0] || { rate: 1 };
+  r.check(`${tag}: default speed is fixed at 1.0 and no stored speed remains`, await b.ev('speechRate') === 1 && (await b.ev("localStorage.getItem('echoSpeechRate')")) === null);
   const voiceOptions = await b.ev("document.querySelectorAll('#ttsVoiceSelect option').length");
   await b.ev(`(() => { const s = document.querySelector('#ttsVoiceSelect'); const o = [...s.options].find((x) => x.value !== 'auto'); if (o) { s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); } })()`);
   const storedVoice = await b.ev("localStorage.getItem('echoTtsVoice')");

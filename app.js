@@ -480,8 +480,10 @@ function setNewsLevelAvailability(maxLevel = 3) {
 let currentLevel = Number(localStorage.getItem("echoLevel") || 1);
 let currentContentMode = localStorage.getItem("echoContentMode") || "news";
 let selectedLocalPack = localStorage.getItem("echoLocalPack") || "routine";
-const SPEECH_RATES = [0.8, 0.9, 1];
-let speechRate = SPEECH_RATES.includes(Number(localStorage.getItem("echoSpeechRate"))) ? Number(localStorage.getItem("echoSpeechRate")) : 0.8;
+// 기본 재생 속도는 1.0배로 고정한다(사용자 지정, 2026-11-22). 예전에 기기에 저장된 속도는 쓰지 않고 지운다.
+// "느리게"·묶음 듣기처럼 일부러 느리게 들려주는 버튼만 각자 정한 속도를 쓴다.
+const speechRate = 1;
+try { localStorage.removeItem("echoSpeechRate"); } catch { /* 저장소를 못 쓰는 환경 */ }
 let hideSubsByDefault = localStorage.getItem("echoHideSubs") !== "false";
 let appView = "home";
 let selectedVoiceURI = localStorage.getItem("echoTtsVoice") || "auto";
@@ -2407,7 +2409,7 @@ function speakWithBrowser(text, button, rate = speechRate) {
     utterance.lang = "en-US";
   }
   const naturalBonus = voice && /natural|online|neural|premium|enhanced/i.test(voice.name) ? 1 : 0;
-  utterance.rate = Math.max(0.52, Math.min(1.12, rate * (naturalBonus ? 1 : 0.94)));
+  utterance.rate = Math.max(0.52, Math.min(1.12, rate));
   utterance.pitch = naturalBonus ? 1.02 : 0.98;
   utterance.volume = 1;
   button?.classList.add("speaking");
@@ -2506,7 +2508,7 @@ async function playSingleShadow() {
   player.classList.add("listening");
   $("#shadowPhase").textContent = "듣는 중";
   $("#turnLabel").textContent = "듣기";
-  await speak(lessons()[shadowIndex].sentence, $("#shadowPlay"), Math.min(speechRate, 0.9));
+  await speak(lessons()[shadowIndex].sentence, $("#shadowPlay"), speechRate);
   player.classList.remove("listening");
   player.classList.add("repeating");
   $("#shadowPhase").textContent = "따라 말할 차례";
@@ -2529,7 +2531,7 @@ async function playShadowSequence() {
     player.classList.add("listening");
     $("#shadowPhase").textContent = "듣는 중";
     $("#turnLabel").textContent = "듣기";
-    await speak(lessons()[index].sentence, null, Math.min(speechRate, 0.9));
+    await speak(lessons()[index].sentence, null, speechRate);
     if (token !== sequenceRunId) return;
     player.classList.remove("listening");
     player.classList.add("repeating");
@@ -2959,7 +2961,7 @@ $$("[data-dictation-mode]").forEach((button) => button.addEventListener("click",
   localStorage.setItem("echoDictationMode", dictationState.mode);
   renderDictation();
 }));
-$("#dictationPlay").addEventListener("click", (event) => playDictation(Math.min(speechRate + 0.1, 0.95), event.currentTarget));
+$("#dictationPlay").addEventListener("click", (event) => playDictation(speechRate, event.currentTarget));
 $("#dictationSlow").addEventListener("click", () => playDictation(0.62, $("#dictationPlay")));
 $("#dictationSkip").addEventListener("click", () => {
   const { queue, position } = dictationState;
@@ -4005,11 +4007,6 @@ function finishLessonPick() {
 }
 
 function syncSettingsSheet() {
-  $$("#rateSeg button").forEach((button) => {
-    const on = Number(button.dataset.rate) === speechRate;
-    button.classList.toggle("active", on);
-    button.setAttribute("aria-pressed", String(on));
-  });
   $("#hideSubsSwitch").setAttribute("aria-checked", String(hideSubsByDefault));
 }
 
@@ -4066,11 +4063,6 @@ function setupHomeAndSheets() {
     await chooseLearningContent(button.dataset.value);
     finishLessonPick();
   });
-  $$("#rateSeg button").forEach((button) => button.addEventListener("click", () => {
-    speechRate = Number(button.dataset.rate);
-    localStorage.setItem("echoSpeechRate", String(speechRate));
-    syncSettingsSheet();
-  }));
   $("#hideSubsSwitch").addEventListener("click", () => {
     hideSubsByDefault = !hideSubsByDefault;
     localStorage.setItem("echoHideSubs", String(hideSubsByDefault));

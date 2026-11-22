@@ -19,7 +19,7 @@ async function run(width, touch) {
     await click(mode === 'daily' ? '#dailyPackGrid .lesson-opt' : '#sheetArticleList .lesson-opt'); await sleep(500);
     // settings sheet
     await click('#homeSettings'); await sleep(200);
-    await click('#rateSeg [data-rate="0.9"]'); await click('#ttsPreviewButton'); await click('#hideSubsSwitch'); await click('#hideSubsSwitch');
+    await click('#ttsPreviewButton'); await click('#hideSubsSwitch'); await click('#hideSubsSwitch');
     await click('#closeSettingsSheet'); await sleep(150);
     // session step loop with a typed answer, subtitles and self-check
     await click('#homeStart'); await sleep(200);
