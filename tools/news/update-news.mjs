@@ -90,6 +90,10 @@ async function scan(category, urls) {
 await scan("all", categoryUrls("all", 1));
 for (const category of CATEGORIES) await scan(category, categoryUrls(category, 1));
 const recent = [...found.values()].filter((item) => item.date).sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`)).slice(0, RETAIN);
+if (!found.size) {
+  log("기사 목록을 하나도 받지 못했습니다(접속 거부 또는 연결 문제). 이전 콘텐츠를 그대로 둡니다.");
+  process.exit(1);
+}
 log(`목록에서 기사 ${found.size}개를 찾았고 최근 ${recent.length}개를 대상으로 한다.`);
 
 // 2) 이미 있는 기사는 카테고리만 갱신하고, 덜 채워진 번역·요약은 다시 채운다.

@@ -1,0 +1,43 @@
+# 코드 변경 검사·배포. 기사 수집은 하지 않는다(News in Levels가 GitHub 서버를 403으로 거부한다. 우회하지 않는다).
+# 배포는 저장소 비밀값 CLOUDFLARE_API_TOKEN이 있을 때만 한다. 없으면 빌드와 검사만 한다.
+name: 검사·배포
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ["**/*.md"]
+concurrency:
+  group: echo-deploy
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HAS_DEPLOY_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: 운영 사이트의 공개 콘텐츠 되살리기
+        run: node tools/news/restore-from-site.mjs
+      - name: 빌드
+        shell: pwsh
+        run: ./build-pages.ps1
+      - name: 검사
+        run: |
+          (cd pages-dist && python3 -m http.server 8790 --bind 127.0.0.1 > /dev/null 2>&1 &)
+          sleep 2
+          export ECHO_URL=http://127.0.0.1:8790/
+          node tools/qa/news-daily-flow.mjs
+          node tools/qa/tts-flow.mjs
+          node tools/qa/smoke.mjs
+      - name: Cloudflare Pages 배포
+        if: env.HAS_DEPLOY_TOKEN == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.166.0 pages deploy pages-dist --project-name echo-english --branch main --commit-dirty=true

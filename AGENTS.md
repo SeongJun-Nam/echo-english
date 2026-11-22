@@ -33,8 +33,8 @@
 
 ## 4. 뉴스는 매일 만들어 음성까지 끝난 것만 공개 (사용자 지정, 2026-11-21)
 
-- 앱은 News in Levels를 실시간으로 부르지 않는다. GitHub Actions(`.github/workflows/daily-news.yml`, 하루 한 번; 배포 토큰 등록 전에는 PC의 `tools/news/run-daily.ps1`)가 기사·번역·요약·썸네일을 만들고 Kokoro Heart 음성까지 만든 뒤, 음성이 모두 있는 기사만 `content/news/catalog.json`에 올린다. 생성 중에는 이전 콘텐츠로 학습한다.
-- 매일 생기는 뉴스 음성·콘텐츠는 git에 넣지 않는다. 운영 사이트가 저장소이며, 작업은 매번 `restore-from-site.mjs`로 되살린 뒤 새 기사만 더한다.
+- 앱은 News in Levels를 실시간으로 부르지 않는다. 이 PC의 `tools/news/run-daily.ps1`(작업 스케줄러, 하루 한 번)이 기사·번역·요약·썸네일을 만들고 Kokoro Heart 음성까지 만든 뒤, 음성이 모두 있는 기사만 `content/news/catalog.json`에 올린다. 생성 중에는 이전 콘텐츠로 학습한다.
+- 매일 생기는 뉴스 음성·콘텐츠는 git에 넣지 않는다. PC에서 잃어버리면 `restore-from-site.mjs`로 운영 사이트에서 되살린다. News in Levels가 GitHub 서버를 403으로 거부하므로 수집을 GitHub Actions로 옮기거나 우회하지 않는다.
 - 음성 없는 기사를 목록에 올리는 지름길(실시간 API, 브라우저 음성 대체 공개)을 만들지 않는다.
 - 자세한 단계·확인 방법은 `DEPLOYMENT.md`의 "매일 뉴스 콘텐츠"를 따른다.
 

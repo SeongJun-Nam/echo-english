@@ -3,7 +3,7 @@
 
 export const SITE = "https://www.newsinlevels.com";
 export const ARTICLE_BASE_RE = /^https:\/\/www\.newsinlevels\.com\/products\/[a-z0-9-]+$/;
-const USER_AGENT = "Mozilla/5.0 (compatible; EchoEnglishShadowing/1.0; +https://echo-english-db6.pages.dev/)";
+const USER_AGENT = "Mozilla/5.0 (compatible; article-fetcher/1.0)";
 
 const NAMED_ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", hellip: "…", ndash: "–", mdash: "—", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“" };
 

@@ -27,17 +27,14 @@ ewsun-daily.ps1`라서 창이 뜨지 않는다(기본 터미널이 Windows Term
 ewsun-daily.ps1`.
 - 확인: 빌드 후 `pages-dist`를 정적 서버로 띄워 `node tools/qa/news-daily-flow.mjs`. 새 기사 콘텐츠가 없을 때(내장 레슨만)의 흐름은 `news-flow.mjs`.
 
-## GitHub Actions로 매일 생성 (2026-11-22부터, 배포 토큰 등록 후 전환)
+## GitHub Actions (코드 검사·배포 전용)
 
-`.github/workflows/daily-news.yml`이 매일 08:00(한국 시각), 수동 실행, main 푸시 때 돈다. 이 PC는 켜져 있지 않아도 되고 무거운 도구(Kokoro 약 580MB)도 필요 없다.
+`.github/workflows/deploy.yml`은 main 푸시·수동 실행 때 운영 사이트의 공개 콘텐츠를 되살려(`restore-from-site.mjs`) 빌드·검사하고, 저장소 비밀값 `CLOUDFLARE_API_TOKEN`이 있을 때만 배포한다. 기사 수집은 하지 않는다.
 
-- 저장 방식: 운영 사이트가 곧 저장소다. `tools/news/restore-from-site.mjs`가 공개된 기사·썸네일·뉴스 음성(+`_formats.json`)을 받아 오고, 새 기사만 만들어 더한 뒤 배포한다. 매일 생기는 음성은 git에 넣지 않는다(지운 파일도 git 기록에 영원히 남아 저장소가 계속 커지기 때문). 음성 모델(311MB)은 Actions 캐시에 둔다.
-- main 푸시 때는 기사 수집을 건너뛰고 빌드·배포만 한다(코드 변경 자동 배포). 예약 실행에서 공개 목록이 그대로면 배포를 건너뛴다.
-- 저장소 비밀값: `CLOUDFLARE_ACCOUNT_ID`, `ECHO_PIPELINE_KEY`(등록됨), `CLOUDFLARE_API_TOKEN`(사용자가 만든다). 토큰이 없으면 작업은 안내만 남기고 끝난다.
-- 토큰 만들기: Cloudflare 대시보드 → 오른쪽 위 프로필 → My Profile → API Tokens → Create Token → Custom token → 권한 `Account` · `Cloudflare Pages` · `Edit`, 계정은 본인 계정 → 만들기. 나온 토큰을 GitHub 저장소 Settings → Secrets and variables → Actions → New repository secret에 이름 `CLOUDFLARE_API_TOKEN`으로 넣는다(또는 터미널에서 `gh secret set CLOUDFLARE_API_TOKEN` 실행 후 붙여 넣기).
-- 전환: 토큰이 등록되면 PC의 `run-daily.ps1`은 스스로 실행을 멈춘다(`gh secret list`로 감지). 첫 Actions 실행이 성공하면 작업 스케줄러 작업을 끄고 `tools/tts/node_modules`, `audio/tts/af_heart/news`, `content/news`를 지워도 된다(필요하면 `restore-from-site.mjs`로 다시 받는다).
-- 동시 실행 방지: 워크플로는 concurrency 그룹 하나로 겹치지 않는다. `generate-kokoro.mjs`는 폴더마다 잠금 파일(`.generate.lock`)로 동시 생성을 막는다(2026-11-22 PC에서 수동 재생성과 예약 작업이 겹쳐 대기 기사 음성 775개가 지워진 사고 뒤 추가).
-- 뉴스 판별: Level 1 본문에 "Difficult words:" 문단이 없는 글(사이트 홍보·광고)은 만들지 않는다.
+- 2026-11-22 시험: News in Levels가 GitHub 서버의 요청 15건을 모두 403으로 거부했다. 사이트의 거부이므로 프록시·위장으로 우회하지 않는다. 매일 수집·생성은 이 PC의 `tools/news/run-daily.ps1`이 맡는다.
+- `update-news.mjs`는 목록을 하나도 못 받으면 종료 코드 1로 끝난다(빈 결과를 성공으로 처리하지 않음).
+- `generate-kokoro.mjs`는 폴더별 잠금(`.generate.lock`)으로 동시 생성을 막는다.
+- Level 1 본문에 "Difficult words:"가 없는 홍보·광고 글은 만들지 않는다.
 
 ## 다시 배포하기
 
