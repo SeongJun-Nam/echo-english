@@ -56,6 +56,9 @@ jobs:
 
       - name: 도구 설치(ffmpeg, Kokoro)
         if: env.RUN_PIPELINE == 'true'
+        env:
+          # CPU로만 생성하므로 GPU(CUDA)용 추가 파일은 받지 않는다(내려받는 주소도 404다).
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg > /dev/null
