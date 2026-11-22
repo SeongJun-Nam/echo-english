@@ -12,6 +12,11 @@ on:
   schedule:
     - cron: "0 23 * * *" # 매일 08:00 한국 시각(UTC 23:00)
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 배포 없이 시험(새 기사 1개만, 토큰 불필요)
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths-ignore:
@@ -31,23 +36,26 @@ jobs:
     env:
       SITE_URL: https://echo-english-db6.pages.dev
       HAS_DEPLOY_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      # 토큰이 있거나 시험 실행이면 과정을 돌린다. 배포는 토큰이 있고 시험이 아닐 때만 한다.
+      RUN_PIPELINE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' || (github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
     steps:
       - name: 배포 토큰 확인
-        if: env.HAS_DEPLOY_TOKEN != 'true'
+        if: env.RUN_PIPELINE != 'true'
         run: echo "::notice::CLOUDFLARE_API_TOKEN 비밀값이 없어 아무것도 하지 않고 끝냅니다. DEPLOYMENT.md의 GitHub Actions 절을 보세요."
 
       - uses: actions/checkout@v4
-        if: env.HAS_DEPLOY_TOKEN == 'true'
+        if: env.RUN_PIPELINE == 'true'
 
       - uses: actions/setup-node@v4
-        if: env.HAS_DEPLOY_TOKEN == 'true'
+        if: env.RUN_PIPELINE == 'true'
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: tools/tts/package-lock.json
 
       - name: 도구 설치(ffmpeg, Kokoro)
-        if: env.HAS_DEPLOY_TOKEN == 'true'
+        if: env.RUN_PIPELINE == 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg > /dev/null
@@ -55,36 +63,37 @@ jobs:
           node tools/tts/prune-node-modules.mjs
 
       - name: Kokoro 음성 모델 캐시(311MB, 매번 받지 않게)
-        if: env.HAS_DEPLOY_TOKEN == 'true'
+        if: env.RUN_PIPELINE == 'true'
         uses: actions/cache@v4
         with:
           path: tools/tts/node_modules/@huggingface/transformers/.cache
           key: kokoro-82m-v1.0-onnx-fp32
 
       - name: 운영 사이트에서 공개된 뉴스·음성 되살리기
-        if: env.HAS_DEPLOY_TOKEN == 'true'
+        if: env.RUN_PIPELINE == 'true'
         run: |
           node tools/news/restore-from-site.mjs
           sha256sum content/news/catalog.json 2>/dev/null | cut -d' ' -f1 > "$RUNNER_TEMP/catalog-before" || echo none > "$RUNNER_TEMP/catalog-before"
 
       - name: 1 새 기사 수집·번역·요약
-        if: env.HAS_DEPLOY_TOKEN == 'true' && github.event_name != 'push'
+        if: env.RUN_PIPELINE == 'true' && github.event_name != 'push'
         env:
           ECHO_PIPELINE_KEY: ${{ secrets.ECHO_PIPELINE_KEY }}
+          NEWS_MAX_NEW: ${{ env.DRY_RUN == 'true' && '1' || '6' }}
         run: |
           printf '%s' "$ECHO_PIPELINE_KEY" > tools/news/.pipeline-key
           node tools/news/update-news.mjs
           rm -f tools/news/.pipeline-key
 
       - name: 2 음성 텍스트 모으기
-        if: env.HAS_DEPLOY_TOKEN == 'true'
+        if: env.RUN_PIPELINE == 'true'
         run: |
           python3 -m http.server 8797 --bind 127.0.0.1 > /dev/null 2>&1 &
           sleep 2
           ECHO_URL=http://127.0.0.1:8797/ node tools/news/collect-news-texts.mjs
 
       - name: 3 Kokoro Heart 음성 생성(새 기사만)
-        if: env.HAS_DEPLOY_TOKEN == 'true'
+        if: env.RUN_PIPELINE == 'true'
         env:
           TEXTS: content/news/tts-texts.json
           OUT: audio/tts/af_heart/news
@@ -92,12 +101,12 @@ jobs:
         run: node tools/tts/generate-kokoro.mjs
 
       - name: 4 음성까지 끝난 기사만 공개 목록에
-        if: env.HAS_DEPLOY_TOKEN == 'true'
+        if: env.RUN_PIPELINE == 'true'
         run: node tools/news/publish-catalog.mjs
 
       - name: 바뀐 것이 있는지 확인
         id: changes
-        if: env.HAS_DEPLOY_TOKEN == 'true'
+        if: env.RUN_PIPELINE == 'true'
         run: |
           after=$(sha256sum content/news/catalog.json | cut -d' ' -f1)
           before=$(cat "$RUNNER_TEMP/catalog-before")
@@ -109,12 +118,22 @@ jobs:
           fi
 
       - name: 5 빌드
-        if: env.HAS_DEPLOY_TOKEN == 'true' && steps.changes.outputs.deploy == 'true'
+        if: env.RUN_PIPELINE == 'true' && steps.changes.outputs.deploy == 'true'
         shell: pwsh
         run: ./build-pages.ps1
 
+      - name: 배포 전 검사(실패하면 배포하지 않음)
+        if: env.RUN_PIPELINE == 'true' && steps.changes.outputs.deploy == 'true'
+        run: |
+          (cd pages-dist && python3 -m http.server 8790 --bind 127.0.0.1 > /dev/null 2>&1 &)
+          sleep 2
+          export ECHO_URL=http://127.0.0.1:8790/
+          node tools/qa/news-daily-flow.mjs
+          node tools/qa/tts-flow.mjs
+          node tools/qa/smoke.mjs
+
       - name: 6 Cloudflare Pages 배포
-        if: env.HAS_DEPLOY_TOKEN == 'true' && steps.changes.outputs.deploy == 'true'
+        if: env.HAS_DEPLOY_TOKEN == 'true' && env.DRY_RUN != 'true' && steps.changes.outputs.deploy == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
