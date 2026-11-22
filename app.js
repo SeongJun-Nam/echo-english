@@ -4008,6 +4008,9 @@ function renderHome() {
   const started = s.done.length > 0 || s.step > 0 || Boolean(s.typed.trim());
   // 하던 레슨이 있을 때만 "이어서 하기"를 보여 준다. 새 레슨은 아래 주제 카드에서 직접 고른다.
   $("#todayCard").hidden = !started || sessionFinished();
+  // 레슨의 레벨이 바뀌었을 때만 아래 주제 목록도 그 레벨로 맞춘다(목록에서 직접 고른 레벨은 유지).
+  if (homeSyncedLevel !== currentLevel) homeLevel = homeSyncedLevel = currentLevel;
+  renderTodaySummary(level);
   renderHomeTopics();
   $("#todayKicker").textContent = `이어서 하기 · ${lessonModeLabel()} · Level ${currentLevel}`;
   $("#todayTitle").textContent = level.title || "Biodegradable tampons";
@@ -4090,8 +4093,54 @@ function goHome() {
 const HOME_TOPIC_STEP = 6;
 let homeMode = currentContentMode === "daily" ? "daily" : "news";
 let homeLevel = currentLevel;
+let homeSyncedLevel = currentLevel;
 let homeTopicLimit = HOME_TOPIC_STEP;
 let homeTopicBusy = false;
+
+// 이어서 하기 카드: 썸네일과 한국어 요약. 요약이 없는 레슨은 지금 공부하던 문장의 한국어 뜻을 보여 준다.
+function renderTodaySummary(level) {
+  const meta = level.local ? {} : generatedNewsEntry(level.base) ? newsCatalogMeta[level.base] || {} : {};
+  const thumb = $("#todayThumb");
+  const current = lessons()[learningSession.idx];
+  const art = level.local && current ? dailyTopicArt([[current.sentence, current.korean, current.phrase, current.meaning]]) : null;
+  const image = meta.image || art?.image || "";
+  if (image) { if (thumb.getAttribute("src") !== image) thumb.src = image; } else thumb.removeAttribute("src");
+  thumb.hidden = !image;
+  $("#todayWord").hidden = Boolean(image) || !art?.word;
+  $("#todayWord").innerHTML = art?.word ? dailyWordHtml(art) : "";
+  const korean = current?.korean || "";
+  const summary = $("#todaySummary");
+  summary.textContent = meta.summary ? `${meta.summary} (AI 요약)` : /[가-힣]/.test(korean) && !/원문의 정확한 문장/.test(korean) ? `지금 문장: ${korean}` : "";
+  summary.hidden = !summary.textContent;
+}
+
+// ---- 일상 회화 썸네일: 미리 만든 장면 그림(images/daily)이 있으면 그림, 없으면 핵심 표현을 크게 쓴 단어 썸네일 ----
+const DAILY_ART_ROOT = "images/daily/";
+let dailyArt = {};
+function loadDailyArt() {
+  return fetch(`${DAILY_ART_ROOT}manifest.json`, { cache: "no-cache" })
+    .then((response) => (response.ok ? response.json() : {}))
+    .catch(() => ({}))
+    .then((payload) => { dailyArt = payload && typeof payload === "object" ? payload : {}; });
+}
+
+// 그림이 있는 첫 문장을 대표로 쓴다. 그림이 없으면 첫 문장의 핵심 표현을 쓴다.
+function dailyTopicArt(rows) {
+  const row = rows.find(([sentence]) => dailyArt[sentence]) || rows[0];
+  if (!row) return null;
+  return { image: dailyArt[row[0]] ? DAILY_ART_ROOT + dailyArt[row[0]] : "", word: row[2] || "", meaning: row[3] || "" };
+}
+
+function dailyWordHtml(art) {
+  return `<strong lang="en">${escapeHtml(art.word)}</strong><span>${escapeHtml(art.meaning)}</span>`;
+}
+
+function topicThumbHtml(topic) {
+  if (topic.art?.image) return `<span class="topic-thumb art" aria-hidden="true"><img src="${escapeHtml(topic.art.image)}" alt="" loading="lazy" decoding="async"><i lang="en">${escapeHtml(topic.art.word)}</i></span>`;
+  if (topic.art?.word) return `<span class="topic-thumb word" aria-hidden="true">${dailyWordHtml(topic.art)}</span>`;
+  if (topic.image) return `<img class="topic-thumb" src="${escapeHtml(topic.image)}" alt="" loading="lazy" decoding="async">`;
+  return `<span class="topic-thumb placeholder" aria-hidden="true">${escapeHtml(topic.title.replace(/^오늘의 /, "").slice(0, 1))}</span>`;
+}
 
 function homeTopicProgress(id) {
   const saved = readJsonObject(learningSessionStorageKey())[id];
@@ -4103,7 +4152,8 @@ function homeTopicProgress(id) {
 function homeTopicList() {
   if (homeMode === "daily") {
     return dailyPackEntries("all").map(([id, pack]) => ({
-      value: id, title: dailyPackTitle(id, pack), summary: Object.fromEntries(contentModes.daily.categories)[pack.category] || "일상 회화",
+      value: id, title: dailyPackTitle(id, pack), art: dailyTopicArt(pack.levels?.[homeLevel] || []),
+      summary: (pack.levels?.[homeLevel] || []).map((row) => row[3]).filter(Boolean).join(" · "),
       count: pack.levels?.[homeLevel]?.length || 0, date: "", image: "", id: `daily|${id}|${pack.dailyDate || selectedDailyDate}|L${homeLevel}`
     }));
   }
@@ -4127,9 +4177,9 @@ function renderHomeTopics() {
   const topics = homeTopicList().filter((topic) => topic.count > 0);
   grid.innerHTML = topics.slice(0, homeTopicLimit).map((topic) => {
     const progress = homeTopicProgress(topic.id);
-    const facts = [topic.date, `${topic.count}문장`, topic.ai ? "AI 요약" : ""].filter(Boolean).join(" · ");
+    const facts = [topic.date, `${topic.count}문장`, topic.ai ? "AI 요약" : "", topic.art?.image ? "AI 그림" : ""].filter(Boolean).join(" · ");
     return `<button type="button" class="topic-card" data-topic="${escapeHtml(topic.value)}">
-      ${topic.image ? `<img class="topic-thumb" src="${escapeHtml(topic.image)}" alt="" loading="lazy" decoding="async">` : `<span class="topic-thumb placeholder" aria-hidden="true">${escapeHtml(topic.title.replace(/^오늘의 /, "").slice(0, 1))}</span>`}
+      ${topicThumbHtml(topic)}
       <span class="topic-text"><b>${escapeHtml(topic.title)}</b><span>${escapeHtml(topic.summary || "")}</span><small>${escapeHtml(facts)}${progress ? ` <em>${progress}</em>` : ""}</small></span>
     </button>`;
   }).join("") || '<p class="sheet-note">이 레벨에 준비된 주제가 없어요. 다른 레벨을 골라 보세요.</p>';
@@ -4173,7 +4223,9 @@ function setupHomeTopics() {
     const card = event.target.closest("[data-topic]");
     if (card) startHomeTopic(card.dataset.topic, card);
   });
-  loadGeneratedNewsCatalog().then(renderHomeTopics);
+  $("#todayThumb").addEventListener("error", (event) => { event.currentTarget.hidden = true; });
+  loadGeneratedNewsCatalog().then(renderHome);
+  loadDailyArt().then(renderHome);
 }
 
 // 시트를 닫으면 연 버튼으로 포커스를 돌려준다(레슨을 골라 홈으로 가는 경우는 홈이 직접 포커스를 잡는다).

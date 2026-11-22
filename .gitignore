@@ -15,3 +15,6 @@ tools/tts/node_modules/
 tools/news/.pipeline-key
 tools/news/logs/
 .dev.vars
+
+# 초대 코드 원문(이 PC에만 둔다)
+tools/access/*.local.*

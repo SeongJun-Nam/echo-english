@@ -8,13 +8,19 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SITE = (process.env.SITE_URL || "https://echo-english-db6.pages.dev").replace(/\/+$/, "");
+// 사이트가 초대제로 잠겨 있어서 파이프라인 열쇠를 함께 보낸다(환경변수 ECHO_PIPELINE_KEY 또는 tools/news/.pipeline-key).
+const keyFile = path.join(root, "tools", "news", ".pipeline-key");
+const KEY = (process.env.ECHO_PIPELINE_KEY || (fs.existsSync(keyFile) ? fs.readFileSync(keyFile, "utf8") : "")).trim();
 const newsDir = path.join(root, "content", "news");
 const audioDir = path.join(root, "audio", "tts", "af_heart", "news");
 
 async function get(url, { json = false, optional = false } = {}) {
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(60000) });
+      const response = await fetch(url, { headers: KEY ? { "X-Echo-Key": KEY } : {}, signal: AbortSignal.timeout(60000) });
+      if (response.status === 401 || response.status === 503) {
+        throw Object.assign(new Error("사이트가 잠겨 있어 되살리지 못했습니다. 파이프라인 열쇠를 확인하세요."), { locked: true });
+      }
       const type = response.headers.get("content-type") || "";
       // 없는 파일은 Pages가 앱 첫 화면(HTML)으로 답하므로 HTML이면 없는 것으로 본다.
       if (!response.ok || (type.includes("text/html") && !url.endsWith(".html"))) {
@@ -23,6 +29,7 @@ async function get(url, { json = false, optional = false } = {}) {
       }
       return json ? response.json() : Buffer.from(await response.arrayBuffer());
     } catch (error) {
+      if (error.locked) throw error;
       if (attempt === 3) { if (optional) return null; throw new Error(`${url}: ${error.message}`); }
       await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
     }

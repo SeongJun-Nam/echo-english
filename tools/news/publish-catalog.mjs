@@ -25,12 +25,16 @@ const articles = (fs.existsSync(articleDir) ? fs.readdirSync(articleDir) : [])
   .filter(Boolean)
   .sort((a, b) => `${b.date} ${b.time || ""}`.localeCompare(`${a.date} ${a.time || ""}`));
 
+// 번역·요약이 빈 기사는 음성이 있어도 올리지 않는다(AI 무료 한도를 다 쓴 날). update-news.mjs가 다음 실행에 채운다.
+const translated = (article) => Boolean(article.summary) && Object.values(article.levels || {}).every((level) => level.items.every((item) => item.ko));
+
 const ready = [];
 const waiting = [];
 for (const article of articles) {
   const keys = keysBySlug[article.slug] || [];
   const missing = keys.filter((key) => !available.has(key) || !fileExists(key));
-  if (keys.length && !missing.length) ready.push(article); else waiting.push({ title: article.title, missing: missing.length || "목록 없음" });
+  if (keys.length && !missing.length && translated(article)) ready.push(article);
+  else waiting.push({ title: article.title, reason: !translated(article) ? "번역·요약 미완성" : `남은 음성 ${missing.length || "목록 없음"}` });
 }
 
 const catalog = {
@@ -49,4 +53,4 @@ const catalog = {
 };
 fs.writeFileSync(path.join(newsDir, "catalog.json"), JSON.stringify(catalog, null, 1));
 console.log(`공개: ${ready.length}개 (음성 완료) · 대기: ${waiting.length}개`);
-waiting.forEach((w) => console.log(`  대기 중: ${w.title} — 남은 음성 ${w.missing}`));
+waiting.forEach((w) => console.log(`  대기 중: ${w.title} — ${w.reason}`));

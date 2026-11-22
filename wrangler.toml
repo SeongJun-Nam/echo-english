@@ -8,3 +8,9 @@ compatibility_date = "2026-11-01"
 [ai]
 binding = "AI"
 
+# 초대 코드를 틀린 횟수(functions/_middleware.js). 표: tools/access/schema.sql
+[[d1_databases]]
+binding = "ACCESS_DB"
+database_name = "echo-access"
+database_id = "28eb1c99-5bd4-4ac3-b21f-4c930381a361"
+

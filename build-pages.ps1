@@ -51,4 +51,13 @@ if (Test-Path (Join-Path $newsSource "catalog.json")) {
     if (Test-Path $from) { Copy-Item -Path $from -Destination $newsTarget -Recurse -Force }
   }
 }
+
+# 일상 회화 장면 그림(tools/art/generate-daily-art.mjs가 한 번만 만든다). 없으면 앱이 단어 썸네일을 쓴다.
+$artSource = Join-Path $projectRoot "images/daily"
+$artTarget = Join-Path $outputPath "images/daily"
+if (Test-Path $artTarget) { Remove-Item -LiteralPath $artTarget -Recurse -Force }
+if (Test-Path (Join-Path $artSource "manifest.json")) {
+  New-Item -ItemType Directory -Path $artTarget -Force | Out-Null
+  Copy-Item -Path (Join-Path $artSource "*") -Destination $artTarget -Force -Exclude "*.part"
+}
 Write-Host "Cloudflare Pages bundle ready: $outputPath"

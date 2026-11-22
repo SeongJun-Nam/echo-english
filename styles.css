@@ -1189,8 +1189,15 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .app-bar-brand span { color: var(--muted); font-size: 12px; }
 .app-bar .top-actions { flex-wrap: nowrap; gap: 8px; margin-left: 0; }
 .home { max-width: 1040px; margin: 8px auto 32px; }
-.home-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.home-col { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.home-grid > * { min-width: 0; }
+/* 좁은 화면: 인사 → 이어서 하기 → 주제 → 연속 학습 → 복습 순서 */
+.home-overview { display: contents; }
+.home-overview .home-hello { order: -2; }
+.home-grid > .today-card { order: -1; }
+.home-overview .home-panel { order: 1; }
+#reviewPanel { order: 2; }
+#homeVocab { order: 3; }
 .home-hello { display: grid; gap: 2px; }
 .home-hello h1 { font-size: clamp(24px, 3.2vw, 34px); }
 .home-hello .muted { color: var(--muted); font-size: 13px; }
@@ -1269,11 +1276,9 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .switch[aria-checked="true"] { background: var(--green); }
 .switch[aria-checked="true"]::after { transform: translateX(22px); }
 @media (max-width: 760px) {
-  .home-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .sheet-dialog { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 22px 22px 0 0; }
   .sheet-inner { padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
 }
-.touch-mobile .home-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .touch-mobile .sheet-dialog { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 22px 22px 0 0; }
 .touch-mobile .sheet-inner { padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
 @media (prefers-reduced-motion: reduce) { .switch::after { transition: none; } }
@@ -1281,7 +1286,28 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .app-bar-brand span { white-space: nowrap; }
 .home p, .home h2, .sheet-dialog p, .sheet-dialog h2 { margin: 0; }
 .today-meta { font-weight: 500; line-height: 1.5; }
-@media (min-width: 761px) { .home-col + .home-col { margin-top: 64px; } }
+/* 넓은 화면: 인사와 연속 학습을 왼쪽 위 한 카드로 합치고, 이어서 하기를 바로 옆에 둔다. */
+@media (min-width: 761px) {
+  html:not(.touch-mobile) .home-grid { grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 18px; }
+  html:not(.touch-mobile) .home-overview { display: grid; align-content: space-between; gap: 18px; order: -2; padding: 22px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); }
+  html:not(.touch-mobile) .home-overview .home-hello h1 { font-size: 26px; line-height: 1.3; letter-spacing: -.02em; word-break: keep-all; }
+  html:not(.touch-mobile) .home-overview .home-panel { padding: 18px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+  html:not(.touch-mobile) .home-lessons, html:not(.touch-mobile) #homeVocab { grid-column: 1 / -1; }
+  html:not(.touch-mobile) .home-lessons { margin-top: 12px; }
+  html:not(.touch-mobile) .topic-grid:has(> .topic-card:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html:not(.touch-mobile) #reviewPanel { grid-column: 1 / -1; order: -1; }
+  html:not(.touch-mobile) .home-grid > .today-card { align-content: space-between; }
+  /* 하던 레슨이 있으면 복습은 아래 한 줄로, 없으면 연속 학습 바로 옆에 둔다. */
+  html:not(.touch-mobile) .today-card:not([hidden]) ~ #reviewPanel .review-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 24px; }
+  html:not(.touch-mobile) .today-card:not([hidden]) ~ #reviewPanel .review-row { border-top: 0; }
+  html:not(.touch-mobile) .today-card:not([hidden]) ~ #reviewPanel .review-cta { justify-self: start; padding-inline: 28px; }
+  html:not(.touch-mobile) .today-card[hidden] ~ #reviewPanel { grid-column: 2; align-content: space-between; border-radius: 22px; }
+  /* 하던 레슨도 복습도 없으면 한 줄 카드로 편다. */
+  html:not(.touch-mobile) .home-grid:has(> .today-card[hidden]):has(> #reviewPanel[hidden]) .home-overview { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); align-items: center; }
+  html:not(.touch-mobile) .home-grid:has(> .today-card[hidden]):has(> #reviewPanel[hidden]) .home-overview .home-panel { padding: 0 0 0 24px; border-top: 0; border-left: 1px solid var(--line); }
+  html:not(.touch-mobile) .home-filters { grid-template-columns: 260px minmax(0, 1fr); align-items: center; }
+}
+@media (min-width: 961px) { html:not(.touch-mobile) .topic-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .sheet-inner { grid-template-columns: minmax(0, 1fr); }
 .sheet-inner > *, .sheet-card > * { min-width: 0; }
 .sheet-dialog select { width: 100%; max-width: 100%; }
@@ -1400,7 +1426,14 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .ls-top .ls-icon-btn:active, .topic-card:active { transform: scale(.98); }
 .ls-icon-btn:focus-visible, .topic-card:focus-visible, .home-levels button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .today-card[hidden] { display: none; }
-.home-lessons { display: grid; gap: 14px; }
+.today-body { display: flex; align-items: flex-start; gap: 18px; min-width: 0; }
+.today-text { display: grid; flex: 1; gap: 8px; min-width: 0; }
+.today-thumb { flex: 0 0 auto; width: 200px; aspect-ratio: 3 / 2; border-radius: 14px; object-fit: cover; background: rgba(255, 255, 255, .16); }
+.today-thumb[hidden], .today-summary[hidden] { display: none; }
+.today-card h2 { text-wrap: balance; overflow-wrap: anywhere; }
+.today-summary { font-size: 14px; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+@media (max-width: 760px) { .today-body { flex-direction: column; gap: 14px; } .today-thumb { width: 100%; aspect-ratio: 2 / 1; } .today-text { width: 100%; } }
+.home-lessons, .home-filters { display: grid; gap: 14px; }
 .home-lessons h2 { font-size: 19px; letter-spacing: -.02em; text-wrap: balance; word-break: keep-all; outline: none; }
 .home-levels { display: flex; gap: 6px; }
 .home-levels button { min-height: 44px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; }
@@ -1412,6 +1445,15 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .topic-card[aria-busy="true"] { opacity: .6; }
 .topic-thumb { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; background: var(--mint); }
 .topic-thumb.placeholder { display: grid; place-items: center; color: var(--green); font-size: 28px; font-weight: 800; }
+.topic-thumb.art { position: relative; overflow: hidden; }
+.topic-thumb.art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.topic-thumb.art i { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 20px); padding: 4px 10px; border-radius: 999px; background: var(--card); color: var(--green); font-size: 13px; font-style: normal; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topic-thumb.word, .today-thumb.word { display: grid; align-content: center; gap: 4px; padding: 14px 18px; background: var(--mint); color: var(--green); text-align: left; }
+.topic-thumb.word strong { font-size: 24px; line-height: 1.15; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.topic-thumb.word span, .today-thumb.word span { font-size: 13px; font-weight: 600; word-break: keep-all; }
+.today-thumb.word { background: #fff; }
+.today-thumb.word[hidden] { display: none; }
+.today-thumb.word strong { font-size: 22px; line-height: 1.15; overflow-wrap: anywhere; }
 .topic-text { display: grid; gap: 5px; min-width: 0; padding: 12px 14px 14px; }
 .topic-text b { font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
 .topic-text > span { color: var(--ink); font-size: 13px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
@@ -1421,7 +1463,18 @@ body { word-break: keep-all; overflow-wrap: break-word; }
   .topic-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .topic-card { grid-template-columns: 116px minmax(0, 1fr); align-items: start; padding: 10px; gap: 12px; }
   .topic-thumb { border-radius: 12px; aspect-ratio: 4 / 3; }
+  .topic-thumb.art i { display: none; }
+  .topic-thumb.word { padding: 8px 10px; }
+  .topic-thumb.word strong { font-size: 15px; }
+  .topic-thumb.word span { font-size: 12px; line-height: 1.3; }
   .topic-text { padding: 0; }
   .home-levels button { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .topic-card, .ls-top .ls-icon-btn { transition: none; } .topic-card:hover { transform: none; } }
+@media (min-width: 761px) and (max-width: 960px) {
+  html:not(.touch-mobile) .home-grid { grid-template-columns: 280px minmax(0, 1fr); }
+  html:not(.touch-mobile) .today-thumb { width: 132px; }
+  html:not(.touch-mobile) .today-card h2 { font-size: 20px; }
+  .today-thumb.word { padding: 10px 12px; }
+  .today-thumb.word strong { font-size: 17px; }
+}

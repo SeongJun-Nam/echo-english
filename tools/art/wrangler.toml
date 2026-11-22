@@ -1,0 +1,9 @@
+# 일상 회화 그림을 만들 때 이 PC에서만 잠깐 켜는 작업자. 배포하지 않는다.
+name = "daily-art-local"
+main = "worker.mjs"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+[ai]
+binding = "AI"
+remote = true

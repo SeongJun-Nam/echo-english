@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261122-home-1" />
+  <link rel="stylesheet" href="styles.css?v=20261122-home-3" />
 </head>
 <body>
   <div class="app-shell">
@@ -39,19 +39,32 @@
 
       <section class="home" id="homeView" aria-label="홈">
         <div class="home-grid">
-          <div class="home-col">
+          <div class="home-overview">
             <div class="home-hello">
               <span class="muted" id="todayLabel">TODAY</span>
               <h1>안녕하세요, <span class="greeting-name"><span id="learnerGreeting">학습자</span>님</span></h1>
             </div>
-            <article class="today-card" id="todayCard" aria-labelledby="todayTitle" hidden>
-              <span class="today-label" id="todayKicker">이어서 하기</span>
-              <h2 id="todayTitle">레슨을 불러오는 중…</h2>
-              <p class="today-meta" id="todayMeta"></p>
-              <button class="today-cta" id="homeStart" type="button">레슨 시작</button>
-            </article>
-            <section class="home-lessons" aria-labelledby="homeLessonsTitle">
-              <h2 id="homeLessonsTitle">오늘은 어떤 주제로 연습할까요?</h2>
+            <section class="home-panel" id="streakPanel" aria-labelledby="streakTitle">
+              <div class="home-panel-row"><h2 id="streakTitle">연속 학습</h2><b id="streakSummary">0일째</b></div>
+              <div class="wk-track" id="weekTrack" aria-label="이번 주 학습 기록"></div>
+            </section>
+          </div>
+          <article class="today-card" id="todayCard" aria-labelledby="todayTitle" hidden>
+            <div class="today-body">
+              <img class="today-thumb" id="todayThumb" alt="" decoding="async" hidden>
+              <span class="today-thumb word" id="todayWord" aria-hidden="true" hidden></span>
+              <div class="today-text">
+                <span class="today-label" id="todayKicker">이어서 하기</span>
+                <h2 id="todayTitle">레슨을 불러오는 중…</h2>
+                <p class="today-summary" id="todaySummary" hidden></p>
+              </div>
+            </div>
+            <p class="today-meta" id="todayMeta"></p>
+            <button class="today-cta" id="homeStart" type="button">레슨 시작</button>
+          </article>
+          <section class="home-lessons" aria-labelledby="homeLessonsTitle">
+            <h2 id="homeLessonsTitle">오늘은 어떤 주제로 연습할까요?</h2>
+            <div class="home-filters">
               <div class="seg" id="homeModeSeg" role="group" aria-label="학습 콘텐츠 종류">
                 <button type="button" data-home-mode="news" aria-pressed="true">뉴스</button>
                 <button type="button" data-home-mode="daily" aria-pressed="false">일상 회화</button>
@@ -61,23 +74,17 @@
                 <button type="button" data-home-level="2" aria-pressed="false">Level 2</button>
                 <button type="button" data-home-level="3" aria-pressed="false">Level 3</button>
               </div>
-              <div class="topic-grid" id="homeTopics" aria-live="polite"><p class="sheet-note">주제를 불러오는 중이에요.</p></div>
-              <button class="home-ghost" id="homeMore" type="button" hidden>주제 더 보기</button>
-              <button class="ls-textlink" id="homePick" type="button" aria-haspopup="dialog" aria-controls="lessonSheet">카테고리·날짜로 찾기</button>
-            </section>
-          </div>
-          <div class="home-col">
-            <section class="home-panel" id="streakPanel" aria-labelledby="streakTitle">
-              <div class="home-panel-row"><h2 id="streakTitle">연속 학습</h2><b id="streakSummary">0일째</b></div>
-              <div class="wk-track" id="weekTrack" aria-label="이번 주 학습 기록"></div>
-            </section>
-            <section class="home-panel" id="reviewPanel" aria-labelledby="reviewTitle" hidden>
-              <div class="home-panel-row"><h2 id="reviewTitle">오늘 복습 · <span id="reviewCount">0</span>개</h2></div>
-              <div class="review-list" id="reviewList"></div>
-              <button class="review-cta" id="reviewStart" type="button">복습 시작</button>
-            </section>
-            <button class="ls-textlink" id="homeVocab" type="button" hidden>단어장 열기</button>
-          </div>
+            </div>
+            <div class="topic-grid" id="homeTopics" aria-live="polite"><p class="sheet-note">주제를 불러오는 중이에요.</p></div>
+            <button class="home-ghost" id="homeMore" type="button" hidden>주제 더 보기</button>
+            <button class="ls-textlink" id="homePick" type="button" aria-haspopup="dialog" aria-controls="lessonSheet">카테고리·날짜로 찾기</button>
+          </section>
+          <section class="home-panel" id="reviewPanel" aria-labelledby="reviewTitle" hidden>
+            <div class="home-panel-row"><h2 id="reviewTitle">오늘 복습 · <span id="reviewCount">0</span>개</h2></div>
+            <div class="review-list" id="reviewList"></div>
+            <button class="review-cta" id="reviewStart" type="button">복습 시작</button>
+          </section>
+          <button class="ls-textlink" id="homeVocab" type="button" hidden>단어장 열기</button>
         </div>
       </section>
 
@@ -443,6 +450,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="app.js?v=20261122-home-1"></script>
+  <script src="app.js?v=20261122-home-3"></script>
 </body>
 </html>

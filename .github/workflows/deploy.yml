@@ -17,12 +17,17 @@ jobs:
     timeout-minutes: 30
     env:
       HAS_DEPLOY_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+      # 사이트가 초대제로 잠겨 있다. 열쇠가 없으면 뉴스를 되살리지 못하므로 뉴스 검사와 배포를 건너뛴다.
+      HAS_PIPELINE_KEY: ${{ secrets.ECHO_PIPELINE_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: 운영 사이트의 공개 콘텐츠 되살리기
+      - name: 운영 사이트의 콘텐츠 되살리기
+        if: env.HAS_PIPELINE_KEY == 'true'
+        env:
+          ECHO_PIPELINE_KEY: ${{ secrets.ECHO_PIPELINE_KEY }}
         run: node tools/news/restore-from-site.mjs
       - name: 빌드
         shell: pwsh
@@ -32,12 +37,14 @@ jobs:
           (cd pages-dist && python3 -m http.server 8790 --bind 127.0.0.1 > /dev/null 2>&1 &)
           sleep 2
           export ECHO_URL=http://127.0.0.1:8790/
-          node tools/qa/news-daily-flow.mjs
           node tools/qa/tts-flow.mjs
           node tools/qa/smoke.mjs
-          node tools/qa/nav-flow.mjs
+          if [ "$HAS_PIPELINE_KEY" = "true" ]; then
+            node tools/qa/news-daily-flow.mjs
+            node tools/qa/nav-flow.mjs
+          fi
       - name: Cloudflare Pages 배포
-        if: env.HAS_DEPLOY_TOKEN == 'true'
+        if: env.HAS_DEPLOY_TOKEN == 'true' && env.HAS_PIPELINE_KEY == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

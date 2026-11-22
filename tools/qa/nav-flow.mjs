@@ -19,6 +19,21 @@ for (const [width, touch] of [[1280, false], [390, true]]) {
   r.check(`${tag}: home shows ${home.cards.length} topic cards with thumbnail + title and no preset lesson`, home.today && home.cards.length === 6 && home.cards.every((c) => c.t && c.thumb) && !home.wide);
   await b.click("#homeMore");
   r.check(`${tag}: 더 보기 reveals the rest`, (await b.ev("document.querySelectorAll('.topic-card').length")) > 6);
+  // 넓은 화면: 인사와 연속 학습이 왼쪽 위 한 카드. 좁은 화면: 주제 아래.
+  const place = () => b.ev("(() => { const q = (s) => document.querySelector(s).getBoundingClientRect(); const o = q('.home-overview'), s = q('#streakPanel'), h = q('.home-hello'), l = q('.home-lessons'), t = q('#todayCard'); return { inside: s.left >= o.left && s.bottom <= o.bottom && h.top >= o.top && o.width > 0, above: s.bottom <= l.top, left: Math.abs(o.left - l.left) < 2, beside: t.width === 0 || (t.left >= o.right && Math.abs(t.top - o.top) < 2), below: s.top >= l.bottom - 2, wide: document.documentElement.scrollWidth > innerWidth }; })()");
+  const merged = (p) => (!touch && width >= 761 ? p.inside && p.above && p.left && p.beside : p.below) && !p.wide;
+  let p0 = await place();
+  r.check(`${tag}: streak is ${width >= 761 && !touch ? "merged into the top-left card" : "below the topics"}`, merged(p0), JSON.stringify(p0));
+  // 일상 회화 카드: 그림이 있으면 그림, 없으면 핵심 표현
+  await b.click('[data-home-mode="daily"]'); await sleep(900);
+  const dailyCards = () => b.ev("[...document.querySelectorAll('.topic-card')].map((c) => ({ art: !!c.querySelector('.topic-thumb.art img')?.naturalWidth, word: c.querySelector('.topic-thumb.word strong')?.textContent || '', sum: c.querySelector('.topic-text > span').textContent }))");
+  await b.ev("window.__art = dailyArt; dailyArt = { [localPacks.routine.levels[homeLevel][1][0]]: Object.values(window.__art)[0] }; renderHome(); true"); await sleep(900);
+  const dc = await dailyCards();
+  r.check(`${tag}: daily cards show a picture when there is one and a key phrase otherwise (${dc.map((c) => c.art ? "art" : c.word).join(", ")})`, dc.length === 3 && dc[0].art && dc[1].word && dc[2].word && dc.every((c) => /[가-힣].* · /.test(c.sum)));
+  p0 = await place();
+  r.check(`${tag}: 일상 회화 uses the same home layout`, merged(p0), JSON.stringify(p0));
+  await b.ev("dailyArt = window.__art; renderHome(); true");
+  await b.click('[data-home-mode="news"]'); await sleep(300);
   const before = await b.ev("levels[currentLevel].title + currentLevel");
   await b.click('[data-home-level="2"]');
   r.check(`${tag}: choosing a level on home does not change the lesson yet`, (await b.ev("levels[currentLevel].title + currentLevel")) === before);
@@ -58,6 +73,13 @@ for (const [width, touch] of [[1280, false], [390, true]]) {
   r.check(`${tag}: browser back closes an open settings sheet first`, s.view === "session" && s.step === 0 && !(await b.ev("document.querySelector('#settingsSheet').open")));
   await b.click("#sessionHome"); await sleep(500); s = await state(b);
   r.check(`${tag}: home button goes straight home and the lesson can be resumed`, s.view === "home" && await b.ev("!document.querySelector('#todayCard').hidden && /2번째 문장/.test(document.querySelector('#homeStart').textContent)"));
+  p0 = await place();
+  r.check(`${tag}: resume card sits next to the streak card on a wide screen`, merged(p0), JSON.stringify(p0));
+  const resume = await b.ev("({ img: document.querySelector('#todayThumb').naturalWidth > 0 && !document.querySelector('#todayThumb').hidden, sum: document.querySelector('#todaySummary').textContent, meta: newsCatalogMeta[selectedArticleBase]?.summary, level: document.querySelector('#homeLevelSeg [aria-pressed=true]').dataset.homeLevel, badge: [...document.querySelectorAll('.topic-card')].some((c) => c.dataset.topic === selectedArticleBase && /학습 중/.test(c.textContent)) })");
+  r.check(`${tag}: resume card shows the article's thumbnail and Korean summary (${resume.sum})`, resume.img && /[가-힣]/.test(resume.meta || "") && resume.sum.startsWith(resume.meta));
+  r.check(`${tag}: topic list follows the lesson's level and marks it 학습 중 (Level ${resume.level})`, resume.level === "2" && resume.badge);
+  await b.click('[data-home-level="3"]'); await b.ev("renderHome(); true");
+  r.check(`${tag}: a level picked on home is kept`, (await b.ev("homeLevel")) === 3);
   await b.click("#homeStart"); await sleep(300);
   await b.click("#sessionBack"); await b.click("#sessionBack"); await b.click("#sessionBack"); await b.click("#sessionBack");
   s = await state(b);
@@ -109,6 +131,15 @@ for (const [width, touch] of [[1280, false], [390, true]]) {
   await b.click(".topic-card"); await sleep(2000);
   s = await state(b);
   r.check(`${tag}: a 일상 회화 card starts a daily lesson (${s.title})`, s.view === "session" && await b.ev("!!levels[currentLevel].local"));
+  await type(b, "x"); await b.click("#sessionNext"); await b.click("#sessionHome"); await sleep(400);
+  await b.ev("window.__art = dailyArt; dailyArt = {}; renderHome(); true");
+  const dailyWord = await b.ev("!document.querySelector('#todayWord').hidden && document.querySelector('#todayWord strong').textContent === lessons()[learningSession.idx].phrase");
+  await b.ev("dailyArt = { [lessons()[learningSession.idx].sentence]: Object.values(window.__art)[0] }; renderHome(); true"); await sleep(700);
+  const dailyPic = await b.ev("!document.querySelector('#todayThumb').hidden && document.querySelector('#todayThumb').naturalWidth > 0 && document.querySelector('#todayWord').hidden");
+  r.check(`${tag}: daily resume card shows the key phrase, or the picture when there is one`, dailyWord && dailyPic);
+  await b.ev("dailyArt = {}; renderHome(); true");
+  const daily = await b.ev("({ thumb: document.querySelector('#todayThumb').hidden, sum: document.querySelector('#todaySummary').textContent, ko: lessons()[0].korean })");
+  r.check(`${tag}: a lesson without a summary shows its current sentence in Korean (${daily.sum})`, daily.thumb && daily.sum === `지금 문장: ${daily.ko}`);
   r.check(`${tag}: no console exceptions`, b.errors.length === 0, b.errors.join("\n"));
   await b.close();
 }

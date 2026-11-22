@@ -53,6 +53,18 @@ git diff --check
 
 `pages-dist/`는 생성 파일이므로 Git에 저장하지 않는다. 소스와 빌드 스크립트만 커밋한다.
 
+## 초대제 잠금 (2026-11-22부터)
+
+사이트는 초대받은 사람만 쓴다. `functions/_middleware.js`가 모든 요청을 정적 파일보다 먼저 검사한다.
+
+- 코드 원문은 이 PC의 `tools/access/invites.local.json`과 `tools/access/초대링크.local.txt`에만 있다(git 제외). 서버 비밀값 `ECHO_INVITES`에는 해시만, `ECHO_SESSION_KEY`에는 쿠키 서명 키가 있다. 비밀값이 없으면 모두 막힌다.
+- 코드는 글자·숫자 4자리다(사용자 지정). 짧아서 시도 제한이 꼭 필요하다: 주소(IP)당 한 시간 5번, 전체 하루 30번. 횟수는 D1 `echo-access`(`ACCESS_DB`, 표는 `tools/access/schema.sql`)에 저장하고, D1이 안 되면 새로 들어올 수 없다. 이미 들어온 사람은 영향이 없다. 잘못 막혔으면 `npx wrangler d1 execute echo-access --remote --command "DELETE FROM tries"`.
+- 관리: `node tools/access/invites.mjs add|remove|renew|list|push`. push 뒤 다시 배포해야 적용된다. 취소·재발급하면 그 사람의 로그인도 무효가 된다.
+- 쿠키 없이 여는 것: 정확한 이름의 설치 정보·아이콘, `POST /api/enrich`(자체 열쇠). 폴더째로 열지 않는다.
+- 파이프라인은 `X-Echo-Key`로 통과한다(`restore-from-site.mjs`). GitHub Actions는 비밀값 `ECHO_PIPELINE_KEY`가 있을 때만 되살리기·뉴스 검사·배포를 한다.
+- 확인: `GATE_URL=https://echo-english-db6.pages.dev node tools/qa/access-flow.mjs`.
+- 옛 배포 주소(`<해시>.echo-english-db6.pages.dev`)에는 잠금이 없다. Pages의 Settings → General → Enable access policy로 막거나 옛 배포를 지운다. 무료 요청 한도를 넘었을 때 정적 파일이 열리지 않게 Settings → Runtime → Fail open / closed를 Fail closed로 둔다.
+
 ## 데이터 범위
 
 회원 프로필과 학습 기록은 각 기기의 브라우저 저장소에 보관된다. 같은 주소를 다른 휴대폰에서 열 수는 있지만 현재는 기록이 자동으로 공유되지 않는다. 기기 간 동기화가 필요해지면 Cloudflare D1/KV 또는 별도 인증·데이터 계층을 추가해야 한다.
