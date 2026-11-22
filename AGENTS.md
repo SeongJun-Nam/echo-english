@@ -27,9 +27,12 @@
 - 모든 재생은 `app.js`의 `speak()`를 거친다. `audio/tts/af_heart/manifest.json`에 있는 텍스트는 미리 만든 MP3를 재생한다. 목록에 없는 텍스트만 브라우저 음성(예비 목소리, Google US English 우선)으로 읽는다. 새 재생 기능도 반드시 `speak()` 또는 `speakSequence()`를 쓴다.
 - 레슨 문장·덩어리·예문을 추가하거나 고치면 음성을 다시 만든다.
   1. 로컬 서버 실행 후 `node tools/tts/collect-texts.mjs`를 실행한다(`tools/tts/texts.json` 갱신).
-  2. `FFMPEG=<ffmpeg 경로> node tools/tts/generate-kokoro.mjs`를 실행한다(kokoro-js는 tools/tts에 설치, 있는 파일은 건너뜀, 안 쓰는 파일은 삭제, 앞뒤 무음 제거 형식 `mp3-48k-trim-v2`).
+  2. `FFMPEG=<ffmpeg 경로> node tools/tts/generate-kokoro.mjs`를 실행한다(kokoro-js는 tools/tts에 설치, 있는 파일은 건너뜀, 안 쓰는 파일은 삭제, 앞뒤 무음 제거·음량 맞춤 형식 `mp3-48k-trim-loud-v3`).
   3. `ttsKey()`의 정규화 규칙을 바꾸면 수집·생성 결과가 모두 달라지므로 전체를 다시 만든다.
 - 설정 화면의 목소리 선택은 "예비 목소리"만 바꾼다. 기본 목소리 고정을 설정에서 풀 수 있게 만들지 않는다.
+
+- 기본 재생 속도는 1.0배로 고정한다(사용자 지정, 2026-11-22). "느리게"·묶음 듣기처럼 일부러 느린 버튼만 예외다.
+- 마이크는 녹음하는 동안만 켠다. 녹음이 끝나거나 단계·화면·앱을 옮기면 바로 끄고, 돌아와도 자동으로 켜지 않는다(사용자 지정, 2026-11-22). 새 녹음 기능도 `releaseMicrophone()` 규칙을 따른다.
 
 ## 4. 뉴스는 매일 만들어 음성까지 끝난 것만 공개 (사용자 지정, 2026-11-21)
 

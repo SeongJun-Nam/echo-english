@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261122-rate-1" />
+  <link rel="stylesheet" href="styles.css?v=20261122-home-1" />
 </head>
 <body>
   <div class="app-shell">
@@ -44,13 +44,27 @@
               <span class="muted" id="todayLabel">TODAY</span>
               <h1>안녕하세요, <span class="greeting-name"><span id="learnerGreeting">학습자</span>님</span></h1>
             </div>
-            <article class="today-card" id="todayCard" aria-labelledby="todayTitle">
-              <span class="today-label" id="todayKicker">오늘의 레슨</span>
+            <article class="today-card" id="todayCard" aria-labelledby="todayTitle" hidden>
+              <span class="today-label" id="todayKicker">이어서 하기</span>
               <h2 id="todayTitle">레슨을 불러오는 중…</h2>
               <p class="today-meta" id="todayMeta"></p>
               <button class="today-cta" id="homeStart" type="button">레슨 시작</button>
             </article>
-            <button class="home-ghost" id="homePick" type="button" aria-haspopup="dialog" aria-controls="lessonSheet">다른 레슨 고르기</button>
+            <section class="home-lessons" aria-labelledby="homeLessonsTitle">
+              <h2 id="homeLessonsTitle">오늘은 어떤 주제로 연습할까요?</h2>
+              <div class="seg" id="homeModeSeg" role="group" aria-label="학습 콘텐츠 종류">
+                <button type="button" data-home-mode="news" aria-pressed="true">뉴스</button>
+                <button type="button" data-home-mode="daily" aria-pressed="false">일상 회화</button>
+              </div>
+              <div class="home-levels" id="homeLevelSeg" role="group" aria-label="레벨">
+                <button type="button" data-home-level="1" aria-pressed="true">Level 1</button>
+                <button type="button" data-home-level="2" aria-pressed="false">Level 2</button>
+                <button type="button" data-home-level="3" aria-pressed="false">Level 3</button>
+              </div>
+              <div class="topic-grid" id="homeTopics" aria-live="polite"><p class="sheet-note">주제를 불러오는 중이에요.</p></div>
+              <button class="home-ghost" id="homeMore" type="button" hidden>주제 더 보기</button>
+              <button class="ls-textlink" id="homePick" type="button" aria-haspopup="dialog" aria-controls="lessonSheet">카테고리·날짜로 찾기</button>
+            </section>
           </div>
           <div class="home-col">
             <section class="home-panel" id="streakPanel" aria-labelledby="streakTitle">
@@ -69,11 +83,12 @@
 
       <section class="learning-session" id="learningSession" aria-labelledby="sessionTitle" tabindex="-1" hidden>
         <header class="ls-top">
-          <button class="ls-icon-btn" id="sessionHome" type="button" aria-label="홈으로">←</button>
+          <button class="ls-icon-btn ls-back" id="sessionBack" type="button" aria-label="이전 단계로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
           <div class="ls-title">
             <h2 id="sessionTitle">레슨을 불러오는 중…</h2>
             <p id="sessionProgress">문장 1 / 5</p>
           </div>
+          <button class="ls-icon-btn" id="sessionHome" type="button" aria-label="홈으로" title="홈으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg></button>
           <button class="ls-icon-btn" id="sessionSettings" type="button" aria-label="학습 설정" aria-haspopup="dialog" aria-controls="settingsSheet">⚙</button>
         </header>
         <div class="ls-steps-wrap">
@@ -93,7 +108,7 @@
 
       <section class="learning-session review-session" id="reviewSession" aria-labelledby="reviewSessionTitle" tabindex="-1" hidden>
         <header class="ls-top">
-          <button class="ls-icon-btn" id="reviewHome" type="button" aria-label="홈으로">←</button>
+          <button class="ls-icon-btn" id="reviewHome" type="button" aria-label="홈으로" title="홈으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg></button>
           <div class="ls-title">
             <h2 id="reviewSessionTitle">오늘 복습</h2>
             <p id="reviewProgress">복습 1 / 1</p>
@@ -428,6 +443,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="app.js?v=20261122-rate-1"></script>
+  <script src="app.js?v=20261122-home-1"></script>
 </body>
 </html>

@@ -20,8 +20,8 @@
 - 자원·용량 최적화(2026-11-22):
   - 예약 작업은 우선순위 7(보통 아래)로 돌아 다른 프로그램을 방해하지 않는다.
   - 코드 커밋과 `catalog.json`이 지난 배포와 같으면 빌드·배포를 건너뛴다(`tools/news/logs/last-deploy.txt`). 배포 뒤 `pages-dist`는 지운다(디스크에 음성 두 벌 방지).
-  - 음성 형식 `mp3-48k-trim-v2`: 앞뒤 무음 제거 + MP3 48kbps 모노. 음질 그대로 약 29% 작다. 파일별 형식은 각 음성 폴더의 `_formats.json`에 있고 배포하지 않는다. 형식 상수를 바꾸면 다음 실행에서 해당 파일만 다시 만든다.
-  - 서비스 워커는 음성 캐시를 1,500개까지만 둔다(휴대폰 저장 공간 보호). 캐시 이름 `echo-tts-af_heart-v2`.
+  - 음성 형식 `mp3-48k-trim-loud-v3`: 앞뒤 무음 제거 + 파일마다 말소리 크기를 −18dB로 맞춤 + MP3 48kbps 모노. 파일별 형식은 각 음성 폴더의 `_formats.json`에 있고 배포하지 않는다. 형식 상수를 바꾸면 다음 실행에서 해당 파일만 다시 만든다.
+  - 서비스 워커는 음성 캐시를 1,500개까지만 둔다(휴대폰 저장 공간 보호). 캐시 이름 `echo-tts-af_heart-v3`.
   - `npm install`(tools/tts) 뒤에는 `node tools/tts/prune-node-modules.mjs`로 다른 운영체제용 실행 파일(약 140MB)을 지운다.
 ewsun-daily.ps1`라서 창이 뜨지 않는다(기본 터미널이 Windows Terminal이면 -WindowStyle Hidden이 무시되기 때문). 로그아웃 상태 실행(S4U)은 관리자 권한이 필요해 쓰지 않았다. 수동 실행: `powershell -NoProfile -ExecutionPolicy Bypass -File .	ools
 ewsun-daily.ps1`.

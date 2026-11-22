@@ -49,7 +49,24 @@ const hashOf = (key) => crypto.createHash("sha1").update(key).digest("hex").slic
 
 // 음성 형식. 바꾸면 이 형식으로 만들지 않은 파일을 모두 다시 만든다(파일별 형식은 _formats.json에 기록, 배포에는 안 올림).
 // v2: 앞뒤 무음 제거(-45dB) + MP3 48kbps 모노. 음질은 그대로이고 크기는 약 29% 줄어든다.
-const FORMAT = "mp3-48k-trim-v2";
+// v3: v2 + 음량 맞춤. 파일마다 말소리 구간의 크기를 재서 같은 크기(TARGET_DB)로 올리거나 내리고, 튀는 소리는 리미터로 막는다.
+const FORMAT = "mp3-48k-trim-loud-v3";
+const TARGET_DB = -18;
+function speechGainDb(samples, sampleRate) {
+  const size = Math.round(sampleRate * 0.02);
+  const frames = [];
+  for (let start = 0; start + size <= samples.length; start += size) {
+    let sum = 0;
+    for (let i = start; i < start + size; i += 1) sum += samples[i] * samples[i];
+    frames.push(sum / size);
+  }
+  // 무음은 빼고 잰다: 가장 큰 구간보다 20dB 넘게 작은 구간은 말소리가 아니다.
+  const peak = Math.max(...frames, 0);
+  const voiced = frames.filter((power) => power > peak * 0.01);
+  if (!voiced.length) return 0;
+  const level = 10 * Math.log10(voiced.reduce((a, b) => a + b, 0) / voiced.length);
+  return Math.max(-12, Math.min(12, TARGET_DB - level));
+}
 const TRIM = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse";
 const formatsFile = path.join(outDir, "_formats.json");
 let formats = {};
@@ -69,7 +86,9 @@ for (const [index, item] of texts.entries()) {
   const wav = Buffer.from(audio.toWav());
   // 임시 이름으로 만든 뒤 바꿔서, 중간에 멈춰도 반쯤 쓴 파일이 "이미 있음"으로 남지 않게 한다.
   const partial = `${file}.part.mp3`;
-  const result = spawnSync(ffmpeg, ["-loglevel", "error", "-y", "-f", "wav", "-i", "pipe:0", "-ac", "1", "-af", TRIM, "-b:a", "48k", partial], { input: wav });
+  const gain = speechGainDb(audio.audio, audio.sampling_rate).toFixed(2);
+  const filter = `${TRIM},volume=${gain}dB,alimiter=limit=0.9:attack=2:release=50:level=disabled`;
+  const result = spawnSync(ffmpeg, ["-loglevel", "error", "-y", "-f", "wav", "-i", "pipe:0", "-ac", "1", "-af", filter, "-b:a", "48k", partial], { input: wav });
   if (result.status !== 0) throw new Error(`ffmpeg 실패 (${item.text}): ${result.stderr}`);
   fs.renameSync(partial, file);
   formats[hash] = FORMAT;

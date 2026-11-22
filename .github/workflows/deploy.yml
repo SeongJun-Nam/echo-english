@@ -35,6 +35,7 @@ jobs:
           node tools/qa/news-daily-flow.mjs
           node tools/qa/tts-flow.mjs
           node tools/qa/smoke.mjs
+          node tools/qa/nav-flow.mjs
       - name: Cloudflare Pages 배포
         if: env.HAS_DEPLOY_TOKEN == 'true'
         env:

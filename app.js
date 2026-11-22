@@ -2337,7 +2337,9 @@ function hasPrerenderedAudio(text) {
 }
 
 // 재생 중인 소리(미리 만든 음성·브라우저 음성)를 모두 멈춘다.
+let speakRequestId = 0;
 function stopSpeech() {
+  speakRequestId += 1;
   try { window.speechSynthesis.cancel(); } catch { /* 지원하지 않는 브라우저 */ }
   if (ttsAudio) {
     try { ttsAudio.pause(); } catch { /* 이미 멈춤 */ }
@@ -2372,14 +2374,19 @@ function playPrerendered(url, button, rate, text = "") {
 
 async function speak(text, button, rate = speechRate) {
   stopSpeech();
-  if (!ttsManifest) await Promise.race([loadTtsManifest(), waitForTurn(1500)]);
+  const requestId = speakRequestId;
+  useAudioSession("playback");
+  // 휴대폰에서 목록이 늦게 오면 크기가 다른 예비 음성으로 바뀌므로 넉넉히 기다린다.
+  if (!ttsManifest) await Promise.race([loadTtsManifest(), waitForTurn(5000)]);
   const url = prerenderedAudioUrl(text);
+  if (requestId !== speakRequestId) return; // 기다리는 사이 다른 재생을 눌렀거나 화면을 옮겼다
   if (url) {
     try {
       await playPrerendered(url, button, rate, text);
       return;
     } catch {
       // 파일을 못 받으면(오프라인에서 처음 듣는 문장 등) 브라우저 음성으로 읽는다.
+      if (requestId !== speakRequestId) return;
     }
   }
   return speakWithBrowser(text, button, rate);
@@ -2600,7 +2607,25 @@ function startRecognition(onText) {
 }
 function stopRecognition() { if (recognition) try { recognition.stop(); } catch {} }
 
+// 휴대폰은 마이크가 켜져 있으면 통화 모드처럼 소리를 작게 내보낼 수 있다. 녹음할 때만 켜고 끝나면 바로 놓는다.
+function useAudioSession(type) {
+  try { if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type; } catch { /* 지원하지 않는 브라우저 */ }
+}
+
+function releaseMicrophone() {
+  microphoneStream?.getTracks().forEach((track) => track.stop());
+  microphoneStream = undefined;
+  useAudioSession("playback");
+}
+
+// 음성 인식도 마이크를 쓴다. 결과를 기다리지 않고 바로 끈다.
+function abortRecognition() {
+  if (recognition) try { recognition.abort(); } catch { /* 이미 끝남 */ }
+  recognition = undefined;
+}
+
 async function getMicrophone() {
+  useAudioSession("play-and-record");
   const activeTrack = microphoneStream?.getAudioTracks().find((track) => track.readyState === "live");
   if (activeTrack) return microphoneStream;
   microphoneStream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: { ideal: 1 }, sampleRate: { ideal: 48000 }, sampleSize: { ideal: 16 }, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
@@ -2970,7 +2995,7 @@ $("#dictationSkip").addEventListener("click", () => {
     if (swapWith < queue.length) [queue[position], queue[swapWith]] = [queue[swapWith], queue[position]];
     else queue.push(queue.splice(position, 1)[0]);
   }
-  window.speechSynthesis?.cancel();
+  stopSpeech();
   renderDictation();
 });
 $("#dictationHintCount").addEventListener("click", () => {
@@ -3027,7 +3052,7 @@ const SESSION_STEP_NAMES = ["듣기", "확인", "소리", "말하기"];
 const SESSION_STORE_LIMIT = 40;
 const SESSION_LIST_LIMIT = 200;
 const SESSION_SELF_CHOICES = [["same", "거의 같아요", "다음 문장으로 넘어가요"], ["diff", "조금 달라요", "이 덩어리를 내일 복습에 넣어요"], ["again", "다시 해 볼래요", "듣기부터 이 문장을 한 번 더 해요"]];
-const learningSession = { id: "", profileKey: "", total: 0, idx: 0, step: 0, done: [], typed: "", subsUsed: false, subsShown: false, self: null, missedCur: [], missedWords: [], diffChunks: [], renderKey: "" };
+const learningSession = { id: "", profileKey: "", total: 0, idx: 0, step: 0, done: [], typed: "", subsUsed: false, subsShown: false, self: null, missedCur: [], missedWords: [], diffChunks: [], drafts: {}, renderKey: "" };
 // 말하기 단계의 녹음 상태는 저장하지 않는다(새로고침하면 다시 녹음).
 const sessionRec = { token: 0, state: "idle", url: "", transcript: "", note: "", items: null };
 let sessionRecorder = null;
@@ -3201,11 +3226,12 @@ function resetSessionRec() {
   clearTimeout(sessionRecTimer);
   if (sessionRecorder?.state === "recording") {
     try { sessionRecorder.stop(); } catch { /* 이미 멈춘 녹음기 */ }
-    stopRecognition();
   }
+  abortRecognition();
+  if (microphoneStream) releaseMicrophone();
   sessionRecorder = null;
   if (sessionRec.url) URL.revokeObjectURL(sessionRec.url);
-  Object.assign(sessionRec, { state: "idle", url: "", transcript: "", note: "", items: null });
+  Object.assign(sessionRec, { state: "idle", url: "", transcript: "", note: "", items: null, interrupted: false, pending: false });
   try { sessionAudio?.pause(); } catch { /* 재생 중이 아님 */ }
   sessionAudio = null;
 }
@@ -3218,7 +3244,7 @@ function resetSessionSentence() {
 
 function resetSessionLesson() {
   const s = learningSession;
-  s.done = []; s.idx = 0; s.step = 0; s.missedWords = []; s.diffChunks = [];
+  s.done = []; s.idx = 0; s.step = 0; s.missedWords = []; s.diffChunks = []; s.drafts = {};
   resetSessionSentence();
 }
 
@@ -3445,6 +3471,7 @@ function sessionSpeakMarkup(lesson) {
   const recLabel = rec.state === "rec" ? "녹음 끝내기" : rec.state === "done" ? "● 다시 녹음" : "● 녹음 시작";
   const status = rec.state === "rec" ? "녹음 중… 끝까지 말한 뒤 다시 눌러 주세요."
     : rec.state === "error" ? rec.note
+    : rec.state === "done" && rec.interrupted ? "다른 화면으로 넘어가서 마이크를 껐어요. 그때까지 녹음한 부분은 들을 수 있고, 다시 하려면 ‘다시 녹음’을 눌러 주세요."
     : rec.state === "done" ? "녹음했어요. 원문과 내 목소리를 번갈아 들어 보세요."
     : "원문을 듣고 바로 따라 말해 보세요. 녹음은 선택이에요.";
   return `
@@ -3546,6 +3573,8 @@ function drawLearningSession() {
     applySessionMissedMarks(lesson);
   } else if (s.step === 2) body.innerHTML = sessionSoundMarkup(lesson);
   else body.innerHTML = sessionSpeakMarkup(lesson);
+  $("#sessionBack").setAttribute("aria-label", sessionBackLabel());
+  $("#sessionBack").title = sessionBackLabel();
   const next = $("#sessionNext");
   next.textContent = sessionNextLabel();
   next.disabled = !finished && s.step === 3 && !s.self;
@@ -3562,7 +3591,7 @@ function renderLearningSession(force = false) {
   const profileKey = learningSessionStorageKey();
   const changed = force || id !== s.id || profileKey !== s.profileKey || list.length !== s.total;
   if (changed) {
-    window.speechSynthesis?.cancel();
+    stopSpeech();
     restoreSessionState(id, list.length);
   }
   s.idx = Math.min(s.idx, list.length - 1);
@@ -3604,10 +3633,60 @@ function completeSessionSentence(lesson) {
   addReviewItems(added, s.id, lesson.sentence);
 }
 
+function sessionBackLabel() {
+  const s = learningSession;
+  if (!sessionFinished() && s.step > 0) return `이전 단계로 (${SESSION_STEP_NAMES[s.step - 1]})`;
+  if (!sessionFinished() && s.idx > 0) return `이전 문장으로 (${s.idx}번째)`;
+  return "레슨 고르기로 (홈)";
+}
+
+function keepSessionDraft() {
+  const s = learningSession;
+  if (s.step === 0) s.typed = $("#sessionTyped")?.value ?? s.typed;
+  s.drafts[s.idx] = { step: s.step, typed: s.typed, subsUsed: s.subsUsed, subsShown: s.subsShown, self: s.self, missedCur: [...s.missedCur] };
+}
+
+function applySessionDraft(fallbackStep = 0) {
+  const s = learningSession;
+  resetSessionSentence();
+  const draft = s.drafts[s.idx];
+  s.step = fallbackStep;
+  if (!draft) return;
+  Object.assign(s, { typed: draft.typed, subsUsed: draft.subsUsed, subsShown: draft.subsShown, self: draft.self, missedCur: [...draft.missedCur] });
+}
+
+// 이전으로: 말하기 → 소리 → 확인 → 듣기 → 앞 문장의 말하기. 첫 문장의 듣기에서는 레슨 고르기(홈)로 간다.
+// 적어 둔 답과 고른 평가는 지우지 않는다.
+function goBackInSession() {
+  const s = learningSession;
+  stopSessionSound();
+  if (sessionFinished() || (s.step === 0 && s.idx === 0)) { goHome(); return false; }
+  keepSessionDraft();
+  if (s.step > 0) {
+    s.step -= 1;
+    resetSessionRec();
+  } else {
+    s.idx -= 1;
+    applySessionDraft(3);
+  }
+  writeSessionState();
+  drawLearningSession();
+  focusSessionStage();
+  return true;
+}
+
+function stopSessionSound() {
+  soundPlayId += 1;
+  speakSequenceRunId += 1;
+  stopSpeech();
+  try { sessionAudio?.pause(); } catch { /* 재생 중이 아님 */ }
+}
+
 function advanceLearningSession() {
   const s = learningSession;
   const lesson = lessons()[s.idx];
-  window.speechSynthesis?.cancel();
+  stopSessionSound();
+  stopSpeech();
   if (sessionFinished()) {
     resetSessionLesson();
   } else if (s.step === 0) {
@@ -3627,11 +3706,11 @@ function advanceLearningSession() {
     resetSessionSentence();
     s.step = 0;
   } else {
+    keepSessionDraft();
     completeSessionSentence(lesson);
     const nextIdx = Array.from({ length: s.total }, (_, offset) => (s.idx + 1 + offset) % s.total).find((i) => !s.done.includes(i));
     if (nextIdx !== undefined) s.idx = nextIdx;
-    resetSessionSentence();
-    s.step = 0;
+    applySessionDraft(0);
   }
   if (s.step !== 3) resetSessionRec();
   writeSessionState();
@@ -3663,7 +3742,7 @@ async function toggleSessionRecording() {
     stopRecognition();
     return;
   }
-  window.speechSynthesis?.cancel();
+  stopSpeech();
   try { sessionAudio?.pause(); } catch { /* 재생 중이 아님 */ }
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
     rec.state = "error";
@@ -3672,20 +3751,31 @@ async function toggleSessionRecording() {
     return;
   }
   const token = ++rec.token;
+  rec.interrupted = false;
+  rec.pending = true;
   try {
     const stream = await getMicrophone();
-    if (token !== rec.token) return;
+    if (token === rec.token) rec.pending = false;
+    if (token !== rec.token || document.hidden) {
+      // 허락을 기다리는 사이 화면을 옮겼다. 이 요청의 마이크만 끈다(새로 시작한 녹음은 건드리지 않는다).
+      stream.getTracks().forEach((track) => track.stop());
+      if (microphoneStream === stream) releaseMicrophone();
+      return;
+    }
     const mimeType = preferredMimeType();
     const recorder = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 128000 });
     const chunks = [];
     sessionRecorder = recorder;
     recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
     recorder.onstop = () => {
+      stream.getTracks().forEach((track) => track.stop());
+      if (microphoneStream === stream || !microphoneStream) releaseMicrophone();
       if (token !== rec.token) return;
       const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
       if (rec.url) URL.revokeObjectURL(rec.url);
       rec.url = URL.createObjectURL(blob);
       rec.state = "done";
+      sessionRecorder = null;
       rec.note = "";
       rec.transcript = "";
       rec.items = null;
@@ -3718,7 +3808,9 @@ async function toggleSessionRecording() {
     sessionRecTimer = setTimeout(() => { if (sessionRecorder === recorder && recorder.state === "recording") { recorder.stop(); stopRecognition(); } }, 25000);
     redrawSessionSpeak("sessionRecBtn");
   } catch (error) {
+    releaseMicrophone();
     if (token !== rec.token) return;
+    rec.pending = false;
     rec.state = "error";
     rec.note = sessionMicMessage(error);
     redrawSessionSpeak("sessionRecBtn");
@@ -3727,7 +3819,7 @@ async function toggleSessionRecording() {
 
 function sessionPlayMine(button) {
   if (!sessionRec.url) return;
-  window.speechSynthesis?.cancel();
+  stopSpeech();
   try { sessionAudio?.pause(); } catch { /* 재생 중이 아님 */ }
   const audio = new Audio(sessionRec.url);
   sessionAudio = audio;
@@ -3789,7 +3881,7 @@ function showPracticeTool(tool) {
 function openPracticeTool(tool = practiceTool || "dictation") {
   const tools = $("#practiceTools");
   if (!tools) return;
-  window.speechSynthesis?.cancel();
+  stopSpeech();
   resetSessionRec();
   $("#learningSession").hidden = true;
   $("#sessionBelow").hidden = true;
@@ -3802,7 +3894,7 @@ function openPracticeTool(tool = practiceTool || "dictation") {
 function closePracticeTools({ focus = true } = {}) {
   if (!practiceToolsOpen()) return;
   stopShadowSequence();
-  window.speechSynthesis?.cancel();
+  stopSpeech();
   $("#practiceTools").hidden = true;
   $("#learningSession").hidden = false;
   $("#sessionBelow").hidden = false;
@@ -3881,6 +3973,7 @@ function setupLearningSession() {
   $$(".practice-switch button").forEach((button) => button.addEventListener("click", () => showPracticeTool(button.dataset.tool)));
   $("#sessionSecondary").addEventListener("click", openLessonSheet);
   $("#sessionHome").addEventListener("click", goHome);
+  $("#sessionBack").addEventListener("click", goBackInSession);
   $("#sessionSettings").addEventListener("click", openSettingsSheet);
 }
 setupLearningSession();
@@ -3913,7 +4006,10 @@ function renderHome() {
   const total = lessons().length;
   const minutes = Math.max(1, Math.round(total * 1.5));
   const started = s.done.length > 0 || s.step > 0 || Boolean(s.typed.trim());
-  $("#todayKicker").textContent = `오늘의 레슨 · ${lessonModeLabel()} · Level ${currentLevel}`;
+  // 하던 레슨이 있을 때만 "이어서 하기"를 보여 준다. 새 레슨은 아래 주제 카드에서 직접 고른다.
+  $("#todayCard").hidden = !started || sessionFinished();
+  renderHomeTopics();
+  $("#todayKicker").textContent = `이어서 하기 · ${lessonModeLabel()} · Level ${currentLevel}`;
   $("#todayTitle").textContent = level.title || "Biodegradable tampons";
   $("#todayMeta").textContent = `${total}문장 · 약 ${minutes}분 · 문장마다 듣기 → 확인 → 소리 → 말하기`;
   $("#homeStart").textContent = sessionFinished() ? "다시 하기" : started ? `이어서 하기 · ${s.idx + 1}번째 문장` : "레슨 시작";
@@ -3925,7 +4021,7 @@ function setAppView(view) {
   appView = view === "session" ? "session" : view === "review" ? "review" : "home";
   const home = appView === "home";
   stopShadowSequence();
-  window.speechSynthesis?.cancel();
+  stopSpeech();
   $("#homeView").hidden = !home;
   $("#appBar").hidden = !home;
   $("#learningSession").hidden = appView !== "session";
@@ -3934,6 +4030,7 @@ function setAppView(view) {
   $("#practiceTools").hidden = true;
   if (!home) $("#vocabularySection").hidden = true;
   document.body.dataset.view = appView;
+  syncAppHistory();
   if (home) {
     resetSessionRec();
     renderMotivation();
@@ -3957,10 +4054,126 @@ function startLesson() {
   $("#sessionStageTitle")?.focus({ preventScroll: true });
 }
 
+// 브라우저·휴대폰의 뒤로 가기: 레슨에서는 이전 단계로, 복습에서는 홈으로. 앱이 바로 닫히거나 나가지 않게 한다.
+let appHistoryArmed = history.state?.echoView === "inner";
+let ignoreNextPop = false;
+function syncAppHistory() {
+  const inner = appView !== "home";
+  if (inner && !appHistoryArmed) {
+    history.pushState({ echoView: "inner" }, "");
+    appHistoryArmed = true;
+  } else if (!inner && appHistoryArmed) {
+    appHistoryArmed = false;
+    ignoreNextPop = true;
+    history.back();
+  }
+}
+window.addEventListener("popstate", () => {
+  if (ignoreNextPop) { ignoreNextPop = false; return; }
+  if (appView === "home") return;
+  appHistoryArmed = false;
+  const openDialog = document.querySelector("dialog[open]");
+  if (openDialog) { openDialog.close(); syncAppHistory(); return; }
+  if (!$("#practiceTools").hidden) { $("#practiceBack").click(); syncAppHistory(); return; }
+  if (appView === "session") { if (goBackInSession()) syncAppHistory(); }
+  else goHome();
+});
+
 function goHome() {
+  stopSessionSound();
   setAppView("home");
   window.scrollTo({ top: 0, behavior: "instant" });
-  $("#homeStart")?.focus({ preventScroll: true });
+  ($("#todayCard").hidden ? $("#homeLessonsTitle") : $("#homeStart"))?.focus({ preventScroll: true });
+}
+
+// ---- 홈: 썸네일과 제목을 보고 주제를 고르는 화면 ----
+const HOME_TOPIC_STEP = 6;
+let homeMode = currentContentMode === "daily" ? "daily" : "news";
+let homeLevel = currentLevel;
+let homeTopicLimit = HOME_TOPIC_STEP;
+let homeTopicBusy = false;
+
+function homeTopicProgress(id) {
+  const saved = readJsonObject(learningSessionStorageKey())[id];
+  if (!saved) return "";
+  if (Array.isArray(saved.done) && saved.done.length >= Number(saved.n)) return "완료";
+  return saved.done?.length || saved.step || saved.typed ? "학습 중" : "";
+}
+
+function homeTopicList() {
+  if (homeMode === "daily") {
+    return dailyPackEntries("all").map(([id, pack]) => ({
+      value: id, title: dailyPackTitle(id, pack), summary: Object.fromEntries(contentModes.daily.categories)[pack.category] || "일상 회화",
+      count: pack.levels?.[homeLevel]?.length || 0, date: "", image: "", id: `daily|${id}|${pack.dailyDate || selectedDailyDate}|L${homeLevel}`
+    }));
+  }
+  return bundledNewsEntries("all").map((entry) => {
+    const meta = newsCatalogMeta[entry.base] || {};
+    const generated = generatedNewsEntry(entry.base);
+    const count = generated ? generated.counts?.[homeLevel] : entry.echo ? ECHO_NEWS_LESSONS[entry.base].levels[homeLevel]?.length : newsLevelSeeds[homeLevel]?.lessons.length;
+    return {
+      value: entry.base, title: entry.title, count: count || 0, date: newsDateLabel(meta.date), image: generated ? meta.image : "", ai: Boolean(generated && meta.summary),
+      summary: generated ? meta.summary : entry.echo ? ECHO_LESSON_LABEL : "News in Levels 기사",
+      id: `news|${entry.base === BUNDLED_ARTICLE_BASE ? "bundled" : entry.base}|L${homeLevel}`
+    };
+  });
+}
+
+function renderHomeTopics() {
+  const grid = $("#homeTopics");
+  if (!grid) return;
+  $$("#homeModeSeg button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.homeMode === homeMode)));
+  $$("#homeLevelSeg button").forEach((button) => button.setAttribute("aria-pressed", String(Number(button.dataset.homeLevel) === homeLevel)));
+  const topics = homeTopicList().filter((topic) => topic.count > 0);
+  grid.innerHTML = topics.slice(0, homeTopicLimit).map((topic) => {
+    const progress = homeTopicProgress(topic.id);
+    const facts = [topic.date, `${topic.count}문장`, topic.ai ? "AI 요약" : ""].filter(Boolean).join(" · ");
+    return `<button type="button" class="topic-card" data-topic="${escapeHtml(topic.value)}">
+      ${topic.image ? `<img class="topic-thumb" src="${escapeHtml(topic.image)}" alt="" loading="lazy" decoding="async">` : `<span class="topic-thumb placeholder" aria-hidden="true">${escapeHtml(topic.title.replace(/^오늘의 /, "").slice(0, 1))}</span>`}
+      <span class="topic-text"><b>${escapeHtml(topic.title)}</b><span>${escapeHtml(topic.summary || "")}</span><small>${escapeHtml(facts)}${progress ? ` <em>${progress}</em>` : ""}</small></span>
+    </button>`;
+  }).join("") || '<p class="sheet-note">이 레벨에 준비된 주제가 없어요. 다른 레벨을 골라 보세요.</p>';
+  const rest = topics.length - homeTopicLimit;
+  $("#homeMore").hidden = rest <= 0;
+  $("#homeMore").textContent = `주제 ${Math.max(0, rest)}개 더 보기`;
+}
+
+// 카드를 누르면 그 주제·레벨로 바꾸고 바로 레슨을 시작한다.
+async function startHomeTopic(value, card) {
+  if (homeTopicBusy) return;
+  homeTopicBusy = true;
+  card?.setAttribute("aria-busy", "true");
+  const mode = homeMode;
+  try {
+    currentLevel = homeLevel;
+    localStorage.setItem("echoLevel", String(currentLevel));
+    if (mode === "daily") selectedLocalPack = value;
+    else { selectedArticleBase = value; localStorage.setItem("echoArticleBase", value); }
+    if (currentContentMode !== mode) await setContentMode(mode);
+    await chooseLearningContent(value);
+    startLesson();
+  } finally {
+    homeTopicBusy = false;
+    card?.removeAttribute("aria-busy");
+  }
+}
+
+function setupHomeTopics() {
+  $("#homeLessonsTitle").tabIndex = -1;
+  $("#homeModeSeg").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-home-mode]");
+    if (button) { homeMode = button.dataset.homeMode; homeTopicLimit = HOME_TOPIC_STEP; renderHomeTopics(); }
+  });
+  $("#homeLevelSeg").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-home-level]");
+    if (button) { homeLevel = Number(button.dataset.homeLevel); renderHomeTopics(); }
+  });
+  $("#homeMore").addEventListener("click", () => { const from = homeTopicLimit; homeTopicLimit += 100; renderHomeTopics(); $$("#homeTopics .topic-card")[from]?.focus({ preventScroll: true }); });
+  $("#homeTopics").addEventListener("click", (event) => {
+    const card = event.target.closest("[data-topic]");
+    if (card) startHomeTopic(card.dataset.topic, card);
+  });
+  loadGeneratedNewsCatalog().then(renderHomeTopics);
 }
 
 // 시트를 닫으면 연 버튼으로 포커스를 돌려준다(레슨을 골라 홈으로 가는 경우는 홈이 직접 포커스를 잡는다).
@@ -4023,6 +4236,7 @@ function setupHomeAndSheets() {
   bindDailySelection();
   $("#homeStart").addEventListener("click", startLesson);
   $("#homePick").addEventListener("click", openLessonSheet);
+  setupHomeTopics();
   $("#homeSettings").addEventListener("click", openSettingsSheet);
   $("#homeVocab").addEventListener("click", openVocabularySection);
   $("#closeVocabulary").addEventListener("click", closeVocabularySection);
@@ -4191,7 +4405,7 @@ function setReviewBar(percent) {
 
 function advanceReview() {
   const rs = reviewSession;
-  window.speechSynthesis?.cancel();
+  stopSpeech();
   if (rs.completed) {
     if (!sessionFinished()) startLesson();
     else goHome();
@@ -4397,7 +4611,22 @@ document.addEventListener("click", (event) => {
   if (learningControl) recordStudyActivity(10);
 });
 
-window.addEventListener("pagehide", () => microphoneStream?.getTracks().forEach((track) => track.stop()));
+// 다른 앱·탭으로 넘어가거나 화면이 꺼지면 바로 마이크를 끈다. 돌아와도 저절로 다시 켜지 않는다(녹음 버튼을 눌러야 켜진다).
+function turnOffMicrophoneInBackground() {
+  if (sessionRecorder?.state === "recording") {
+    sessionRec.interrupted = true; // 지금까지 녹음한 부분은 남기고, 돌아왔을 때 이유를 알려 준다
+    clearTimeout(sessionRecTimer);
+    try { sessionRecorder.stop(); } catch { /* 이미 멈춘 녹음기 */ }
+  } else if (sessionRec.pending) {
+    sessionRec.token += 1; // 마이크 허락을 기다리던 중이면 나중에 허락돼도 켜지 않는다
+    sessionRec.pending = false;
+  }
+  abortRecognition();
+  releaseMicrophone();
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) turnOffMicrophoneInBackground(); });
+document.addEventListener("freeze", turnOffMicrophoneInBackground);
+window.addEventListener("pagehide", turnOffMicrophoneInBackground);
 setupRuntime();
 registerServiceWorker();
 renderMotivation();
