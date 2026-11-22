@@ -63,7 +63,7 @@ git diff --check
 - 쿠키 없이 여는 것: 정확한 이름의 설치 정보·아이콘, `POST /api/enrich`(자체 열쇠). 폴더째로 열지 않는다.
 - 파이프라인은 `X-Echo-Key`로 통과한다(`restore-from-site.mjs`). GitHub Actions는 비밀값 `ECHO_PIPELINE_KEY`가 있을 때만 되살리기·뉴스 검사·배포를 한다.
 - 확인: `GATE_URL=https://echo-english-db6.pages.dev node tools/qa/access-flow.mjs`.
-- 옛 배포 주소(`<해시>.echo-english-db6.pages.dev`)에는 잠금이 없다. Pages의 Settings → General → Enable access policy로 막거나 옛 배포를 지운다. 무료 요청 한도를 넘었을 때 정적 파일이 열리지 않게 Settings → Runtime → Fail open / closed를 Fail closed로 둔다.
+- 잠금이 없던 옛 배포 34개는 2026-11-22에 지웠다. 배포 목록은 25개까지만 보이므로 지운 뒤 다시 확인한다. 무료 요청 한도를 넘었을 때 정적 파일이 열리지 않게 Settings → Runtime → Fail open / closed를 Fail closed로 둔다.
 
 ## 데이터 범위
 
