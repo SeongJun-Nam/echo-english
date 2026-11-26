@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const file = path.join(here, "invites.local.json");
 const linksFile = path.join(here, "초대링크.local.txt");
-const SITE = "https://echo-english-db6.pages.dev";
+const SHARE_URL = "https://listenandsay.pages.dev";
 const PROJECT = "echo-english";
 const [action = "list", name = ""] = process.argv.slice(2);
 const data = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : { sessionKey: crypto.randomBytes(32).toString("hex"), invites: {} };
@@ -32,7 +32,7 @@ const hashOf = (code) => crypto.createHash("sha256").update(code.toUpperCase().r
 
 function save() {
   fs.writeFileSync(file, `${JSON.stringify(data, null, 1)}\n`);
-  const lines = Object.entries(data.invites).map(([who, code]) => `${who}\n  링크: ${SITE}/#invite=${code}\n  코드: ${code}\n`);
+  const lines = Object.entries(data.invites).map(([who, code]) => `${who}\n  링크: ${SHARE_URL}/#invite=${code}\n  코드: ${code}\n`);
   fs.writeFileSync(linksFile, `초대 링크 (한 사람에게 하나씩, 공개된 곳에 올리지 않기)\n\n${lines.join("\n")}`);
 }
 

@@ -1167,3 +1167,14 @@
 - 첫 화면 검사에서 320px와 390px의 새 이름이 두 줄로 표시됐다. 상단 이름의 줄바꿈을 막고 재검사해 두 화면과 1280px에서 한 줄 표시를 확인했다.
 - 검증은 제목·헤더·설치 정보·아이콘·서비스 워커 캐시, 로컬 초대 화면 401 응답과 로컬 서버 진입, `node tools/qa/smoke.mjs` 4/4, `node tools/qa/news-flow.mjs` 78/78, JavaScript·Python·SVG 문법과 `git diff --check`를 포함했다.
 - 남은 사항은 운영 배포와 기존 설치 바로가기의 실제 기기 갱신 확인이다. 미커밋 변경이 있는 동안 예약 작업의 배포 단계는 보류된다.
+
+## 2026-11-27 — Large · 운영 이름과 공유 링크
+
+- 목표는 `ListenAndSay` 이름의 공유 주소를 열고 기존 주소의 초대 로그인과 학습 기록을 이어 쓰는 것이다. Cloudflare Pages 기본 주소의 이름 변경 제한을 확인해 새 공유 주소를 기존 앱으로 연결하기로 했다.
+- 앱 이름은 `fdf1bef`를 운영에 배포했다. `npx.cmd --yes wrangler@4.166.0 pages deploy pages-dist --project-name echo-english --branch main` 실행 결과는 `https://6ecf8372.echo-english-db6.pages.dev`다.
+- PowerShell의 직접 스크립트 실행은 정책에서 막혔다. 저장소에 안내된 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build-pages.ps1`로 빌드했다. 배포 전에 기사 31개의 번역·요약·썸네일과 Kokoro Heart 음성 6,348개의 존재를 확인했다.
+- 운영 제목, 초대 화면, 설치 이름과 아이콘, 서비스 워커 버전과 공개 목록 31개를 확인했다. 운영 `tools/qa/access-flow.mjs`는 45/45 통과했다.
+- 공유 프로젝트 `listenandsay`의 최초 생성 명령은 Workers로 위임되면서 정적 진입점 오류로 실패했다. Wrangler의 `pages project create listenandsay --production-branch main --force`로 Pages 프로젝트를 만든 뒤 정적 파일 두 개를 배포했다. 공유 주소는 `https://listenandsay.pages.dev/`, 배포 기록은 `https://6bbbca51.listenandsay.pages.dev`다.
+- 새 주소가 302로 기존 운영 주소의 `듣고 한마디` 초대 화면에 도달하고 401로 보호되는 것을 확인했다. Chrome으로 링크 조각이 전달되는 것도 확인했다.
+- 초대 도구와 PC에 저장된 초대 링크 4개를 새 공유 주소로 갱신했다. `git check-ignore --quiet`에 두 파일을 함께 넘긴 첫 검사가 실패해 파일별로 다시 확인했다. 코드 원문이나 쿠키 없이 공개 공유 주소를 전달한다.
+- 남은 확인 사항은 실제 기기에 이미 설치된 바로가기의 이름 갱신이다. 공유 링크에서 이동한 후에는 앱 운영 주소가 주소창에 표시된다.

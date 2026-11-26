@@ -2,6 +2,8 @@
 
 운영 주소: https://echo-english-db6.pages.dev/
 
+새 공유 링크에서 기존 운영 주소로 이동해 같은 브라우저의 초대 로그인과 학습 기록을 이어 쓸 수 있다. [듣고 한마디 공유 링크](https://listenandsay.pages.dev/)
+
 이 배포는 별도 Python 서버 없이 정적 파일로 동작한다. 영어 레슨, 일상 회화, TTS(Kokoro Heart 미리 만든 음성), 로그인 프로필, 주간 목표·XP·연속 학습 기록은 브라우저에서 동작한다. Cloudflare Pages Functions는 콘텐츠 생성용 AI 엔드포인트(`functions/api/enrich.js`) 하나만 있다.
 
 ## 매일 뉴스 콘텐츠 (2026-11-21부터)
@@ -52,6 +54,14 @@ git diff --check
 ```
 
 `pages-dist/`는 생성 파일이므로 Git에 저장하지 않는다. 소스와 빌드 스크립트만 커밋한다.
+
+## 공유 링크 배포
+
+`tools/share/public/_redirects`는 공유 주소를 앱 운영 주소로 연결한다. 링크의 초대 코드 부분은 브라우저가 도착 주소에 전달한다. 공유 주소 설정을 바꿀 때는 저장소 루트에서 다음 명령을 실행한다.
+
+```powershell
+npx.cmd --yes wrangler@4.166.0 --cwd tools/share pages deploy public --project-name listenandsay --branch main
+```
 
 ## 초대제 잠금 (2026-11-22부터)
 
