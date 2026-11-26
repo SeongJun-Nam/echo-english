@@ -1,4 +1,4 @@
-"""Echo local server with a small, read-only News in Levels bridge."""
+"""ListenAndSay local server with a small, read-only News in Levels bridge."""
 
 from __future__ import annotations
 
@@ -658,7 +658,7 @@ def get_daily_conversation(date_key: str) -> dict[str, object]:
     }
 
 
-class EchoHandler(SimpleHTTPRequestHandler):
+class ListenAndSayHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
@@ -714,9 +714,9 @@ def main() -> None:
     argument_parser.add_argument("--host", default=os.environ.get("HOST", "127.0.0.1"))
     argument_parser.add_argument("--port", type=int, default=default_port)
     args = argument_parser.parse_args()
-    server = ThreadingHTTPServer((args.host, args.port), EchoHandler)
+    server = ThreadingHTTPServer((args.host, args.port), ListenAndSayHandler)
     display_host = "127.0.0.1" if args.host in {"0.0.0.0", ""} else args.host
-    print(f"Echo is running at http://{display_host}:{args.port}/")
+    print(f"ListenAndSay is running at http://{display_host}:{args.port}/")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

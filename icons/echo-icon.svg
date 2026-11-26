@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Echo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="듣고 한마디">
   <rect width="512" height="512" rx="128" fill="#7257e8"/>
-  <circle cx="256" cy="372" r="13" fill="#ffd969"/>
-  <text x="256" y="318" text-anchor="middle" font-size="286" font-family="Arial, Helvetica, sans-serif" font-weight="800" fill="#ffffff">e</text>
+  <path d="M326 130H186v68h140M167 246h178M326 294H186v68h140" fill="none" stroke="#fff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="256" cy="417" r="13" fill="#ffd969"/>
 </svg>

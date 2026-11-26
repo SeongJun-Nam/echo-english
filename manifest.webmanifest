@@ -1,6 +1,6 @@
 {
-  "name": "Echo — 살아있는 영어 쉐도잉",
-  "short_name": "Echo",
+  "name": "듣고 한마디",
+  "short_name": "듣고 한마디",
   "description": "오늘의 영어 레슨과 꾸준한 학습 리듬에 집중하는 영어 쉐도잉 앱",
   "lang": "ko",
   "start_url": "/?source=pwa",

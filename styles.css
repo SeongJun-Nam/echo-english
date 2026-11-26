@@ -1185,7 +1185,7 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .app-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0 6px; }
 .app-bar[hidden], .home[hidden] { display: none !important; }
 .app-bar-brand { display: grid; line-height: 1.25; }
-.app-bar-brand b { font-size: 20px; letter-spacing: -.01em; }
+.app-bar-brand b { font-size: 20px; letter-spacing: -.01em; white-space: nowrap; }
 .app-bar-brand span { color: var(--muted); font-size: 12px; }
 .app-bar .top-actions { flex-wrap: nowrap; gap: 8px; margin-left: 0; }
 .home { max-width: 1040px; margin: 8px auto 32px; }

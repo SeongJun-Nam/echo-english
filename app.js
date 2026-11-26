@@ -34,8 +34,8 @@ const levels = {
 
 const newsLevelSeeds = JSON.parse(JSON.stringify(levels));
 
-// ---- Echo 자체 제작 뉴스 레슨 (서버 없이도 고를 수 있는 내장 레슨) ----
-// 모두 Echo가 직접 쓴 원문이다. 한 레슨은 같은 이야기를 Level 1·2·3으로 다섯 문장씩 풀어 쓴다(문장 번호가 같으면 같은 장면).
+// ---- 자체 제작 뉴스 레슨 (서버 없이도 고를 수 있는 내장 레슨) ----
+// 한 레슨은 같은 이야기를 Level 1·2·3으로 다섯 문장씩 풀어 쓴다(문장 번호가 같으면 같은 장면).
 // 행 형식: [문장, 번역, 덩어리, 덩어리 뜻, 소리 팁, 예문1, 예문1 번역, 예문2, 예문2 번역]. echoLessonFromRow가 기존 레슨 항목 모양으로 바꾼다.
 const ECHO_NEWS_LESSONS = {
   "bundled:city-bike-lanes": {
@@ -511,7 +511,7 @@ const generatedNewsArticles = {};
 const BUNDLED_ARTICLE_BASE = "bundled:biodegradable-tampons";
 const BUNDLED_ARTICLE_TITLE = "Starter English · Biodegradable alternatives";
 const BUNDLED_ARTICLE_CATEGORY = "science";
-const ECHO_LESSON_LABEL = "Echo 자체 제작 레슨";
+const ORIGINAL_LESSON_LABEL = "듣고 한마디 자체 제작 레슨";
 // 기본 목소리 우선순위: Chrome의 Google US English → Apple 기기의 Samantha. 둘 다 없으면 점수가 가장 높은 영어 음성.
 const DEFAULT_TTS_VOICE_NAMES = [/^google us english$/i, /^samantha(?:\s|$)/i];
 const DEFAULT_TTS_LANG = "en-US";
@@ -560,7 +560,7 @@ async function detectServerApi() {
   }
 }
 
-// ---- 서버 없이 쓰는 뉴스 카탈로그: News in Levels 기사 1개 + Echo 자체 제작 레슨(ECHO_NEWS_LESSONS) ----
+// ---- 서버 없이 쓰는 뉴스 카탈로그: News in Levels 기사 1개 + 자체 제작 레슨 ----
 function isBundledNewsBase(base) {
   return base === BUNDLED_ARTICLE_BASE || Object.prototype.hasOwnProperty.call(ECHO_NEWS_LESSONS, base) || Boolean(generatedNewsEntry(base));
 }
@@ -672,7 +672,7 @@ function bundledNewsEntries(category = "all") {
   Object.entries(ECHO_NEWS_LESSONS).forEach(([base, lesson]) => entries.push({ base, title: lesson.title, category: lesson.category, echo: true, sentences: lesson.levels[1].length }));
   const bundled = entries
     .filter((entry) => category === "all" || entry.category === category)
-    .map((entry) => ({ ...entry, meta: `${labels[entry.category] || ""} · ${entry.sentences}문장 · ${entry.echo ? ECHO_LESSON_LABEL : "News in Levels 기사 · 원음 있음"}` }));
+    .map((entry) => ({ ...entry, meta: `${labels[entry.category] || ""} · ${entry.sentences}문장 · ${entry.echo ? ORIGINAL_LESSON_LABEL : "News in Levels 기사 · 원음 있음"}` }));
   // 매일 만든 새 기사가 먼저(최신순), 그 뒤에 내장 레슨.
   const generated = generatedNewsCatalog
     .filter((entry) => category === "all" || (entry.categories || []).includes(category))
@@ -715,7 +715,7 @@ function syncBundledNewsList() {
   const fresh = entries.filter((entry) => entry.generated).length;
   setCatalogStatus(fresh
     ? `${label}새 기사 ${fresh}개와 내장 레슨 ${entries.length - fresh}개 중에서 골라요. 새 기사는 매일 음성까지 만든 뒤 올라와요.`
-    : `${label}내장 뉴스 레슨 ${entries.length}개 중에서 골라요. Echo가 직접 쓴 레슨과 기사 원문 1개가 들어 있어요.`, "success");
+    : `${label}내장 뉴스 레슨 ${entries.length}개 중에서 골라요. 듣고 한마디에서 만든 레슨과 기사 원문 1개가 들어 있어요.`, "success");
   syncShadowLearningControls();
 }
 
@@ -4163,7 +4163,7 @@ function homeTopicList() {
     const count = generated ? generated.counts?.[homeLevel] : entry.echo ? ECHO_NEWS_LESSONS[entry.base].levels[homeLevel]?.length : newsLevelSeeds[homeLevel]?.lessons.length;
     return {
       value: entry.base, title: entry.title, count: count || 0, date: newsDateLabel(meta.date), image: generated ? meta.image : "", ai: Boolean(generated && meta.summary),
-      summary: generated ? meta.summary : entry.echo ? ECHO_LESSON_LABEL : "News in Levels 기사",
+      summary: generated ? meta.summary : entry.echo ? ORIGINAL_LESSON_LABEL : "News in Levels 기사",
       id: `news|${entry.base === BUNDLED_ARTICLE_BASE ? "bundled" : entry.base}|L${homeLevel}`
     };
   });

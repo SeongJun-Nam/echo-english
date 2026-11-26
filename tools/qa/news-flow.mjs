@@ -31,7 +31,7 @@ async function run(width, touch) {
   await b.click('#homePick'); await sleep(300);
   let items = await sheetItems(b);
   r.check(`${tag}: lesson sheet lists >= 7 news lessons (${items.length}), tampons first and selected`, items.length >= 7 && items[0].value === TAMPONS && items[0].pressed && items.filter((i) => i.pressed).length === 1);
-  r.check(`${tag}: every list item shows category · 문장 수 · source (${items.map((i) => i.meta).slice(0, 2).join(' / ')})`, items.every((i) => /^.+ · 5문장 · (Echo 자체 제작 레슨|News in Levels 기사 · 원음 있음)$/.test(i.meta)));
+  r.check(`${tag}: every list item shows category · 문장 수 · source (${items.map((i) => i.meta).slice(0, 2).join(' / ')})`, items.every((i) => /^.+ · 5문장 · (듣고 한마디 자체 제작 레슨|News in Levels 기사 · 원음 있음)$/.test(i.meta)));
   const ctl = await b.ev("({ cat: !!document.querySelector('#categorySelect').offsetParent && !document.querySelector('#categorySelect').disabled, opts: document.querySelector('#categorySelect').options.length, refreshVisible: !!document.querySelector('#refreshCatalog').offsetParent, hiddenSelect: !document.querySelector('#articleSelect').offsetParent, status: document.querySelector('#catalogStatus').textContent, disabledVisible: [...document.querySelectorAll('select')].filter((s) => s.offsetParent && s.disabled).length, oneOption: [...document.querySelectorAll('select')].filter((s) => s.offsetParent && s.options.length < 2).length })");
   r.check(`${tag}: 카테고리 select enabled with ${ctl.opts} options, ↻ 새로고침 hidden, no visible disabled / single-option select (${JSON.stringify(ctl)})`, ctl.cat && ctl.opts === 6 && !ctl.refreshVisible && ctl.hiddenSelect && ctl.disabledVisible === 0 && ctl.oneOption === 0);
   r.check(`${tag}: status line is honest and counts the lessons (${ctl.status})`, new RegExp(`내장 뉴스 레슨 ${items.length}개 중에서 골라요`).test(ctl.status));
@@ -101,7 +101,7 @@ async function run(width, touch) {
   await pick(b, BIKE);
   await b.click('#homePick'); await sleep(300);
   const srcEcho = await b.ev("({ link: !!document.querySelector('#sourceLink').offsetParent, note: document.querySelector('#echoSourceNote').offsetParent ? document.querySelector('#echoSourceNote').textContent : '' })");
-  r.check(`${tag}: Echo lesson shows 'Echo 자체 제작 레슨' source line, no News in Levels link (${srcEcho.note})`, !srcEcho.link && /Echo 자체 제작 레슨/.test(srcEcho.note));
+  r.check(`${tag}: original lesson shows its 듣고 한마디 source line (${srcEcho.note})`, !srcEcho.link && /듣고 한마디 자체 제작 레슨/.test(srcEcho.note));
   await b.click('#closeLessonSheet'); await sleep(250);
   await b.click('#homeStart'); await sleep(200);
   await b.click('#sessionTools'); await sleep(250);
