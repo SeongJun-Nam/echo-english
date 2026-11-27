@@ -714,6 +714,31 @@ function studyActivityStorageKey() {
   return profile ? "echoStudyActivity:" + encodeURIComponent(profile.email) : "echoStudyActivity:guest";
 }
 
+// 누적 지표(Speak 앱처럼 얼마나 해 왔는지): 끝낸 문장 수, 녹음한 말하기 횟수. 총 학습일은 활동 기록의 날짜 수로 센다.
+function studyStatsStorageKey() {
+  const profile = loadUserProfile();
+  return profile ? "echoStudyStats:" + encodeURIComponent(profile.email) : "echoStudyStats:guest";
+}
+
+function loadStudyStats() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(studyStatsStorageKey()) || "null");
+    if (saved && typeof saved === "object") return { sentences: Number(saved.sentences) || 0, speaks: Number(saved.speaks) || 0 };
+  } catch { /* 새로 센다 */ }
+  // 지표를 처음 쓰는 기기: 레슨별 진도에 남은 끝낸 문장 수로 시작한다(말하기 횟수는 기록이 없어 0부터).
+  let sentences = 0;
+  try {
+    Object.values(JSON.parse(localStorage.getItem(learningSessionStorageKey()) || "{}")).forEach((saved) => { if (Array.isArray(saved?.done)) sentences += saved.done.length; });
+  } catch { /* 진도 없음 */ }
+  return { sentences, speaks: 0 };
+}
+
+function bumpStudyStat(field) {
+  const stats = loadStudyStats();
+  stats[field] += 1;
+  try { localStorage.setItem(studyStatsStorageKey(), JSON.stringify(stats)); } catch { /* 저장 공간 없음 */ }
+}
+
 function vocabularyStorageKey() {
   const profile = loadUserProfile();
   return profile ? "echoVocabulary:" + encodeURIComponent(profile.email) : "echoVocabulary:guest";
@@ -1374,7 +1399,20 @@ function renderMotivation() {
   if ($("#authLabel")) $("#authLabel").textContent = profile ? name : "프로필";
   $("#authButton")?.setAttribute("aria-label", profile ? "학습 프로필 열기: " + name : "학습 프로필 만들기");
   $("#authButton")?.classList.toggle("signed-in", Boolean(profile));
-  if ($("#streakSummary")) $("#streakSummary").textContent = streak > 0 ? `${streak}일째 · 이번 주 ${weeklyCount}/${WEEKLY_STUDY_GOAL}일` : `이번 주 ${weeklyCount}/${WEEKLY_STUDY_GOAL}일`;
+  if ($("#streakSummary")) $("#streakSummary").textContent = `이번 주 ${weeklyCount}/${WEEKLY_STUDY_GOAL}일`;
+  if ($("#streakCount")) {
+    const doneToday = Boolean(activity[today]);
+    $("#streakCount").textContent = `${streak}일 연속`;
+    $("#streakNote").textContent = doneToday
+      ? "오늘 학습 완료! 내일도 이어가요"
+      : streak > 0 ? `오늘 한 문장이면 ${streak + 1}일 연속이 돼요` : "오늘 한 문장으로 시작해요";
+    $("#streakPanel").classList.toggle("lit", doneToday);
+    const stats = loadStudyStats();
+    const number = new Intl.NumberFormat("ko-KR");
+    $("#statDays").textContent = `${number.format(Object.keys(activity).filter((date) => Number(activity[date]) > 0).length)}일`;
+    $("#statSentences").textContent = `${number.format(stats.sentences)}개`;
+    $("#statSpeaks").textContent = `${number.format(stats.speaks)}번`;
+  }
   if ($("#weekTrack")) {
     $("#weekTrack").innerHTML = weekKeys.map((date, index) => {
       const done = Boolean(activity[date]);
@@ -3411,6 +3449,7 @@ function completeSessionSentence(lesson) {
   const s = learningSession;
   if (s.done.includes(s.idx)) return;
   s.done.push(s.idx);
+  bumpStudyStat("sentences");
   recordStudyActivity(10);
   const added = [];
   s.missedCur.forEach((word) => {
@@ -3566,6 +3605,7 @@ async function toggleSessionRecording() {
       if (rec.url) URL.revokeObjectURL(rec.url);
       rec.url = URL.createObjectURL(blob);
       rec.state = "done";
+      if (blob.size) { bumpStudyStat("speaks"); renderMotivation(); }
       sessionRecorder = null;
       rec.note = "";
       rec.transcript = "";

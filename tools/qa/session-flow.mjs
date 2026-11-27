@@ -179,7 +179,7 @@ async function newsRun(width, touch) {
   await b.click('#sessionHome'); await sleep(250);
   hh = await homeInfo(b);
   r.check(`${tag}: finished lesson -> home button 다시 하기`, hh.home && hh.btn === '다시 하기');
-  r.check(`${tag}: home streak after one real session: 1일째, today circle done`, /^1일째 · 이번 주 1\/5일$/.test(await text(b, '#streakSummary')) && await b.ev("document.querySelectorAll('.wk-day.today.done').length") === 1);
+  r.check(`${tag}: home streak after one real session: 1일째, today circle done`, (await text(b, '#streakCount')) === '1일 연속' && (await text(b, '#streakSummary')) === '이번 주 1/5일' && /^[1-9]\d*개$/.test(await text(b, '#statSentences')) && (await text(b, '#statDays')) === '1일' && await b.ev("document.querySelectorAll('.wk-day.today.done').length") === 1);
   await b.open(); await b.ev(STUB);
   hh = await homeInfo(b);
   r.check(`${tag}: reload keeps finished state (home 다시 하기, ${await b.ev('learningSession.done.length')} done)`, hh.btn === '다시 하기' && await b.ev("learningSession.done.length") === 5 && await b.ev("document.querySelector('#sessionBody').dataset.step") === 'done');
@@ -295,11 +295,11 @@ async function homeRun(width, touch) {
   await b.ev(`(() => { const t = document.querySelector('#sessionTyped'); t.value = 'The European Parliament want find better options'; t.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await finishSentence(b, 'diff');
   await b.click('#sessionHome'); await sleep(250);
-  r.check(`${tag}: streak panel after a completed sentence: 1일째 and today done`, /^1일째 · 이번 주 1\/5일$/.test(await text(b, '#streakSummary')) && await b.ev("document.querySelectorAll('.wk-day.today.done').length") === 1);
+  r.check(`${tag}: streak panel after a completed sentence: 1일째 and today done`, (await text(b, '#streakCount')) === '1일 연속' && (await text(b, '#streakSummary')) === '이번 주 1/5일' && /^[1-9]\d*개$/.test(await text(b, '#statSentences')) && (await text(b, '#statDays')) === '1일' && await b.ev("document.querySelectorAll('.wk-day.today.done').length") === 1);
   r.check(`${tag}: nothing due today -> review card hidden (items are due tomorrow)`, await b.ev("document.querySelector('#reviewPanel').hidden"));
   // --- streak with seeded days
-  const seeded = await b.ev(`(() => { const y = new Date(); y.setDate(y.getDate() - 1); const a = {}; a[localDateKey(y)] = 10; a[todayKey()] = 10; localStorage.setItem(studyActivityStorageKey(), JSON.stringify(a)); renderMotivation(); const week = weekDateKeys().filter((d) => a[d]).length; return { week, streak: calculateStudyStreak(a), text: document.querySelector('#streakSummary').textContent, done: document.querySelectorAll('.wk-day.done').length }; })()`);
-  r.check(`${tag}: streak panel reflects seeded activity (${seeded.text})`, seeded.streak === 2 && seeded.text === `2일째 · 이번 주 ${seeded.week}/5일` && seeded.done === seeded.week);
+  const seeded = await b.ev(`(() => { const y = new Date(); y.setDate(y.getDate() - 1); const a = {}; a[localDateKey(y)] = 10; a[todayKey()] = 10; localStorage.setItem(studyActivityStorageKey(), JSON.stringify(a)); renderMotivation(); const week = weekDateKeys().filter((d) => a[d]).length; return { week, streak: calculateStudyStreak(a), text: document.querySelector('#streakSummary').textContent, count: document.querySelector('#streakCount').textContent, days: document.querySelector('#statDays').textContent, done: document.querySelectorAll('.wk-day.done').length }; })()`);
+  r.check(`${tag}: streak panel reflects seeded activity (${seeded.text})`, seeded.streak === 2 && seeded.text === `이번 주 ${seeded.week}/5일` && seeded.count === '2일 연속' && seeded.days === '2일' && seeded.done === seeded.week);
   // --- review card with due items
   await b.ev(`(() => { const today = todayKey(); const past = '2000-01-01'; const mk = (text, due, kind = 'word') => ({ text, kind, sentence: 's', lessonId: 'x', added: past, due, interval: 1, count: 1 }); localStorage.setItem(reviewStorageKey(), JSON.stringify({ alpha: mk('alpha', past), beta: mk('beta', today), 'gamma delta': mk('gamma delta', today, 'chunk'), epsilon: mk('epsilon', past), zeta: mk('zeta', '2999-01-01') })); renderHome(); })()`);
   const rc = await b.ev("({ hidden: document.querySelector('#reviewPanel').hidden, count: document.querySelector('#reviewCount').textContent, rows: document.querySelectorAll('.review-row').length, more: document.querySelector('.review-more')?.textContent, buttons: [...document.querySelectorAll('.review-row button')].map((x) => x.textContent), start: document.querySelector('#reviewStart')?.textContent })");

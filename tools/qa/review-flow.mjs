@@ -97,7 +97,7 @@ async function guestRun(width, touch) {
   await b.click('#reviewSecondary'); await sleep(250);
   v = await view(b);
   r.check(`${tag}: 홈으로 -> home; nothing due -> review card gone`, v.home && !v.review && await b.ev("document.querySelector('#reviewPanel').hidden") && await b.ev("dueReviewItems().length") === 0);
-  r.check(`${tag}: streak shows 1일째 after the review`, /^1일째/.test(await text(b, '#streakSummary')));
+  r.check(`${tag}: streak shows 1일째 after the review`, (await text(b, '#streakCount')) === '1일 연속');
   const retired = await b.ev("loadReviewItems().filter((x) => x.retired).map((x) => x.text).sort()");
   r.check(`${tag}: retired items kept for history (${retired})`, JSON.stringify(retired) === JSON.stringify(['old', 'working on']));
   // --- finish today's lesson, then a second review: end screen only offers 홈으로; activity +10 again

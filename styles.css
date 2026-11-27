@@ -1219,6 +1219,19 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .wk-day i { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--line); border-radius: 50%; font-size: 13px; font-style: normal; }
 .wk-day.done i { border-color: var(--green); background: var(--green); color: #fff; }
 .wk-day.today i { border-color: var(--green); }
+/* 연속 일수와 누적 지표: 불꽃은 오늘 학습하면 켜진다. */
+#streakPanel { --flame: #ef6b3a; --flame-soft: #fff0e8; }
+.streak-hero { display: flex; align-items: center; gap: 12px; }
+.streak-flame { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 14px; background: var(--mint); color: var(--muted); }
+#streakPanel.lit .streak-flame { background: var(--flame-soft); color: var(--flame); }
+.streak-hero-text { display: grid; gap: 2px; min-width: 0; }
+.streak-hero-text b { font-size: 24px; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.streak-hero-text small { color: var(--muted); font-size: 13px; word-break: keep-all; }
+.study-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border: 1px solid var(--line); border-radius: 14px; }
+.study-stats > div { display: grid; gap: 2px; padding: 10px 8px; text-align: center; }
+.study-stats > div + div { border-left: 1px solid var(--line); }
+.study-stats dt { color: var(--muted); font-size: 12px; }
+.study-stats dd { margin: 0; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .review-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
 .review-row:first-child { border-top: 0; }
 .review-row b { display: block; font-size: 15px; }
