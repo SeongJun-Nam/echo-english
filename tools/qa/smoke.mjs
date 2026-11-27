@@ -13,10 +13,10 @@ async function run(width, touch) {
   const click = (sel) => b.click(sel);
   for (const mode of ['news', 'daily']) {
     // lesson sheet: switch mode, level pickers, pick the first lesson
-    await click('#homePick'); await sleep(250);
-    await click(`#sheetModeSeg [data-mode=${mode}]`); await sleep(1500); await b.ev(STUB);
+    await click(`[data-home-mode="${mode}"]`); await sleep(200);
+    await click('#homePick'); await sleep(1500); await b.ev(STUB);
     for (const level of [2, 3, 1]) { await click(`.sheet-levels [data-level="${level}"]`); await sleep(300); }
-    await click(mode === 'daily' ? '#dailyPackGrid .lesson-opt' : '#sheetArticleList .lesson-opt'); await sleep(500);
+    await click(mode === 'daily' ? '#dailyDayList .day-pack' : '#sheetArticleList .lesson-opt'); await sleep(800);
     // settings sheet
     await click('#homeSettings'); await sleep(200);
     await click('#ttsPreviewButton'); await click('#hideSubsSwitch'); await click('#hideSubsSwitch');
@@ -43,8 +43,8 @@ async function run(width, touch) {
     await click('#authButton'); await sleep(150);
     await b.ev("document.querySelector('#authDialog')?.open && document.querySelector('#authDialog').close(); true");
   }
-  await click('#homePick'); await sleep(250);
-  await click('#sheetModeSeg [data-mode=news]'); await sleep(1500);
+  await click('[data-home-mode="news"]'); await sleep(200);
+  await click('#homePick'); await sleep(1500);
   await click('#closeLessonSheet'); await sleep(200);
   r.check(`${tag}: no console exceptions across both modes (${b.errors.length})`, b.errors.length === 0, b.errors.join(' | '));
   r.check(`${tag}: home and session still render after the tour`, await b.ev("document.querySelector('#todayTitle').textContent.length > 2 && document.querySelector('#sessionBody').innerHTML.length > 50"));

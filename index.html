@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261127-stats-1" />
+  <link rel="stylesheet" href="styles.css?v=20261127-sheet-1" />
 </head>
 <body>
   <div class="app-shell">
@@ -85,7 +85,7 @@
             </div>
             <div class="topic-grid" id="homeTopics" aria-live="polite"><p class="sheet-note">주제를 불러오는 중이에요.</p></div>
             <button class="home-ghost" id="homeMore" type="button" hidden>주제 더 보기</button>
-            <button class="ls-textlink" id="homePick" type="button" aria-haspopup="dialog" aria-controls="lessonSheet">카테고리·날짜로 찾기</button>
+            <button class="ls-textlink" id="homePick" type="button" aria-haspopup="dialog" aria-controls="lessonSheet">카테고리별로 찾기</button>
           </section>
           <section class="home-panel" id="reviewPanel" aria-labelledby="reviewTitle" hidden>
             <div class="home-panel-row"><h2 id="reviewTitle">오늘 복습 · <span id="reviewCount">0</span>개</h2></div>
@@ -325,10 +325,6 @@
         <h2 id="lessonSheetTitle">다른 레슨 고르기</h2>
         <button class="ls-icon-btn" id="closeLessonSheet" type="button" aria-label="닫기">×</button>
       </div>
-      <div class="seg" id="sheetModeSeg" role="group" aria-label="학습 콘텐츠 종류">
-        <button type="button" data-mode="daily" aria-pressed="false">일상 회화</button>
-        <button type="button" data-mode="news" aria-pressed="false">뉴스 원문</button>
-      </div>
       <div class="seg sheet-levels" role="group" aria-label="레벨">
         <button data-level="1" type="button" aria-pressed="true">Level 1</button>
         <button data-level="2" type="button" aria-pressed="false">Level 2</button>
@@ -354,17 +350,10 @@
         <a class="sheet-source" id="sourceLink" href="https://www.newsinlevels.com/" target="_blank" rel="noreferrer">원문 보기 ↗</a>
       </div>
       <div class="sheet-section" id="sheetDaily" hidden>
-        <div class="seg sheet-tabs" id="dailyCategoryTabs" role="group" aria-label="일상 회화 카테고리">
-          <button type="button" data-category="daily">일상 회화</button>
-          <button type="button" data-category="verbs">기본동사</button>
-          <button type="button" data-category="listening">듣기 속도</button>
-        </div>
-        <div class="sheet-dates-wrap">
-          <span class="sheet-label">다른 날짜 콘텐츠</span>
-          <div class="sheet-dates" id="dailyDateList"></div>
-        </div>
-        <div class="lesson-list" id="dailyPackGrid" role="group" aria-label="일상 회화 레슨 목록"></div>
-        <p class="catalog-status daily-refresh-status" id="dailyRefreshStatus">오늘의 일상 회화를 확인하는 중…</p>
+        <p class="sheet-note">날짜마다 일상 회화·기본동사·듣기 속도 주제가 하나씩 바뀌어요. 미리 보고 골라 보세요.</p>
+        <div class="daily-days" id="dailyDayList" aria-label="날짜별 일상 회화"></div>
+        <button class="home-ghost daily-more" id="dailyMoreDays" type="button">이전 날짜 더 보기</button>
+        <p class="catalog-status daily-refresh-status" id="dailyRefreshStatus" hidden></p>
         <p class="sheet-source">출처 <b id="dailyLicenseName">Mozilla Common Voice</b> · <span id="dailyLicenseType">CC0</span> · <a id="dailyLicenseLink" href="#" target="_blank" rel="noreferrer">출처 확인 ↗</a></p>
       </div>
     </div>
@@ -457,6 +446,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="app.js?v=20261127-stats-1"></script>
+  <script src="app.js?v=20261127-sheet-1"></script>
 </body>
 </html>

@@ -1270,6 +1270,29 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .lesson-opt .news-date.today { color: var(--green); }
 @media (max-width: 420px) { .lesson-opt.news-card { grid-template-columns: 84px minmax(0, 1fr); } .news-thumb { width: 84px; } }
 .sheet-label { color: var(--muted); font-size: 12px; font-weight: 700; }
+/* 레슨 시트의 날짜별 일상 회화: 날짜마다 주제 3개를 그림·핵심 표현으로 미리 보여 준다. */
+.daily-days { display: grid; gap: 16px; }
+.daily-refresh-status[hidden] { display: none; }
+.daily-days[aria-busy="true"] { opacity: .6; pointer-events: none; }
+.day-group { display: grid; gap: 8px; }
+.day-group h3 { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.day-group h3 em { padding: 2px 8px; border-radius: 999px; background: var(--mint); color: var(--green); font-size: 11px; font-style: normal; font-weight: 800; }
+.day-packs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.day-pack { display: grid; grid-template-rows: auto 1fr; overflow: hidden; padding: 0; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); text-align: left; cursor: pointer; }
+.day-pack[aria-pressed="true"] { border-color: var(--green); background: var(--mint); }
+.day-pack:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.day-thumb { display: block; aspect-ratio: 3 / 2; overflow: hidden; background: var(--mint); }
+.day-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.day-thumb.word { display: grid; place-content: center; gap: 2px; padding: 6px; text-align: center; }
+.day-thumb.word strong { color: var(--green); font-size: 13px; line-height: 1.2; }
+.day-thumb.word span { color: var(--muted); font-size: 11px; }
+.day-pack-text { display: grid; align-content: start; gap: 2px; padding: 8px 10px 10px; }
+.day-pack-text b { font-size: 13px; }
+.day-pack-text span { color: var(--muted); font-size: 11.5px; line-height: 1.35; word-break: keep-all; }
+.day-pack-text small { color: var(--muted); font-size: 11px; }
+.daily-more { width: 100%; }
+.daily-more[hidden] { display: none; }
+@media (max-width: 420px) { .day-packs { gap: 6px; } .day-pack-text { padding: 6px 7px 8px; } .day-pack-text span { display: none; } }
 .sheet-dates-wrap { display: grid; gap: 6px; }
 .sheet-dates { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; max-height: 132px; overflow: auto; }
 .sheet-dates button { display: grid; min-height: 44px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--muted); cursor: pointer; text-align: center; }

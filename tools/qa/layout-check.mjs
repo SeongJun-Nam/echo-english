@@ -45,7 +45,7 @@ for (const [width, opts = {}] of cases) {
     if (o.touch) document.documentElement.classList.add('touch-mobile');
     const wait = (ms) => new Promise(r => setTimeout(r, ms));
     const click = (sel) => document.querySelector(sel)?.click();
-    if (o.daily) { click('#homePick'); await wait(300); click('#sheetModeSeg [data-mode="daily"]'); await wait(1500); click('#closeLessonSheet'); await wait(300); }
+    if (o.daily) { click('[data-home-mode="daily"]'); await wait(200); click('#homePick'); await wait(1500); click('#closeLessonSheet'); await wait(300); }
     if (o.step || o.summary || o.tool) { click('#homeStart'); await wait(300); }
     if (o.review) { const old = '2000-01-01'; const mk = (text, kind, extra) => ({ text, kind, sentence: 'They are looking into using biodegradable materials.', added: old, due: old, interval: 1, count: 1, ...extra }); localStorage.setItem(reviewStorageKey(), JSON.stringify({ 'looking into': mk('looking into', 'chunk', { meaning: '자세히 알아보다 / 검토하다' }), biodegradable: mk('biodegradable', 'word') })); renderHome(); click('#reviewStart'); await wait(300); click('#reviewNext'); await wait(300); }
     if (o.sheet === 'lesson') { click('#homePick'); await wait(400); }

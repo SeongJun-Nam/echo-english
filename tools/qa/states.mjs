@@ -8,7 +8,7 @@ export const STATES = [
   ['lesson sheet (news)', `${SEED}; click('#homePick'); await wait(300);`],
   ['lesson sheet (news, 스포츠 카테고리)', `click('#homePick'); await wait(300); const c = document.querySelector('#categorySelect'); c.value = 'sport'; c.dispatchEvent(new Event('change', { bubbles: true })); await wait(300);`],
   ['lesson sheet (news, 뉴스 기사 선택됨)', `click('#homePick'); await wait(300); click('#sheetArticleList .lesson-opt'); await wait(400); click('#homePick'); await wait(300);`],
-  ['lesson sheet (daily)', `click('#homePick'); await wait(300); click('#sheetModeSeg [data-mode=daily]'); await wait(1500);`],
+  ['lesson sheet (daily)', `click('[data-home-mode="daily"]'); await wait(200); click('#homePick'); await wait(1500);`],
   ['settings sheet', `click('#homeSettings'); await wait(300);`],
   ['session 듣기', `click('#homeStart'); await wait(300);`],
   ['session 듣기 (typed, subtitles)', `click('#homeStart'); await wait(200); click('#sessionSubs'); await wait(100);`],
@@ -26,7 +26,7 @@ export const STATES = [
   ['vocabulary section', `${SEED}; click('#homeVocab'); await wait(300);`],
   ['vocabulary (날짜 두 개)', `${SEED_TWO_DATES}; click('#homeVocab'); await wait(300);`],
   ['vocabulary (삭제 확인)', `${SEED_TWO_DATES}; click('#homeVocab'); await wait(200); click('[data-vocab-del]'); await wait(200);`],
-  ['daily session 듣기', `click('#homePick'); await wait(300); click('#sheetModeSeg [data-mode=daily]'); await wait(1500); click('#dailyPackGrid .lesson-opt'); await wait(300); click('#homeStart'); await wait(300);`],
+  ['daily session 듣기', `click('[data-home-mode="daily"]'); await wait(200); click('#homePick'); await wait(1500); click('#dailyDayList .day-pack'); await wait(300); click('#homeStart'); await wait(300);`],
   ['뉴스 레슨 session 확인', `click('#homePick'); await wait(300); click('#sheetArticleList .lesson-opt'); await wait(400); click('#homeStart'); await wait(200); click('#sessionNext'); await wait(200);`],
   ['profile dialog', `click('#authButton'); await wait(300);`]
 ];

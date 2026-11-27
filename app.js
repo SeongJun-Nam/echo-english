@@ -1534,8 +1534,7 @@ function restoreCachedDailyPacks(date = selectedDailyDate) {
 }
 
 function applySelectedDailyPacks() {
-  const category = localStorage.getItem("echoDailyCategory") || "daily";
-  const entries = dailyPackEntries(category);
+  const entries = dailyPackEntries("all");
   if (!entries.some(([id]) => id === selectedLocalPack)) {
     selectedLocalPack = entries[0]?.[0] || "routine";
     localStorage.setItem("echoLocalPack", selectedLocalPack);
@@ -1544,20 +1543,42 @@ function applySelectedDailyPacks() {
   if (currentContentMode === "daily") renderDailyPage();
 }
 
+// 레슨 시트의 일상 회화: 날짜마다 그날의 주제(일상 회화·기본동사·듣기 속도)를 그림과 핵심 표현으로 미리 보여 준다.
+const DAILY_DAYS_STEP = 7;
+let dailyDaysShown = DAILY_DAYS_STEP;
+
+function dailyPacksForDate(date) {
+  // 지금 적용된 날짜는 받아 둔 팩을, 다른 날짜는 앱에서 날짜로 계산한 팩을 쓴다(네트워크 없이 미리보기).
+  return localPacks.routine?.dailyDate === date ? localPacks : buildLocalDailyPayload(date).packs;
+}
+
 function renderDailyDateList() {
-  const list = $("#dailyDateList");
+  const list = $("#dailyDayList");
   if (!list) return;
   const today = todayKey();
-  list.innerHTML = recentDailyDates().map((date) => {
-    const selected = date === selectedDailyDate;
-    const isToday = date === today;
-    return `
-      <button type="button" data-date="${date}" class="${selected ? "active" : ""}" aria-label="${date}${isToday ? " 오늘" : ""}">
-        <strong>${formatDailyDate(date)}</strong>
-        <span>${formatDailyWeekday(date)}요일</span>
-      </button>
-    `;
+  const dates = recentDailyDates();
+  list.innerHTML = dates.slice(0, dailyDaysShown).map((date) => {
+    const packs = dailyPacksForDate(date);
+    const cards = Object.entries(packs).map(([id, pack]) => {
+      const rows = pack.levels?.[currentLevel] || [];
+      const art = dailyTopicArt(rows);
+      const selected = currentContentMode === "daily" && date === selectedDailyDate && id === selectedLocalPack;
+      const thumb = art?.image
+        ? `<span class="day-thumb" aria-hidden="true"><img src="${escapeHtml(art.image)}" alt="" loading="lazy" decoding="async"></span>`
+        : `<span class="day-thumb word" aria-hidden="true">${art?.word ? dailyWordHtml(art) : ""}</span>`;
+      const phrases = rows.map((row) => row[2]).filter(Boolean).slice(0, 3).join(" · ");
+      return `<button type="button" class="day-pack" data-date="${date}" data-pack="${escapeHtml(id)}" aria-pressed="${selected}">
+        ${thumb}
+        <span class="day-pack-text"><b>${escapeHtml(DAILY_PACK_NAMES[id] || "일상 회화")}</b><span lang="en">${escapeHtml(phrases)}</span><small>${rows.length}문장</small></span>
+      </button>`;
+    }).join("");
+    return `<section class="day-group" aria-label="${escapeHtml(koreanDateLabel(date))}">
+      <h3>${escapeHtml(koreanDateLabel(date))} ${formatDailyWeekday(date)}요일${date === today ? " <em>오늘</em>" : ""}</h3>
+      <div class="day-packs">${cards}</div>
+    </section>`;
   }).join("");
+  const more = $("#dailyMoreDays");
+  if (more) more.hidden = dailyDaysShown >= dates.length;
 }
 
 function setDailyRefreshStatus(message, state = "") {
@@ -1606,24 +1627,26 @@ async function refreshDailyConversation({ force = false, date = selectedDailyDat
 }
 
 function bindDailySelection() {
-  $$("#dailyCategoryTabs button").forEach((button) => button.addEventListener("click", () => {
-    localStorage.setItem("echoDailyCategory", button.dataset.category);
-    const entries = dailyPackEntries(button.dataset.category);
-    selectedLocalPack = entries[0]?.[0] || "routine";
-    applyLocalPack(selectedLocalPack, currentLevel);
-    renderDailyPage();
-  }));
-  $("#dailyDateList").addEventListener("click", async (event) => {
-    const button = event.target.closest("button[data-date]");
-    if (!button) return;
-    await refreshDailyConversation({ date: button.dataset.date, force: true });
-  });
-  $("#dailyPackGrid").addEventListener("click", (event) => {
+  // 날짜의 주제 카드를 누르면 그 날짜·주제로 바꾸고 홈으로 돌아간다(뉴스 목록과 같은 방식).
+  $("#dailyDayList").addEventListener("click", async (event) => {
     const button = event.target.closest("button[data-pack]");
-    if (!button) return;
-    applyLocalPack(button.dataset.pack, currentLevel);
-    renderDailyPage();
+    const list = $("#dailyDayList");
+    if (!button || list.getAttribute("aria-busy") === "true") return;
+    list.setAttribute("aria-busy", "true");
+    try {
+      if (localPacks.routine?.dailyDate !== button.dataset.date) await refreshDailyConversation({ date: button.dataset.date, force: true });
+      applyLocalPack(button.dataset.pack, currentLevel);
+      renderDailyPage();
+    } finally {
+      list.removeAttribute("aria-busy");
+    }
     finishLessonPick();
+  });
+  $("#dailyMoreDays").addEventListener("click", () => {
+    const from = dailyDaysShown;
+    dailyDaysShown += DAILY_DAYS_STEP;
+    renderDailyDateList();
+    $$("#dailyDayList .day-group")[from]?.querySelector("button")?.focus({ preventScroll: true });
   });
 }
 
@@ -1634,19 +1657,13 @@ function syncLessonSheetMode() {
   if ($("#sheetDaily")) $("#sheetDaily").hidden = !daily;
   // 새로고침은 서버의 실시간 목록을 다시 읽는 버튼이라 서버가 없으면 숨긴다.
   if ($("#refreshCatalog")) $("#refreshCatalog").hidden = serverApiAvailable === false;
-  $$("#sheetModeSeg button").forEach((button) => {
-    const active = button.dataset.mode === currentContentMode;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", String(active));
-  });
+  if ($("#lessonSheetTitle")) $("#lessonSheetTitle").textContent = daily ? "날짜별 일상 회화" : "뉴스 고르기";
   document.body.dataset.contentMode = currentContentMode;
 }
 
 function renderDailyPage() {
   if (currentContentMode !== "daily") return;
-  renderDailyDateList();
-  const category = localStorage.getItem("echoDailyCategory") || "daily";
-  const entries = dailyPackEntries(category);
+  const entries = dailyPackEntries("all");
   if (!entries.some(([id]) => id === selectedLocalPack)) {
     selectedLocalPack = entries[0]?.[0] || "routine";
     applyLocalPack(selectedLocalPack, currentLevel);
@@ -1655,13 +1672,7 @@ function renderDailyPage() {
   const pack = localPacks[selectedLocalPack] || localPacks.routine;
   const source = dailySourceForPack(pack);
 
-  $$("#dailyCategoryTabs button").forEach((button) => button.classList.toggle("active", button.dataset.category === category));
-  $("#dailyPackGrid").innerHTML = entries.map(([id, item]) => `
-    <button type="button" class="lesson-opt" data-pack="${id}" aria-pressed="${id === selectedLocalPack}">
-      <b>${escapeHtml(dailyPackTitle(id, item))}</b>
-      <span>${item.levels[currentLevel].length}문장 · ${escapeHtml(Object.fromEntries(contentModes.daily.categories)[item.category] || "일상 회화")} · ${dailyOpenSources[item.sourceKey]?.license || "공개 라이선스"}</span>
-    </button>
-  `).join("");
+  renderDailyDateList();
   $("#dailyLicenseName").textContent = source.name;
   $("#dailyLicenseType").textContent = source.license;
   $("#dailyLicenseLink").href = source.url;
@@ -2025,14 +2036,12 @@ async function loadArticle(base, level = currentLevel) {
 
 async function loadCatalog({ chooseFirst = false } = {}) {
   if (currentContentMode === "daily") {
-    const category = $("#categorySelect").value;
-    const packs = Object.entries(localPacks).filter(([, pack]) => category === "daily" ? true : pack.category === category);
+    const packs = Object.entries(localPacks);
     const select = $("#articleSelect");
     select.innerHTML = "";
     packs.forEach(([id, pack]) => select.add(new Option(dailyPackTitle(id, pack), id)));
     if (!packs.some(([id]) => id === selectedLocalPack) || chooseFirst) selectedLocalPack = packs[0]?.[0] || "routine";
     select.value = selectedLocalPack;
-    localStorage.setItem("echoDailyCategory", category);
     $("#categorySelect").disabled = false;
     $("#articleSelect").disabled = false;
     $("#refreshCatalog").classList.remove("loading");
@@ -3841,6 +3850,8 @@ function renderHome() {
   $("#todayCard").hidden = !started || sessionFinished();
   // 레슨의 레벨이 바뀌었을 때만 아래 주제 목록도 그 레벨로 맞춘다(목록에서 직접 고른 레벨은 유지).
   if (homeSyncedLevel !== currentLevel) homeLevel = homeSyncedLevel = currentLevel;
+  // 학습 종류(뉴스·일상 회화)가 바뀌었을 때만 홈의 탭도 맞춘다(홈에서 직접 고른 탭은 유지).
+  if (homeSyncedMode !== currentContentMode) homeMode = homeSyncedMode = currentContentMode;
   renderTodaySummary(level);
   renderHomeTopics();
   $("#todayKicker").textContent = `이어서 하기 · ${lessonModeLabel()} · Level ${currentLevel}`;
@@ -3925,6 +3936,7 @@ const HOME_TOPIC_STEP = 6;
 let homeMode = currentContentMode === "daily" ? "daily" : "news";
 let homeLevel = currentLevel;
 let homeSyncedLevel = currentLevel;
+let homeSyncedMode = homeMode;
 let homeTopicLimit = HOME_TOPIC_STEP;
 let homeTopicBusy = false;
 
@@ -4005,6 +4017,7 @@ function renderHomeTopics() {
   if (!grid) return;
   $$("#homeModeSeg button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.homeMode === homeMode)));
   $$("#homeLevelSeg button").forEach((button) => button.setAttribute("aria-pressed", String(Number(button.dataset.homeLevel) === homeLevel)));
+  $("#homePick").textContent = homeMode === "daily" ? "날짜별로 찾기" : "카테고리별로 찾기";
   const topics = homeTopicList().filter((topic) => topic.count > 0);
   grid.innerHTML = topics.slice(0, homeTopicLimit).map((topic) => {
     const progress = homeTopicProgress(topic.id);
@@ -4077,11 +4090,23 @@ function returnSheetFocus(dialog) {
   if (!skip && opener?.isConnected && opener.offsetParent) opener.focus({ preventScroll: true });
 }
 
-function openLessonSheet(trigger) {
+// 홈에서 열면 홈에서 고른 종류(뉴스·일상 회화)와 레벨의 목록만 보여 준다. 레슨 화면에서 열면 지금 레슨의 종류를 따른다.
+let lessonSheetOpening = false;
+async function openLessonSheet(trigger) {
   const dialog = $("#lessonSheet");
-  if (!dialog || dialog.open) return;
-  syncLessonSheet();
-  openSheet(dialog, trigger);
+  if (!dialog || dialog.open || lessonSheetOpening) return;
+  lessonSheetOpening = true;
+  try {
+    if (trigger?.currentTarget?.id === "homePick") {
+      if (homeMode !== currentContentMode) await setContentMode(homeMode);
+      if (homeLevel !== currentLevel) await chooseLearningLevel(homeLevel);
+    }
+    dailyDaysShown = DAILY_DAYS_STEP;
+    syncLessonSheet();
+    openSheet(dialog, trigger);
+  } finally {
+    lessonSheetOpening = false;
+  }
 }
 
 function syncLessonSheet() {
@@ -4149,11 +4174,6 @@ function setupHomeAndSheets() {
   $("#closeSettingsSheet").addEventListener("click", () => $("#settingsSheet").close());
   $("#lessonSheet").addEventListener("close", (event) => { renderHome(); returnSheetFocus(event.currentTarget); });
   $("#settingsSheet").addEventListener("close", (event) => returnSheetFocus(event.currentTarget));
-  $$("#sheetModeSeg button").forEach((button) => button.addEventListener("click", async () => {
-    if (button.dataset.mode === currentContentMode) return;
-    await setContentMode(button.dataset.mode, { chooseFirst: true });
-    syncLessonSheet();
-  }));
   $("#sheetArticleList").addEventListener("click", async (event) => {
     const button = event.target.closest("button[data-value]");
     if (!button || $("#sheetArticleList").getAttribute("aria-busy") === "true") return;
