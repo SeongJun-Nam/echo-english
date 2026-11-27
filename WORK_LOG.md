@@ -1202,3 +1202,11 @@
 - 데이터: `echoStudyStats:<프로필>`(기기 브라우저 저장)에 끝낸 문장 수(`completeSessionSentence`)와 녹음 완료 횟수(세션 녹음 `onstop`, 빈 녹음 제외)를 센다. 총 학습일은 기존 활동 기록의 날짜 수. 지표를 처음 쓰는 기기는 레슨별 진도에 남은 끝낸 문장 수로 시작하고, 말하기는 기록이 없어 0부터다. 캐시 `20261127-stats-1`.
 - 검증: 1280px 캡처(빈 칸이 채워짐)와 Orca 탭 모바일 폭 캡처. 직접 확인한 상태: 처음(0일·0·0·0), 진도 4문장 기기(누적 4개), 말하기·문장 1회 뒤(1일 연속·5개·1번·불꽃 켜짐), 어제만 학습(1일 연속, "오늘 한 문장이면 2일 연속"), 오류 0. session-flow 239/239(연속 문구 검사를 새 표시로 갱신), review-flow 71/73(이전부터의 2건), news-flow 48/48, tts-flow 24/24, dictation-flow 8/8, profile-flow 42/42, smoke 4/4, 기사 콘텐츠 연결 시 nav-flow 64/64·news-daily-flow 24/24.
 - 남은 리스크: 기록이 기기별 브라우저에만 있어 휴대폰과 PC의 숫자가 다르다(계정 동기화 없음). 데스크톱에서 복습 항목이 2개뿐이면 오른쪽 복습 카드 안에 빈 공간이 생긴다. 실제 휴대폰 확인과 배포 뒤 운영 access-flow는 다음 매일 배포 뒤에 해야 한다.
+
+## 2026-11-27 — Small · 푸시, 지난 배포 정리
+
+- 푸시: `git push origin main`(6049cb0..3a05c94). GitHub Actions 검사·배포는 시작되지 않았다. 원인은 코드가 아니라 GitHub 계정 결제("recent account payments have failed or your spending limit needs to be increased")이고, 2026-11-26 푸시(45857001182)부터 같다. 운영 반영은 다음 08:00 매일 작업이 한다(HEAD가 바뀌어 빌드·배포함).
+- 초대 코드 안내: 사용자 요청으로 `tools/access/초대링크.local.txt`를 메모장으로 열어 보여 줬다(코드 원문은 대화에 출력하지 않음).
+- 배포 정리: 사용자에게 대상을 확인받고(초대 코드는 유지) echo-english의 지난 배포 16개를 지웠다: 6ecf8372, 0bd84299, 3e63c5c0, 49bceece, 834f2415, 33104e4f, 55395ed2, 950de867, 26498f63, 62ab9027, ea179af2, 993fbb99, 48958289, cd0ab25e, b0e54437, 06820165. 남은 배포는 운영 6131fba9 하나. 공유 프로젝트 listenandsay는 배포가 6bbbca51 하나뿐이라 그대로 뒀다.
+- 확인: 지운 주소 404, 운영 기본 주소·6131fba9 401(잠금), 공유 주소 302, 운영 `GATE_URL=https://echo-english-db6.pages.dev node tools/qa/access-flow.mjs` 45/45.
+- 남은 리스크: GitHub 결제를 고치기 전까지 푸시로는 배포·검사가 돌지 않는다. 매일 배포가 새 배포를 계속 쌓으므로 가끔 정리가 필요하다.
