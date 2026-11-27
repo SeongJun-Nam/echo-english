@@ -26,7 +26,7 @@ for (const [width, touch] of [[1280, false], [390, true]]) {
   await b.ev(STUB);
   await b.ev("loadTtsManifest()");
   const manifestSize = await b.ev("Object.keys(ttsManifest || {}).length");
-  r.check(`${tag}: manifest loaded (${manifestSize} entries)`, manifestSize > 1000);
+  r.check(`${tag}: manifest loaded (${manifestSize} entries)`, manifestSize > 500);
 
   // 세션: 듣기 재생 → 미리 만든 파일
   await b.click("#homeStart"); await sleep(300);

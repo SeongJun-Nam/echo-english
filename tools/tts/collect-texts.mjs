@@ -26,7 +26,7 @@ const texts = await b.ev(`(() => {
       Object.values(node).forEach(walk);
     }
   };
-  [ECHO_NEWS_LESSONS, newsLevelSeeds, localPacks, LOCAL_DAILY_PACK_SEEDS, dailyBackDataPools].forEach(walk);
+  [newsLevelSeeds, localPacks, LOCAL_DAILY_PACK_SEEDS, dailyBackDataPools].forEach(walk);
   const out = new Map();
   const add = (kind, text) => { const t = String(text || "").trim(); if (!t || !/[a-z]/i.test(t)) return; const key = ttsKey(t); if (!out.has(key)) out.set(key, { kind, text: t }); };
   rows.forEach(({ sentence, phrase, examples }) => {

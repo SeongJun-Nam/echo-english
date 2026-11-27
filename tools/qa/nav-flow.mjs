@@ -1,5 +1,5 @@
 // 홈 주제 카드, 레슨의 이전·홈 버튼, 브라우저 뒤로 가기, 녹음 뒤 마이크 놓기, 단계 이동 시 소리 멈춤 검사.
-// 실행: ECHO_URL=<주소> node tools/qa/nav-flow.mjs
+// 실행: ECHO_URL=<주소> node tools/qa/nav-flow.mjs  (매일 만든 기사 content/news가 있는 빌드에서 실행한다. 기사 썸네일·요약 카드를 확인하기 때문이다)
 import { launch, reporter, sleep } from "./cdp.mjs";
 const r = reporter("nav-flow");
 const URL = process.env.ECHO_URL || "http://127.0.0.1:8765/";
@@ -16,9 +16,12 @@ for (const [width, touch] of [[1280, false], [390, true]]) {
 
   // 홈: 정해 준 레슨 대신 고르는 카드
   const home = await b.ev("({ today: document.querySelector('#todayCard').hidden, cards: [...document.querySelectorAll('.topic-card')].map((c) => ({ v: c.dataset.topic, t: c.querySelector('b').textContent, thumb: !!c.querySelector('.topic-thumb') })), wide: document.documentElement.scrollWidth > innerWidth })");
-  r.check(`${tag}: home shows ${home.cards.length} topic cards with thumbnail + title and no preset lesson`, home.today && home.cards.length === 6 && home.cards.every((c) => c.t && c.thumb) && !home.wide);
-  await b.click("#homeMore");
-  r.check(`${tag}: 더 보기 reveals the rest`, (await b.ev("document.querySelectorAll('.topic-card').length")) > 6);
+  r.check(`${tag}: home shows ${home.cards.length} topic cards with thumbnail + title and no preset lesson`, home.today && home.cards.length >= 1 && home.cards.length <= 6 && home.cards.every((c) => c.t && c.thumb) && !home.wide);
+  // 매일 기사 목록이 없는 빌드는 앱에 든 기사 1개뿐이라 더 보기가 없다.
+  if (await b.ev("!document.querySelector('#homeMore').hidden")) {
+    await b.click("#homeMore");
+    r.check(`${tag}: 더 보기 reveals the rest`, (await b.ev("document.querySelectorAll('.topic-card').length")) > 6);
+  } else r.check(`${tag}: 더 보기 hidden with ${home.cards.length} topics`, home.cards.length < 6);
   // 넓은 화면: 인사와 연속 학습이 왼쪽 위 한 카드. 좁은 화면: 주제 아래.
   const place = () => b.ev("(() => { const q = (s) => document.querySelector(s).getBoundingClientRect(); const o = q('.home-overview'), s = q('#streakPanel'), h = q('.home-hello'), l = q('.home-lessons'), t = q('#todayCard'); return { inside: s.left >= o.left && s.bottom <= o.bottom && h.top >= o.top && o.width > 0, above: s.bottom <= l.top, left: Math.abs(o.left - l.left) < 2, beside: t.width === 0 || (t.left >= o.right && Math.abs(t.top - o.top) < 2), below: s.top >= l.bottom - 2, wide: document.documentElement.scrollWidth > innerWidth }; })()");
   const merged = (p) => (!touch && width >= 761 ? p.inside && p.above && p.left && p.beside : p.below) && !p.wide;
@@ -37,7 +40,7 @@ for (const [width, touch] of [[1280, false], [390, true]]) {
   const before = await b.ev("levels[currentLevel].title + currentLevel");
   await b.click('[data-home-level="2"]');
   r.check(`${tag}: choosing a level on home does not change the lesson yet`, (await b.ev("levels[currentLevel].title + currentLevel")) === before);
-  const pick = home.cards[2];
+  const pick = home.cards[Math.min(2, home.cards.length - 1)];
   await b.ev(`document.querySelector('.topic-card[data-topic="${pick.v}"]').click(); true`);
   await sleep(2000);
   let s = await state(b);

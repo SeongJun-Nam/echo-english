@@ -11,9 +11,11 @@
 실시간으로 기사를 가져오지 않는다. 이 PC의 작업 스케줄러가 하루 한 번 `tools/news/run-daily.ps1`을 실행해 콘텐츠를 만들고, **음성까지 다 만든 기사만** 공개한다. 만드는 동안 학습자는 이미 공개된 기사로 공부한다.
 
 1. `tools/news/update-news.mjs`: News in Levels 목록(전체 최신·시사·스포츠·경제·건강·과학)에서 최근 기사를 찾는다. 새 기사는 한 번에 최대 6개(`NEWS_MAX_NEW`)씩 Level 1·2·3 전체 문장, 썸네일(사이트에 복사), 한국어 한 줄 요약, 문장별 한국어 번역·핵심 표현·뜻을 `content/news/articles/<slug>.json`에 저장한다. 요청 사이 1.2초를 쉰다. 최근 60개(`NEWS_RETAIN`)만 보관한다.
+   - 이미 있는 기사도 매일 점검한다. 썸네일이 비었거나 파일이 없으면 목록의 사진으로 다시 받는다. 요약·번역·핵심 표현·뜻이 빈 문장은 빈 칸만 다시 채운다(이미 채운 칸은 그대로 둬서 음성이 바뀌지 않음). 번역이 다 있는 기사의 핵심 표현 보완은 기사마다 3번(`fillTries`)까지만 한다.
 2. `tools/news/collect-news-texts.mjs`: 앱 함수로 읽어 줄 텍스트(문장·핵심 표현·끊어 읽기 묶음·단어)를 모은다.
 3. `tools/tts/generate-kokoro.mjs`(`TEXTS=content/news/tts-texts.json OUT=audio/tts/af_heart/news SKIP_MANIFEST=audio/tts/af_heart/manifest.json`): 새 텍스트만 Kokoro Heart로 만든다.
 4. `tools/news/publish-catalog.mjs`: 필요한 음성이 모두 있는 기사만 `content/news/catalog.json`에 싣는다.
+   - 4단계 뒤에 아래 "매일 일상 회화 그림"을 실행한다.
 5. 빌드 후 배포. 커밋하지 않은 코드 변경이 있으면 배포만 건너뛴다. 어느 단계든 실패하면 배포하지 않는다. 로그: `tools/news/logs/`.
 
 - `content/news/`와 `audio/tts/af_heart/news/`는 git에 넣지 않는다(매일 다시 만든다).
@@ -27,7 +29,20 @@
   - `npm install`(tools/tts) 뒤에는 `node tools/tts/prune-node-modules.mjs`로 다른 운영체제용 실행 파일(약 140MB)을 지운다.
 ewsun-daily.ps1`라서 창이 뜨지 않는다(기본 터미널이 Windows Terminal이면 -WindowStyle Hidden이 무시되기 때문). 로그아웃 상태 실행(S4U)은 관리자 권한이 필요해 쓰지 않았다. 수동 실행: `powershell -NoProfile -ExecutionPolicy Bypass -File .	ools
 ewsun-daily.ps1`.
-- 확인: 빌드 후 `pages-dist`를 정적 서버로 띄워 `node tools/qa/news-daily-flow.mjs`. 새 기사 콘텐츠가 없을 때(내장 레슨만)의 흐름은 `news-flow.mjs`.
+- 확인: 빌드 후 `pages-dist`를 정적 서버로 띄워 `node tools/qa/news-daily-flow.mjs`. 새 기사 콘텐츠가 없을 때(앱에 든 기사 1개만)의 흐름은 `news-flow.mjs`.
+
+## 매일 일상 회화 그림 (2026-11-27부터)
+
+일상 회화 카드는 문장마다 미리 만든 그림(`images/daily/`)을 보여 준다. 뉴스 카드는 AI 그림을 쓰지 않고 News in Levels 기사 사진을 쓴다.
+
+1. `tools/art/collect-daily-sentences.mjs`: 로컬 정적 서버로 앱을 열어 날짜별로 돌려 쓰는 일상 회화 전체 문장을 `tools/art/daily-sentences.json`(git 제외)에 모은다.
+2. `tools/art/generate-daily-art.mjs`(`LIMIT=20`): 그림이 없는 문장만 Workers AI `@cf/black-forest-labs/flux-2-klein-4b`로 그린다. 장면 설명은 `tools/art/scenes.json`(사람이 쓴 것)을 먼저 쓰고, 없는 새 문장은 문장 자체로 자동 장면을 만든다. 앱에서 빠진 문장의 그림은 목록과 폴더에서 지운다.
+3. `images/daily`가 바뀌었으면 그 폴더만 로컬 커밋한다(`chore: 일상 회화 그림 자동 추가`). 그래야 다음 단계의 "커밋하지 않은 변경" 검사에 걸리지 않고 같은 날 배포된다.
+
+- 하루 AI 무료 한도(10,000뉴런, 09:00 초기화)를 뉴스 번역과 함께 쓰므로 뉴스 뒤에 하루 20장까지만 만든다. 남은 문장은 다음 날 이어서 만든다.
+- 그림 단계는 실패해도 뉴스 배포를 막지 않는다. 그림이 없는 문장은 앱이 핵심 표현 단어 썸네일로 보여 준다.
+- 일상 회화 문장을 추가·수정하면 더 할 일은 없다. 다음 매일 실행이 그림을 만든다. 장면을 직접 정하고 싶으면 `scenes.json`에 `"영어 문장": "장면(영어)"`을 넣고 그 그림 파일을 지우면 다시 그린다.
+- 수동 실행: 저장소 루트에서 `python -m http.server 8765 --bind 127.0.0.1`을 띄운 뒤 `node tools/art/collect-daily-sentences.mjs`, `LIMIT=20 FFMPEG=<ffmpeg 경로> node tools/art/generate-daily-art.mjs`(wrangler 로그인 필요).
 
 ## GitHub Actions (코드 검사·배포 전용)
 

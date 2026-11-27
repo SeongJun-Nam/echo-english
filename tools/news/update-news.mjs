@@ -45,16 +45,21 @@ async function enrich(body) {
 }
 
 // 한국어 번역·핵심 표현·뜻. 12문장씩 나눠 보낸다. 실패한 문장은 비워 두고 다음 실행에 다시 채운다.
+// 이미 채운 칸은 바꾸지 않는다(만든 음성이 다시 바뀌지 않게). 빈 칸만 채운다.
 async function enrichLevel(items) {
   for (let start = 0; start < items.length; start += 12) {
     const chunk = items.slice(start, start + 12);
-    if (chunk.every((item) => item.ko)) continue;
+    if (chunk.every(itemDone)) continue;
     const result = await enrich({ task: "translate", sentences: chunk.map((item) => item.sentence) });
-    (result?.items || []).forEach((extra, index) => { if (chunk[index] && extra) Object.assign(chunk[index], { ko: extra.ko || "", phrase: extra.phrase || "", meaning: extra.meaning || "" }); });
+    (result?.items || []).forEach((extra, index) => { if (chunk[index] && extra) ["ko", "phrase", "meaning"].forEach((key) => { if (!chunk[index][key]) chunk[index][key] = extra[key] || ""; }); });
   }
 }
 
-const isComplete = (article) => Boolean(article?.summary) && Object.values(article.levels || {}).every((level) => level.items.every((item) => item.ko));
+const itemDone = (item) => Boolean(item.ko && item.phrase && item.meaning);
+// 보완은 기사마다 3번까지만 한다(AI가 계속 빈 값을 주는 문장 때문에 매일 한도를 쓰지 않게). 번역이 빈 기사는 공개되지 않으므로 계속 시도한다.
+const MAX_FILL_TRIES = 3;
+const isComplete = (article) => Boolean(article?.summary) && Object.values(article.levels || {}).every((level) => level.items.every((item) => item.ko))
+  && ((article.fillTries || 0) >= MAX_FILL_TRIES || Object.values(article.levels || {}).every((level) => level.items.every(itemDone)));
 
 async function downloadThumbnail(slug, candidates) {
   for (const url of candidates.filter(Boolean)) {
@@ -96,7 +101,7 @@ if (!found.size) {
 }
 log(`목록에서 기사 ${found.size}개를 찾았고 최근 ${recent.length}개를 대상으로 한다.`);
 
-// 2) 이미 있는 기사는 카테고리만 갱신하고, 덜 채워진 번역·요약은 다시 채운다.
+// 2) 이미 있는 기사는 카테고리를 갱신하고, 빠진 썸네일과 덜 채워진 번역·요약은 다시 채운다.
 let made = 0;
 for (const item of recent) {
   const slug = slugOf(item.base);
@@ -104,8 +109,14 @@ for (const item of recent) {
   if (article) {
     article.categories = [...new Set([...(article.categories || []), ...item.categories])];
     if (!article.categories.length) article.categories = ["news"];
+    // 썸네일이 비었거나 파일이 사라진 기사는 목록의 사진으로 다시 받는다(AI 한도를 쓰지 않는다).
+    if (!article.image || !fs.existsSync(path.join(newsDir, article.image))) {
+      const image = await downloadThumbnail(slug, [item.image]);
+      if (image) { article.image = image; log(`썸네일 보완: ${article.title}`); }
+    }
     if (!isComplete(article) && made < MAX_NEW) {
       log(`보완: ${article.title}`);
+      article.fillTries = (article.fillTries || 0) + 1;
       if (!article.summary) article.summary = (await enrich({ task: "summary", title: article.title, text: article.levels[1]?.items.map((i) => i.sentence).join(" ") }))?.summary || "";
       for (const level of Object.values(article.levels)) await enrichLevel(level.items);
       made += 1;

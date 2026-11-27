@@ -1,7 +1,9 @@
 ﻿# 매일 뉴스 콘텐츠 만들기 (Windows 작업 스케줄러가 하루 한 번 실행한다).
 #   1) 새 기사 수집·번역·요약   2) 음성 텍스트 모으기   3) Kokoro Heart 음성 생성
 #   4) 음성까지 끝난 기사만 목록에 공개   5) 빌드   6) Cloudflare Pages 배포
-# 어느 단계든 실패하면 배포하지 않는다. 운영 사이트는 이전 콘텐츠 그대로 남는다.
+#   그림) 4단계 뒤에 일상 회화 문장 중 그림이 없는 것을 하루 20장까지 만들고 images/daily만 로컬 커밋한다.
+# 뉴스 단계가 실패하면 배포하지 않는다. 운영 사이트는 이전 콘텐츠 그대로 남는다.
+# 그림 단계는 실패해도 뉴스 배포를 막지 않는다(그림 없는 문장은 앱이 단어 썸네일로 보여 준다).
 # 커밋하지 않은 코드 변경이 있으면 배포만 건너뛴다(작업 중인 코드가 운영에 나가지 않게).
 $ErrorActionPreference = "Continue"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
@@ -56,6 +58,28 @@ try {
   $env:SKIP_MANIFEST = "audio/tts/af_heart/manifest.json"
   Invoke-Step "3/6 Kokoro Heart 음성 생성" { node tools/tts/generate-kokoro.mjs }
   Invoke-Step "4/6 음성 완료 기사 공개 목록" { node tools/news/publish-catalog.mjs }
+
+  # 일상 회화 그림: Workers AI 무료 한도를 뉴스와 함께 쓰므로 뉴스 뒤에, 하루 20장까지만 만든다.
+  try {
+    $artServer = Start-Process python -ArgumentList "-m", "http.server", "8797", "--bind", "127.0.0.1" -WorkingDirectory $root -PassThru -WindowStyle Hidden
+    try {
+      Start-Sleep -Seconds 3
+      $env:ECHO_URL = "http://127.0.0.1:8797/"
+      Invoke-Step "그림 1/2 일상 회화 문장 모으기" { node tools/art/collect-daily-sentences.mjs }
+    } finally {
+      Stop-Process -Id $artServer.Id -Force -ErrorAction SilentlyContinue
+    }
+    $env:LIMIT = "20"
+    Invoke-Step "그림 2/2 그림 없는 문장 그리기" { node tools/art/generate-daily-art.mjs }
+    if (git status --porcelain -- images/daily) {
+      git add -- images/daily
+      git commit -m "chore: 일상 회화 그림 자동 추가" -- images/daily
+      if ($LASTEXITCODE -ne 0) { throw "그림 커밋 실패 (종료 코드 $LASTEXITCODE)" }
+    }
+  } catch {
+    Write-Host "그림 단계를 건너뜁니다: $($_.Exception.Message)"
+  }
+  $global:LASTEXITCODE = 0
 
   $dirty = git status --porcelain --untracked-files=no
   if ($dirty) {

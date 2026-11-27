@@ -1,5505 +1,5 @@
 [
  {
-  "key": "a small city opened new bike lanes",
-  "kind": "sentence",
-  "text": "A small city opened new bike lanes."
- },
- {
-  "key": "bike lanes",
-  "kind": "phrase",
-  "text": "bike lanes"
- },
- {
-  "key": "there are bike lanes on this street",
-  "kind": "example",
-  "text": "There are bike lanes on this street."
- },
- {
-  "key": "i use the bike lanes every day",
-  "kind": "example",
-  "text": "I use the bike lanes every day."
- },
- {
-  "key": "a small city opened new",
-  "kind": "group",
-  "text": "A small city opened new"
- },
- {
-  "key": "a",
-  "kind": "word",
-  "text": "a"
- },
- {
-  "key": "small",
-  "kind": "word",
-  "text": "small"
- },
- {
-  "key": "city",
-  "kind": "word",
-  "text": "city"
- },
- {
-  "key": "opened",
-  "kind": "word",
-  "text": "opened"
- },
- {
-  "key": "new",
-  "kind": "word",
-  "text": "new"
- },
- {
-  "key": "bike",
-  "kind": "word",
-  "text": "bike"
- },
- {
-  "key": "lanes",
-  "kind": "word",
-  "text": "lanes"
- },
- {
-  "key": "riders have a safe place to ride",
-  "kind": "sentence",
-  "text": "Riders have a safe place to ride."
- },
- {
-  "key": "a safe place to",
-  "kind": "phrase",
-  "text": "a safe place to"
- },
- {
-  "key": "we need a safe place to park",
-  "kind": "example",
-  "text": "We need a safe place to park."
- },
- {
-  "key": "kids need a safe place to play",
-  "kind": "example",
-  "text": "Kids need a safe place to play."
- },
- {
-  "key": "riders have",
-  "kind": "group",
-  "text": "Riders have"
- },
- {
-  "key": "ride",
-  "kind": "group",
-  "text": "ride"
- },
- {
-  "key": "riders",
-  "kind": "word",
-  "text": "riders"
- },
- {
-  "key": "have",
-  "kind": "word",
-  "text": "have"
- },
- {
-  "key": "safe",
-  "kind": "word",
-  "text": "safe"
- },
- {
-  "key": "place",
-  "kind": "word",
-  "text": "place"
- },
- {
-  "key": "to",
-  "kind": "word",
-  "text": "to"
- },
- {
-  "key": "more people stop by the shops",
-  "kind": "sentence",
-  "text": "More people stop by the shops."
- },
- {
-  "key": "stop by",
-  "kind": "phrase",
-  "text": "stop by"
- },
- {
-  "key": "please stop by after work",
-  "kind": "example",
-  "text": "Please stop by after work."
- },
- {
-  "key": "i'll stop by the bakery",
-  "kind": "example",
-  "text": "I'll stop by the bakery."
- },
- {
-  "key": "more people",
-  "kind": "group",
-  "text": "More people"
- },
- {
-  "key": "the shops",
-  "kind": "group",
-  "text": "the shops"
- },
- {
-  "key": "more",
-  "kind": "word",
-  "text": "more"
- },
- {
-  "key": "people",
-  "kind": "word",
-  "text": "people"
- },
- {
-  "key": "stop",
-  "kind": "word",
-  "text": "stop"
- },
- {
-  "key": "by",
-  "kind": "word",
-  "text": "by"
- },
- {
-  "key": "the",
-  "kind": "word",
-  "text": "the"
- },
- {
-  "key": "shops",
-  "kind": "word",
-  "text": "shops"
- },
- {
-  "key": "the city plans to add more lanes",
-  "kind": "sentence",
-  "text": "The city plans to add more lanes."
- },
- {
-  "key": "plans to add",
-  "kind": "phrase",
-  "text": "plans to add"
- },
- {
-  "key": "he plans to add a garden",
-  "kind": "example",
-  "text": "He plans to add a garden."
- },
- {
-  "key": "she plans to add more seats",
-  "kind": "example",
-  "text": "She plans to add more seats."
- },
- {
-  "key": "the city",
-  "kind": "group",
-  "text": "The city"
- },
- {
-  "key": "more lanes",
-  "kind": "group",
-  "text": "more lanes"
- },
- {
-  "key": "plans",
-  "kind": "word",
-  "text": "plans"
- },
- {
-  "key": "add",
-  "kind": "word",
-  "text": "add"
- },
- {
-  "key": "many people hope for quieter streets",
-  "kind": "sentence",
-  "text": "Many people hope for quieter streets."
- },
- {
-  "key": "hope for",
-  "kind": "phrase",
-  "text": "hope for"
- },
- {
-  "key": "i hope for good weather",
-  "kind": "example",
-  "text": "I hope for good weather."
- },
- {
-  "key": "we hope for a quick answer",
-  "kind": "example",
-  "text": "We hope for a quick answer."
- },
- {
-  "key": "many people",
-  "kind": "group",
-  "text": "Many people"
- },
- {
-  "key": "quieter streets",
-  "kind": "group",
-  "text": "quieter streets"
- },
- {
-  "key": "many",
-  "kind": "word",
-  "text": "many"
- },
- {
-  "key": "hope",
-  "kind": "word",
-  "text": "hope"
- },
- {
-  "key": "for",
-  "kind": "word",
-  "text": "for"
- },
- {
-  "key": "quieter",
-  "kind": "word",
-  "text": "quieter"
- },
- {
-  "key": "streets",
-  "kind": "word",
-  "text": "streets"
- },
- {
-  "key": "a small city opened a new set of bike lanes this week",
-  "kind": "sentence",
-  "text": "A small city opened a new set of bike lanes this week."
- },
- {
-  "key": "a new set of",
-  "kind": "phrase",
-  "text": "a new set of"
- },
- {
-  "key": "we bought a new set of chairs",
-  "kind": "example",
-  "text": "We bought a new set of chairs."
- },
- {
-  "key": "she made a new set of rules",
-  "kind": "example",
-  "text": "She made a new set of rules."
- },
- {
-  "key": "a small city opened",
-  "kind": "group",
-  "text": "A small city opened"
- },
- {
-  "key": "bike lanes this week",
-  "kind": "group",
-  "text": "bike lanes this week"
- },
- {
-  "key": "set",
-  "kind": "word",
-  "text": "set"
- },
- {
-  "key": "of",
-  "kind": "word",
-  "text": "of"
- },
- {
-  "key": "this",
-  "kind": "word",
-  "text": "this"
- },
- {
-  "key": "week",
-  "kind": "word",
-  "text": "week"
- },
- {
-  "key": "riders now have a safe place to travel away from cars",
-  "kind": "sentence",
-  "text": "Riders now have a safe place to travel away from cars."
- },
- {
-  "key": "this is a safe place to wait",
-  "kind": "example",
-  "text": "This is a safe place to wait."
- },
- {
-  "key": "find a safe place to stand",
-  "kind": "example",
-  "text": "Find a safe place to stand."
- },
- {
-  "key": "riders now have",
-  "kind": "group",
-  "text": "Riders now have"
- },
- {
-  "key": "travel away from cars",
-  "kind": "group",
-  "text": "travel away from cars"
- },
- {
-  "key": "now",
-  "kind": "word",
-  "text": "now"
- },
- {
-  "key": "travel",
-  "kind": "word",
-  "text": "travel"
- },
- {
-  "key": "away",
-  "kind": "word",
-  "text": "away"
- },
- {
-  "key": "from",
-  "kind": "word",
-  "text": "from"
- },
- {
-  "key": "cars",
-  "kind": "word",
-  "text": "cars"
- },
- {
-  "key": "shop owners nearby say that more people are stopping by each day",
-  "kind": "sentence",
-  "text": "Shop owners nearby say that more people are stopping by each day."
- },
- {
-  "key": "stopping by",
-  "kind": "phrase",
-  "text": "stopping by"
- },
- {
-  "key": "friends are stopping by tonight",
-  "kind": "example",
-  "text": "Friends are stopping by tonight."
- },
- {
-  "key": "people keep stopping by to say hello",
-  "kind": "example",
-  "text": "People keep stopping by to say hello."
- },
- {
-  "key": "shop owners nearby say",
-  "kind": "group",
-  "text": "Shop owners nearby say"
- },
- {
-  "key": "that more people are",
-  "kind": "group",
-  "text": "that more people are"
- },
- {
-  "key": "each day",
-  "kind": "group",
-  "text": "each day"
- },
- {
-  "key": "shop",
-  "kind": "word",
-  "text": "shop"
- },
- {
-  "key": "owners",
-  "kind": "word",
-  "text": "owners"
- },
- {
-  "key": "nearby",
-  "kind": "word",
-  "text": "nearby"
- },
- {
-  "key": "say",
-  "kind": "word",
-  "text": "say"
- },
- {
-  "key": "that",
-  "kind": "word",
-  "text": "that"
- },
- {
-  "key": "are",
-  "kind": "word",
-  "text": "are"
- },
- {
-  "key": "stopping",
-  "kind": "word",
-  "text": "stopping"
- },
- {
-  "key": "each",
-  "kind": "word",
-  "text": "each"
- },
- {
-  "key": "day",
-  "kind": "word",
-  "text": "day"
- },
- {
-  "key": "city leaders plan to add more lanes in the coming year",
-  "kind": "sentence",
-  "text": "City leaders plan to add more lanes in the coming year."
- },
- {
-  "key": "plan to add",
-  "kind": "phrase",
-  "text": "plan to add"
- },
- {
-  "key": "we plan to add a room",
-  "kind": "example",
-  "text": "We plan to add a room."
- },
- {
-  "key": "they plan to add more trains",
-  "kind": "example",
-  "text": "They plan to add more trains."
- },
- {
-  "key": "city leaders",
-  "kind": "group",
-  "text": "City leaders"
- },
- {
-  "key": "in the coming year",
-  "kind": "group",
-  "text": "in the coming year"
- },
- {
-  "key": "leaders",
-  "kind": "word",
-  "text": "leaders"
- },
- {
-  "key": "plan",
-  "kind": "word",
-  "text": "plan"
- },
- {
-  "key": "in",
-  "kind": "word",
-  "text": "in"
- },
- {
-  "key": "coming",
-  "kind": "word",
-  "text": "coming"
- },
- {
-  "key": "year",
-  "kind": "word",
-  "text": "year"
- },
- {
-  "key": "many residents hope that the streets will become quieter and safer",
-  "kind": "sentence",
-  "text": "Many residents hope that the streets will become quieter and safer."
- },
- {
-  "key": "hope that",
-  "kind": "phrase",
-  "text": "hope that"
- },
- {
-  "key": "i hope that you feel better",
-  "kind": "example",
-  "text": "I hope that you feel better."
- },
- {
-  "key": "we hope that it works",
-  "kind": "example",
-  "text": "We hope that it works."
- },
- {
-  "key": "many residents",
-  "kind": "group",
-  "text": "Many residents"
- },
- {
-  "key": "the streets will become quieter",
-  "kind": "group",
-  "text": "the streets will become quieter"
- },
- {
-  "key": "and safer",
-  "kind": "group",
-  "text": "and safer"
- },
- {
-  "key": "residents",
-  "kind": "word",
-  "text": "residents"
- },
- {
-  "key": "will",
-  "kind": "word",
-  "text": "will"
- },
- {
-  "key": "become",
-  "kind": "word",
-  "text": "become"
- },
- {
-  "key": "and",
-  "kind": "word",
-  "text": "and"
- },
- {
-  "key": "safer",
-  "kind": "word",
-  "text": "safer"
- },
- {
-  "key": "after months of construction a small city has opened a network of protected bike lanes",
-  "kind": "sentence",
-  "text": "After months of construction, a small city has opened a network of protected bike lanes."
- },
- {
-  "key": "a network of",
-  "kind": "phrase",
-  "text": "a network of"
- },
- {
-  "key": "the city has a network of parks",
-  "kind": "example",
-  "text": "The city has a network of parks."
- },
- {
-  "key": "we built a network of friends",
-  "kind": "example",
-  "text": "We built a network of friends."
- },
- {
-  "key": "after months of construction",
-  "kind": "group",
-  "text": "After months of construction"
- },
- {
-  "key": "a small city has opened",
-  "kind": "group",
-  "text": "a small city has opened"
- },
- {
-  "key": "protected bike lanes",
-  "kind": "group",
-  "text": "protected bike lanes"
- },
- {
-  "key": "after",
-  "kind": "word",
-  "text": "after"
- },
- {
-  "key": "months",
-  "kind": "word",
-  "text": "months"
- },
- {
-  "key": "construction",
-  "kind": "word",
-  "text": "construction"
- },
- {
-  "key": "has",
-  "kind": "word",
-  "text": "has"
- },
- {
-  "key": "network",
-  "kind": "word",
-  "text": "network"
- },
- {
-  "key": "protected",
-  "kind": "word",
-  "text": "protected"
- },
- {
-  "key": "riders can now travel across town without having to share the road with fast traffic",
-  "kind": "sentence",
-  "text": "Riders can now travel across town without having to share the road with fast traffic."
- },
- {
-  "key": "without having to",
-  "kind": "phrase",
-  "text": "without having to"
- },
- {
-  "key": "you can enter without having to wait",
-  "kind": "example",
-  "text": "You can enter without having to wait."
- },
- {
-  "key": "she left without having to ask",
-  "kind": "example",
-  "text": "She left without having to ask."
- },
- {
-  "key": "riders can now",
-  "kind": "group",
-  "text": "Riders can now"
- },
- {
-  "key": "travel across town",
-  "kind": "group",
-  "text": "travel across town"
- },
- {
-  "key": "share the road",
-  "kind": "group",
-  "text": "share the road"
- },
- {
-  "key": "with fast traffic",
-  "kind": "group",
-  "text": "with fast traffic"
- },
- {
-  "key": "can",
-  "kind": "word",
-  "text": "can"
- },
- {
-  "key": "across",
-  "kind": "word",
-  "text": "across"
- },
- {
-  "key": "town",
-  "kind": "word",
-  "text": "town"
- },
- {
-  "key": "without",
-  "kind": "word",
-  "text": "without"
- },
- {
-  "key": "having",
-  "kind": "word",
-  "text": "having"
- },
- {
-  "key": "share",
-  "kind": "word",
-  "text": "share"
- },
- {
-  "key": "road",
-  "kind": "word",
-  "text": "road"
- },
- {
-  "key": "with",
-  "kind": "word",
-  "text": "with"
- },
- {
-  "key": "fast",
-  "kind": "word",
-  "text": "fast"
- },
- {
-  "key": "traffic",
-  "kind": "word",
-  "text": "traffic"
- },
- {
-  "key": "owners of nearby shops report that a growing number of visitors are stopping by on their way home",
-  "kind": "sentence",
-  "text": "Owners of nearby shops report that a growing number of visitors are stopping by on their way home."
- },
- {
-  "key": "a growing number of",
-  "kind": "phrase",
-  "text": "a growing number of"
- },
- {
-  "key": "a growing number of people walk to work",
-  "kind": "example",
-  "text": "A growing number of people walk to work."
- },
- {
-  "key": "a growing number of shops open late",
-  "kind": "example",
-  "text": "A growing number of shops open late."
- },
- {
-  "key": "owners of nearby",
-  "kind": "group",
-  "text": "Owners of nearby"
- },
- {
-  "key": "shops report that",
-  "kind": "group",
-  "text": "shops report that"
- },
- {
-  "key": "visitors are stopping by",
-  "kind": "group",
-  "text": "visitors are stopping by"
- },
- {
-  "key": "on their way home",
-  "kind": "group",
-  "text": "on their way home"
- },
- {
-  "key": "report",
-  "kind": "word",
-  "text": "report"
- },
- {
-  "key": "growing",
-  "kind": "word",
-  "text": "growing"
- },
- {
-  "key": "number",
-  "kind": "word",
-  "text": "number"
- },
- {
-  "key": "visitors",
-  "kind": "word",
-  "text": "visitors"
- },
- {
-  "key": "on",
-  "kind": "word",
-  "text": "on"
- },
- {
-  "key": "their",
-  "kind": "word",
-  "text": "their"
- },
- {
-  "key": "way",
-  "kind": "word",
-  "text": "way"
- },
- {
-  "key": "home",
-  "kind": "word",
-  "text": "home"
- },
- {
-  "key": "city leaders have announced that they intend to extend the network to more neighborhoods next year",
-  "kind": "sentence",
-  "text": "City leaders have announced that they intend to extend the network to more neighborhoods next year."
- },
- {
-  "key": "intend to extend",
-  "kind": "phrase",
-  "text": "intend to extend"
- },
- {
-  "key": "we intend to extend the deadline",
-  "kind": "example",
-  "text": "We intend to extend the deadline."
- },
- {
-  "key": "they intend to extend the road",
-  "kind": "example",
-  "text": "They intend to extend the road."
- },
- {
-  "key": "city leaders have announced",
-  "kind": "group",
-  "text": "City leaders have announced"
- },
- {
-  "key": "that they",
-  "kind": "group",
-  "text": "that they"
- },
- {
-  "key": "the network",
-  "kind": "group",
-  "text": "the network"
- },
- {
-  "key": "to more neighborhoods next year",
-  "kind": "group",
-  "text": "to more neighborhoods next year"
- },
- {
-  "key": "announced",
-  "kind": "word",
-  "text": "announced"
- },
- {
-  "key": "they",
-  "kind": "word",
-  "text": "they"
- },
- {
-  "key": "intend",
-  "kind": "word",
-  "text": "intend"
- },
- {
-  "key": "extend",
-  "kind": "word",
-  "text": "extend"
- },
- {
-  "key": "neighborhoods",
-  "kind": "word",
-  "text": "neighborhoods"
- },
- {
-  "key": "next",
-  "kind": "word",
-  "text": "next"
- },
- {
-  "key": "many residents are hopeful that fewer cars on the road will make the streets quieter and safer for everyone",
-  "kind": "sentence",
-  "text": "Many residents are hopeful that fewer cars on the road will make the streets quieter and safer for everyone."
- },
- {
-  "key": "hopeful that",
-  "kind": "phrase",
-  "text": "hopeful that"
- },
- {
-  "key": "i'm hopeful that it will work",
-  "kind": "example",
-  "text": "I'm hopeful that it will work."
- },
- {
-  "key": "she is hopeful that things improve",
-  "kind": "example",
-  "text": "She is hopeful that things improve."
- },
- {
-  "key": "many residents are",
-  "kind": "group",
-  "text": "Many residents are"
- },
- {
-  "key": "fewer cars",
-  "kind": "group",
-  "text": "fewer cars"
- },
- {
-  "key": "on the road will",
-  "kind": "group",
-  "text": "on the road will"
- },
- {
-  "key": "make the streets quieter",
-  "kind": "group",
-  "text": "make the streets quieter"
- },
- {
-  "key": "and safer for everyone",
-  "kind": "group",
-  "text": "and safer for everyone"
- },
- {
-  "key": "hopeful",
-  "kind": "word",
-  "text": "hopeful"
- },
- {
-  "key": "fewer",
-  "kind": "word",
-  "text": "fewer"
- },
- {
-  "key": "make",
-  "kind": "word",
-  "text": "make"
- },
- {
-  "key": "everyone",
-  "kind": "word",
-  "text": "everyone"
- },
- {
-  "key": "students started a garden at school",
-  "kind": "sentence",
-  "text": "Students started a garden at school."
- },
- {
-  "key": "started a garden",
-  "kind": "phrase",
-  "text": "started a garden"
- },
- {
-  "key": "we started a garden last spring",
-  "kind": "example",
-  "text": "We started a garden last spring."
- },
- {
-  "key": "they started a garden at home",
-  "kind": "example",
-  "text": "They started a garden at home."
- },
- {
-  "key": "students",
-  "kind": "group",
-  "text": "Students"
- },
- {
-  "key": "at school",
-  "kind": "group",
-  "text": "at school"
- },
- {
-  "key": "started",
-  "kind": "word",
-  "text": "started"
- },
- {
-  "key": "garden",
-  "kind": "word",
-  "text": "garden"
- },
- {
-  "key": "at",
-  "kind": "word",
-  "text": "at"
- },
- {
-  "key": "school",
-  "kind": "word",
-  "text": "school"
- },
- {
-  "key": "they grow fresh vegetables and herbs",
-  "kind": "sentence",
-  "text": "They grow fresh vegetables and herbs."
- },
- {
-  "key": "grow fresh vegetables",
-  "kind": "phrase",
-  "text": "grow fresh vegetables"
- },
- {
-  "key": "we grow fresh vegetables in boxes",
-  "kind": "example",
-  "text": "We grow fresh vegetables in boxes."
- },
- {
-  "key": "do you grow fresh vegetables",
-  "kind": "example",
-  "text": "Do you grow fresh vegetables?"
- },
- {
-  "key": "and herbs",
-  "kind": "group",
-  "text": "and herbs"
- },
- {
-  "key": "grow",
-  "kind": "word",
-  "text": "grow"
- },
- {
-  "key": "fresh",
-  "kind": "word",
-  "text": "fresh"
- },
- {
-  "key": "vegetables",
-  "kind": "word",
-  "text": "vegetables"
- },
- {
-  "key": "herbs",
-  "kind": "word",
-  "text": "herbs"
- },
- {
-  "key": "the cooks use them in lunch",
-  "kind": "sentence",
-  "text": "The cooks use them in lunch."
- },
- {
-  "key": "use them in",
-  "kind": "phrase",
-  "text": "use them in"
- },
- {
-  "key": "i use them in soup",
-  "kind": "example",
-  "text": "I use them in soup."
- },
- {
-  "key": "we use them in salads",
-  "kind": "example",
-  "text": "We use them in salads."
- },
- {
-  "key": "the cooks",
-  "kind": "group",
-  "text": "The cooks"
- },
- {
-  "key": "lunch",
-  "kind": "group",
-  "text": "lunch"
- },
- {
-  "key": "cooks",
-  "kind": "word",
-  "text": "cooks"
- },
- {
-  "key": "use",
-  "kind": "word",
-  "text": "use"
- },
- {
-  "key": "them",
-  "kind": "word",
-  "text": "them"
- },
- {
-  "key": "teachers say students learn about food",
-  "kind": "sentence",
-  "text": "Teachers say students learn about food."
- },
- {
-  "key": "learn about",
-  "kind": "phrase",
-  "text": "learn about"
- },
- {
-  "key": "i learn about plants",
-  "kind": "example",
-  "text": "I learn about plants."
- },
- {
-  "key": "kids learn about food here",
-  "kind": "example",
-  "text": "Kids learn about food here."
- },
- {
-  "key": "teachers say students",
-  "kind": "group",
-  "text": "Teachers say students"
- },
- {
-  "key": "food",
-  "kind": "group",
-  "text": "food"
- },
- {
-  "key": "teachers",
-  "kind": "word",
-  "text": "teachers"
- },
- {
-  "key": "learn",
-  "kind": "word",
-  "text": "learn"
- },
- {
-  "key": "about",
-  "kind": "word",
-  "text": "about"
- },
- {
-  "key": "other schools want to try it",
-  "kind": "sentence",
-  "text": "Other schools want to try it."
- },
- {
-  "key": "want to try",
-  "kind": "phrase",
-  "text": "want to try"
- },
- {
-  "key": "i want to try it",
-  "kind": "example",
-  "text": "I want to try it."
- },
- {
-  "key": "they want to try a new game",
-  "kind": "example",
-  "text": "They want to try a new game."
- },
- {
-  "key": "other schools",
-  "kind": "group",
-  "text": "Other schools"
- },
- {
-  "key": "it",
-  "kind": "group",
-  "text": "it"
- },
- {
-  "key": "other",
-  "kind": "word",
-  "text": "other"
- },
- {
-  "key": "schools",
-  "kind": "word",
-  "text": "schools"
- },
- {
-  "key": "want",
-  "kind": "word",
-  "text": "want"
- },
- {
-  "key": "try",
-  "kind": "word",
-  "text": "try"
- },
- {
-  "key": "students at a local school started a small garden behind the building",
-  "kind": "sentence",
-  "text": "Students at a local school started a small garden behind the building."
- },
- {
-  "key": "started a small garden",
-  "kind": "phrase",
-  "text": "started a small garden"
- },
- {
-  "key": "we started a small garden last year",
-  "kind": "example",
-  "text": "We started a small garden last year."
- },
- {
-  "key": "they started a small garden on the roof",
-  "kind": "example",
-  "text": "They started a small garden on the roof."
- },
- {
-  "key": "students at a local school",
-  "kind": "group",
-  "text": "Students at a local school"
- },
- {
-  "key": "behind the building",
-  "kind": "group",
-  "text": "behind the building"
- },
- {
-  "key": "local",
-  "kind": "word",
-  "text": "local"
- },
- {
-  "key": "behind",
-  "kind": "word",
-  "text": "behind"
- },
- {
-  "key": "building",
-  "kind": "word",
-  "text": "building"
- },
- {
-  "key": "they grow vegetables and herbs in wooden boxes every spring",
-  "kind": "sentence",
-  "text": "They grow vegetables and herbs in wooden boxes every spring."
- },
- {
-  "key": "grow vegetables and herbs",
-  "kind": "phrase",
-  "text": "grow vegetables and herbs"
- },
- {
-  "key": "we grow vegetables and herbs at home",
-  "kind": "example",
-  "text": "We grow vegetables and herbs at home."
- },
- {
-  "key": "she grows vegetables and herbs on the balcony",
-  "kind": "example",
-  "text": "She grows vegetables and herbs on the balcony."
- },
- {
-  "key": "in wooden boxes every spring",
-  "kind": "group",
-  "text": "in wooden boxes every spring"
- },
- {
-  "key": "wooden",
-  "kind": "word",
-  "text": "wooden"
- },
- {
-  "key": "boxes",
-  "kind": "word",
-  "text": "boxes"
- },
- {
-  "key": "every",
-  "kind": "word",
-  "text": "every"
- },
- {
-  "key": "spring",
-  "kind": "word",
-  "text": "spring"
- },
- {
-  "key": "the school cooks add the fresh vegetables to lunches during the week",
-  "kind": "sentence",
-  "text": "The school cooks add the fresh vegetables to lunches during the week."
- },
- {
-  "key": "fresh vegetables",
-  "kind": "phrase",
-  "text": "fresh vegetables"
- },
- {
-  "key": "i buy fresh vegetables here",
-  "kind": "example",
-  "text": "I buy fresh vegetables here."
- },
- {
-  "key": "fresh vegetables taste better",
-  "kind": "example",
-  "text": "Fresh vegetables taste better."
- },
- {
-  "key": "the school cooks add the",
-  "kind": "group",
-  "text": "The school cooks add the"
- },
- {
-  "key": "to lunches during the week",
-  "kind": "group",
-  "text": "to lunches during the week"
- },
- {
-  "key": "lunches",
-  "kind": "word",
-  "text": "lunches"
- },
- {
-  "key": "during",
-  "kind": "word",
-  "text": "during"
- },
- {
-  "key": "teachers say the project helps students learn about healthy food and nature",
-  "kind": "sentence",
-  "text": "Teachers say the project helps students learn about healthy food and nature."
- },
- {
-  "key": "we learn about space in class",
-  "kind": "example",
-  "text": "We learn about space in class."
- },
- {
-  "key": "he wants to learn about music",
-  "kind": "example",
-  "text": "He wants to learn about music."
- },
- {
-  "key": "teachers say",
-  "kind": "group",
-  "text": "Teachers say"
- },
- {
-  "key": "the project helps students",
-  "kind": "group",
-  "text": "the project helps students"
- },
- {
-  "key": "healthy food and nature",
-  "kind": "group",
-  "text": "healthy food and nature"
- },
- {
-  "key": "project",
-  "kind": "word",
-  "text": "project"
- },
- {
-  "key": "helps",
-  "kind": "word",
-  "text": "helps"
- },
- {
-  "key": "healthy",
-  "kind": "word",
-  "text": "healthy"
- },
- {
-  "key": "nature",
-  "kind": "word",
-  "text": "nature"
- },
- {
-  "key": "teachers from other schools have asked if they can try the same idea",
-  "kind": "sentence",
-  "text": "Teachers from other schools have asked if they can try the same idea."
- },
- {
-  "key": "try the same idea",
-  "kind": "phrase",
-  "text": "try the same idea"
- },
- {
-  "key": "let's try the same idea",
-  "kind": "example",
-  "text": "Let's try the same idea."
- },
- {
-  "key": "they will try the same idea next week",
-  "kind": "example",
-  "text": "They will try the same idea next week."
- },
- {
-  "key": "teachers from other",
-  "kind": "group",
-  "text": "Teachers from other"
- },
- {
-  "key": "schools have asked",
-  "kind": "group",
-  "text": "schools have asked"
- },
- {
-  "key": "if they can",
-  "kind": "group",
-  "text": "if they can"
- },
- {
-  "key": "asked",
-  "kind": "word",
-  "text": "asked"
- },
- {
-  "key": "if",
-  "kind": "word",
-  "text": "if"
- },
- {
-  "key": "same",
-  "kind": "word",
-  "text": "same"
- },
- {
-  "key": "idea",
-  "kind": "word",
-  "text": "idea"
- },
- {
-  "key": "a group of students at a local school has started a vegetable garden in an unused corner behind the building",
-  "kind": "sentence",
-  "text": "A group of students at a local school has started a vegetable garden in an unused corner behind the building."
- },
- {
-  "key": "a group of",
-  "kind": "phrase",
-  "text": "a group of"
- },
- {
-  "key": "a group of friends met us",
-  "kind": "example",
-  "text": "A group of friends met us."
- },
- {
-  "key": "i saw a group of birds",
-  "kind": "example",
-  "text": "I saw a group of birds."
- },
- {
-  "key": "has started a vegetable garden",
-  "kind": "group",
-  "text": "has started a vegetable garden"
- },
- {
-  "key": "in an unused",
-  "kind": "group",
-  "text": "in an unused"
- },
- {
-  "key": "corner behind the building",
-  "kind": "group",
-  "text": "corner behind the building"
- },
- {
-  "key": "group",
-  "kind": "word",
-  "text": "group"
- },
- {
-  "key": "vegetable",
-  "kind": "word",
-  "text": "vegetable"
- },
- {
-  "key": "an",
-  "kind": "word",
-  "text": "an"
- },
- {
-  "key": "unused",
-  "kind": "word",
-  "text": "unused"
- },
- {
-  "key": "corner",
-  "kind": "word",
-  "text": "corner"
- },
- {
-  "key": "throughout the spring and summer the students grow vegetables and herbs in wooden boxes they built themselves",
-  "kind": "sentence",
-  "text": "Throughout the spring and summer, the students grow vegetables and herbs in wooden boxes they built themselves."
- },
- {
-  "key": "wooden boxes",
-  "kind": "phrase",
-  "text": "wooden boxes"
- },
- {
-  "key": "we keep tools in wooden boxes",
-  "kind": "example",
-  "text": "We keep tools in wooden boxes."
- },
- {
-  "key": "she sells flowers in wooden boxes",
-  "kind": "example",
-  "text": "She sells flowers in wooden boxes."
- },
- {
-  "key": "throughout the spring and summer",
-  "kind": "group",
-  "text": "Throughout the spring and summer"
- },
- {
-  "key": "the students grow vegetables",
-  "kind": "group",
-  "text": "the students grow vegetables"
- },
- {
-  "key": "and herbs in",
-  "kind": "group",
-  "text": "and herbs in"
- },
- {
-  "key": "they built themselves",
-  "kind": "group",
-  "text": "they built themselves"
- },
- {
-  "key": "throughout",
-  "kind": "word",
-  "text": "throughout"
- },
- {
-  "key": "summer",
-  "kind": "word",
-  "text": "summer"
- },
- {
-  "key": "built",
-  "kind": "word",
-  "text": "built"
- },
- {
-  "key": "themselves",
-  "kind": "word",
-  "text": "themselves"
- },
- {
-  "key": "the school cooks add the fresh produce to weekly lunches which reduces the amount of food brought in from outside",
-  "kind": "sentence",
-  "text": "The school cooks add the fresh produce to weekly lunches, which reduces the amount of food brought in from outside."
- },
- {
-  "key": "the amount of",
-  "kind": "phrase",
-  "text": "the amount of"
- },
- {
-  "key": "reduce the amount of sugar",
-  "kind": "example",
-  "text": "Reduce the amount of sugar."
- },
- {
-  "key": "check the amount of time you need",
-  "kind": "example",
-  "text": "Check the amount of time you need."
- },
- {
-  "key": "the school cooks",
-  "kind": "group",
-  "text": "The school cooks"
- },
- {
-  "key": "add the fresh produce",
-  "kind": "group",
-  "text": "add the fresh produce"
- },
- {
-  "key": "to weekly lunches",
-  "kind": "group",
-  "text": "to weekly lunches"
- },
- {
-  "key": "which reduces",
-  "kind": "group",
-  "text": "which reduces"
- },
- {
-  "key": "food brought in from outside",
-  "kind": "group",
-  "text": "food brought in from outside"
- },
- {
-  "key": "produce",
-  "kind": "word",
-  "text": "produce"
- },
- {
-  "key": "weekly",
-  "kind": "word",
-  "text": "weekly"
- },
- {
-  "key": "which",
-  "kind": "word",
-  "text": "which"
- },
- {
-  "key": "reduces",
-  "kind": "word",
-  "text": "reduces"
- },
- {
-  "key": "amount",
-  "kind": "word",
-  "text": "amount"
- },
- {
-  "key": "brought",
-  "kind": "word",
-  "text": "brought"
- },
- {
-  "key": "outside",
-  "kind": "word",
-  "text": "outside"
- },
- {
-  "key": "teachers believe that the project helps students understand where their food comes from and why healthy eating matters",
-  "kind": "sentence",
-  "text": "Teachers believe that the project helps students understand where their food comes from and why healthy eating matters."
- },
- {
-  "key": "comes from",
-  "kind": "phrase",
-  "text": "comes from"
- },
- {
-  "key": "this tea comes from a small farm",
-  "kind": "example",
-  "text": "This tea comes from a small farm."
- },
- {
-  "key": "milk comes from cows",
-  "kind": "example",
-  "text": "Milk comes from cows."
- },
- {
-  "key": "teachers believe",
-  "kind": "group",
-  "text": "Teachers believe"
- },
- {
-  "key": "that the project",
-  "kind": "group",
-  "text": "that the project"
- },
- {
-  "key": "helps students understand",
-  "kind": "group",
-  "text": "helps students understand"
- },
- {
-  "key": "where their food",
-  "kind": "group",
-  "text": "where their food"
- },
- {
-  "key": "and why healthy eating matters",
-  "kind": "group",
-  "text": "and why healthy eating matters"
- },
- {
-  "key": "believe",
-  "kind": "word",
-  "text": "believe"
- },
- {
-  "key": "understand",
-  "kind": "word",
-  "text": "understand"
- },
- {
-  "key": "where",
-  "kind": "word",
-  "text": "where"
- },
- {
-  "key": "comes",
-  "kind": "word",
-  "text": "comes"
- },
- {
-  "key": "why",
-  "kind": "word",
-  "text": "why"
- },
- {
-  "key": "eating",
-  "kind": "word",
-  "text": "eating"
- },
- {
-  "key": "matters",
-  "kind": "word",
-  "text": "matters"
- },
- {
-  "key": "several teachers from nearby schools have asked whether they could adopt the same approach in their own classrooms",
-  "kind": "sentence",
-  "text": "Several teachers from nearby schools have asked whether they could adopt the same approach in their own classrooms."
- },
- {
-  "key": "adopt the same approach",
-  "kind": "phrase",
-  "text": "adopt the same approach"
- },
- {
-  "key": "let's adopt the same approach",
-  "kind": "example",
-  "text": "Let's adopt the same approach."
- },
- {
-  "key": "can we adopt the same approach here",
-  "kind": "example",
-  "text": "Can we adopt the same approach here?"
- },
- {
-  "key": "several teachers",
-  "kind": "group",
-  "text": "Several teachers"
- },
- {
-  "key": "from nearby schools have",
-  "kind": "group",
-  "text": "from nearby schools have"
- },
- {
-  "key": "asked whether they could",
-  "kind": "group",
-  "text": "asked whether they could"
- },
- {
-  "key": "in their own classrooms",
-  "kind": "group",
-  "text": "in their own classrooms"
- },
- {
-  "key": "several",
-  "kind": "word",
-  "text": "several"
- },
- {
-  "key": "whether",
-  "kind": "word",
-  "text": "whether"
- },
- {
-  "key": "could",
-  "kind": "word",
-  "text": "could"
- },
- {
-  "key": "adopt",
-  "kind": "word",
-  "text": "adopt"
- },
- {
-  "key": "approach",
-  "kind": "word",
-  "text": "approach"
- },
- {
-  "key": "own",
-  "kind": "word",
-  "text": "own"
- },
- {
-  "key": "classrooms",
-  "kind": "word",
-  "text": "classrooms"
- },
- {
-  "key": "a town holds a market every week",
-  "kind": "sentence",
-  "text": "A town holds a market every week."
- },
- {
-  "key": "every week",
-  "kind": "phrase",
-  "text": "every week"
- },
- {
-  "key": "i run every week",
-  "kind": "example",
-  "text": "I run every week."
- },
- {
-  "key": "we meet every week",
-  "kind": "example",
-  "text": "We meet every week."
- },
- {
-  "key": "a town holds a market",
-  "kind": "group",
-  "text": "A town holds a market"
- },
- {
-  "key": "holds",
-  "kind": "word",
-  "text": "holds"
- },
- {
-  "key": "market",
-  "kind": "word",
-  "text": "market"
- },
- {
-  "key": "small sellers bring homemade bread and soap",
-  "kind": "sentence",
-  "text": "Small sellers bring homemade bread and soap."
- },
- {
-  "key": "homemade bread",
-  "kind": "phrase",
-  "text": "homemade bread"
- },
- {
-  "key": "i love homemade bread",
-  "kind": "example",
-  "text": "I love homemade bread."
- },
- {
-  "key": "homemade bread smells great",
-  "kind": "example",
-  "text": "Homemade bread smells great."
- },
- {
-  "key": "small sellers bring",
-  "kind": "group",
-  "text": "Small sellers bring"
- },
- {
-  "key": "and soap",
-  "kind": "group",
-  "text": "and soap"
- },
- {
-  "key": "sellers",
-  "kind": "word",
-  "text": "sellers"
- },
- {
-  "key": "bring",
-  "kind": "word",
-  "text": "bring"
- },
- {
-  "key": "homemade",
-  "kind": "word",
-  "text": "homemade"
- },
- {
-  "key": "bread",
-  "kind": "word",
-  "text": "bread"
- },
- {
-  "key": "soap",
-  "kind": "word",
-  "text": "soap"
- },
- {
-  "key": "shoppers enjoy talking with the sellers",
-  "kind": "sentence",
-  "text": "Shoppers enjoy talking with the sellers."
- },
- {
-  "key": "enjoy talking",
-  "kind": "phrase",
-  "text": "enjoy talking"
- },
- {
-  "key": "i enjoy talking with friends",
-  "kind": "example",
-  "text": "I enjoy talking with friends."
- },
- {
-  "key": "they enjoy talking about food",
-  "kind": "example",
-  "text": "They enjoy talking about food."
- },
- {
-  "key": "shoppers",
-  "kind": "group",
-  "text": "Shoppers"
- },
- {
-  "key": "with the sellers",
-  "kind": "group",
-  "text": "with the sellers"
- },
- {
-  "key": "enjoy",
-  "kind": "word",
-  "text": "enjoy"
- },
- {
-  "key": "talking",
-  "kind": "word",
-  "text": "talking"
- },
- {
-  "key": "the market helps small shops grow",
-  "kind": "sentence",
-  "text": "The market helps small shops grow."
- },
- {
-  "key": "small shops",
-  "kind": "phrase",
-  "text": "small shops"
- },
- {
-  "key": "i like small shops",
-  "kind": "example",
-  "text": "I like small shops."
- },
- {
-  "key": "small shops close early here",
-  "kind": "example",
-  "text": "Small shops close early here."
- },
- {
-  "key": "the market helps",
-  "kind": "group",
-  "text": "The market helps"
- },
- {
-  "key": "the town wants a market twice a week",
-  "kind": "sentence",
-  "text": "The town wants a market twice a week."
- },
- {
-  "key": "twice a week",
-  "kind": "phrase",
-  "text": "twice a week"
- },
- {
-  "key": "i swim twice a week",
-  "kind": "example",
-  "text": "I swim twice a week."
- },
- {
-  "key": "we call home twice a week",
-  "kind": "example",
-  "text": "We call home twice a week."
- },
- {
-  "key": "the town wants a market",
-  "kind": "group",
-  "text": "The town wants a market"
- },
- {
-  "key": "wants",
-  "kind": "word",
-  "text": "wants"
- },
- {
-  "key": "twice",
-  "kind": "word",
-  "text": "twice"
- },
- {
-  "key": "a small town holds an outdoor market every saturday morning",
-  "kind": "sentence",
-  "text": "A small town holds an outdoor market every Saturday morning."
- },
- {
-  "key": "outdoor market",
-  "kind": "phrase",
-  "text": "outdoor market"
- },
- {
-  "key": "we went to an outdoor market",
-  "kind": "example",
-  "text": "We went to an outdoor market."
- },
- {
-  "key": "the outdoor market opens at eight",
-  "kind": "example",
-  "text": "The outdoor market opens at eight."
- },
- {
-  "key": "a small town holds an",
-  "kind": "group",
-  "text": "A small town holds an"
- },
- {
-  "key": "every saturday morning",
-  "kind": "group",
-  "text": "every Saturday morning"
- },
- {
-  "key": "outdoor",
-  "kind": "word",
-  "text": "outdoor"
- },
- {
-  "key": "saturday",
-  "kind": "word",
-  "text": "saturday"
- },
- {
-  "key": "morning",
-  "kind": "word",
-  "text": "morning"
- },
- {
-  "key": "local sellers bring homemade bread soap and fresh fruit from their own kitchens",
-  "kind": "sentence",
-  "text": "Local sellers bring homemade bread, soap, and fresh fruit from their own kitchens."
- },
- {
-  "key": "fresh fruit",
-  "kind": "phrase",
-  "text": "fresh fruit"
- },
- {
-  "key": "i bought fresh fruit",
-  "kind": "example",
-  "text": "I bought fresh fruit."
- },
- {
-  "key": "fresh fruit is on sale today",
-  "kind": "example",
-  "text": "Fresh fruit is on sale today."
- },
- {
-  "key": "local sellers bring homemade bread",
-  "kind": "group",
-  "text": "Local sellers bring homemade bread"
- },
- {
-  "key": "soap and",
-  "kind": "group",
-  "text": "soap and"
- },
- {
-  "key": "from their own kitchens",
-  "kind": "group",
-  "text": "from their own kitchens"
- },
- {
-  "key": "fruit",
-  "kind": "word",
-  "text": "fruit"
- },
- {
-  "key": "kitchens",
-  "kind": "word",
-  "text": "kitchens"
- },
- {
-  "key": "shoppers say they enjoy talking with the people who make the food",
-  "kind": "sentence",
-  "text": "Shoppers say they enjoy talking with the people who make the food."
- },
- {
-  "key": "enjoy talking with",
-  "kind": "phrase",
-  "text": "enjoy talking with"
- },
- {
-  "key": "i enjoy talking with my neighbors",
-  "kind": "example",
-  "text": "I enjoy talking with my neighbors."
- },
- {
-  "key": "we enjoy talking with new people",
-  "kind": "example",
-  "text": "We enjoy talking with new people."
- },
- {
-  "key": "shoppers say they",
-  "kind": "group",
-  "text": "Shoppers say they"
- },
- {
-  "key": "the people",
-  "kind": "group",
-  "text": "the people"
- },
- {
-  "key": "who make the food",
-  "kind": "group",
-  "text": "who make the food"
- },
- {
-  "key": "who",
-  "kind": "word",
-  "text": "who"
- },
- {
-  "key": "sellers believe the market helps small businesses grow in the town",
-  "kind": "sentence",
-  "text": "Sellers believe the market helps small businesses grow in the town."
- },
- {
-  "key": "small businesses",
-  "kind": "phrase",
-  "text": "small businesses"
- },
- {
-  "key": "small businesses need support",
-  "kind": "example",
-  "text": "Small businesses need support."
- },
- {
-  "key": "many small businesses open here",
-  "kind": "example",
-  "text": "Many small businesses open here."
- },
- {
-  "key": "sellers believe the market helps",
-  "kind": "group",
-  "text": "Sellers believe the market helps"
- },
- {
-  "key": "grow in the town",
-  "kind": "group",
-  "text": "grow in the town"
- },
- {
-  "key": "businesses",
-  "kind": "word",
-  "text": "businesses"
- },
- {
-  "key": "the town hopes to hold the market twice a week by next spring",
-  "kind": "sentence",
-  "text": "The town hopes to hold the market twice a week by next spring."
- },
- {
-  "key": "i study english twice a week",
-  "kind": "example",
-  "text": "I study English twice a week."
- },
- {
-  "key": "the bus comes twice a week",
-  "kind": "example",
-  "text": "The bus comes twice a week."
- },
- {
-  "key": "the town hopes",
-  "kind": "group",
-  "text": "The town hopes"
- },
- {
-  "key": "to hold the market",
-  "kind": "group",
-  "text": "to hold the market"
- },
- {
-  "key": "by next spring",
-  "kind": "group",
-  "text": "by next spring"
- },
- {
-  "key": "hopes",
-  "kind": "word",
-  "text": "hopes"
- },
- {
-  "key": "hold",
-  "kind": "word",
-  "text": "hold"
- },
- {
-  "key": "every saturday morning a small town transforms its main square into a lively outdoor market",
-  "kind": "sentence",
-  "text": "Every Saturday morning, a small town transforms its main square into a lively outdoor market."
- },
- {
-  "key": "main square",
-  "kind": "phrase",
-  "text": "main square"
- },
- {
-  "key": "we met in the main square",
-  "kind": "example",
-  "text": "We met in the main square."
- },
- {
-  "key": "the main square is busy today",
-  "kind": "example",
-  "text": "The main square is busy today."
- },
- {
-  "key": "a small town transforms its",
-  "kind": "group",
-  "text": "a small town transforms its"
- },
- {
-  "key": "into a lively outdoor market",
-  "kind": "group",
-  "text": "into a lively outdoor market"
- },
- {
-  "key": "transforms",
-  "kind": "word",
-  "text": "transforms"
- },
- {
-  "key": "its",
-  "kind": "word",
-  "text": "its"
- },
- {
-  "key": "main",
-  "kind": "word",
-  "text": "main"
- },
- {
-  "key": "square",
-  "kind": "word",
-  "text": "square"
- },
- {
-  "key": "into",
-  "kind": "word",
-  "text": "into"
- },
- {
-  "key": "lively",
-  "kind": "word",
-  "text": "lively"
- },
- {
-  "key": "local sellers bring homemade bread soap and fresh fruit that they have prepared in their own kitchens",
-  "kind": "sentence",
-  "text": "Local sellers bring homemade bread, soap, and fresh fruit that they have prepared in their own kitchens."
- },
- {
-  "key": "in their own kitchens",
-  "kind": "phrase",
-  "text": "in their own kitchens"
- },
- {
-  "key": "they cook in their own kitchens",
-  "kind": "example",
-  "text": "They cook in their own kitchens."
- },
- {
-  "key": "many people bake in their own kitchens",
-  "kind": "example",
-  "text": "Many people bake in their own kitchens."
- },
- {
-  "key": "and fresh fruit",
-  "kind": "group",
-  "text": "and fresh fruit"
- },
- {
-  "key": "that they have prepared",
-  "kind": "group",
-  "text": "that they have prepared"
- },
- {
-  "key": "prepared",
-  "kind": "word",
-  "text": "prepared"
- },
- {
-  "key": "shoppers say that one of the best parts of the day is talking with the people who made their food",
-  "kind": "sentence",
-  "text": "Shoppers say that one of the best parts of the day is talking with the people who made their food."
- },
- {
-  "key": "one of the best parts",
-  "kind": "phrase",
-  "text": "one of the best parts"
- },
- {
-  "key": "that was one of the best parts of the trip",
-  "kind": "example",
-  "text": "That was one of the best parts of the trip."
- },
- {
-  "key": "one of the best parts is the music",
-  "kind": "example",
-  "text": "One of the best parts is the music."
- },
- {
-  "key": "shoppers say that",
-  "kind": "group",
-  "text": "Shoppers say that"
- },
- {
-  "key": "of the day is talking",
-  "kind": "group",
-  "text": "of the day is talking"
- },
- {
-  "key": "with the people",
-  "kind": "group",
-  "text": "with the people"
- },
- {
-  "key": "who made their food",
-  "kind": "group",
-  "text": "who made their food"
- },
- {
-  "key": "one",
-  "kind": "word",
-  "text": "one"
- },
- {
-  "key": "best",
-  "kind": "word",
-  "text": "best"
- },
- {
-  "key": "parts",
-  "kind": "word",
-  "text": "parts"
- },
- {
-  "key": "is",
-  "kind": "word",
-  "text": "is"
- },
- {
-  "key": "made",
-  "kind": "word",
-  "text": "made"
- },
- {
-  "key": "sellers believe that regular markets give small businesses a better chance to reach new customers in the area",
-  "kind": "sentence",
-  "text": "Sellers believe that regular markets give small businesses a better chance to reach new customers in the area."
- },
- {
-  "key": "a better chance to",
-  "kind": "phrase",
-  "text": "a better chance to"
- },
- {
-  "key": "she has a better chance to win",
-  "kind": "example",
-  "text": "She has a better chance to win."
- },
- {
-  "key": "this gives us a better chance to talk",
-  "kind": "example",
-  "text": "This gives us a better chance to talk."
- },
- {
-  "key": "sellers believe",
-  "kind": "group",
-  "text": "Sellers believe"
- },
- {
-  "key": "that regular markets",
-  "kind": "group",
-  "text": "that regular markets"
- },
- {
-  "key": "give small businesses",
-  "kind": "group",
-  "text": "give small businesses"
- },
- {
-  "key": "reach new customers",
-  "kind": "group",
-  "text": "reach new customers"
- },
- {
-  "key": "in the area",
-  "kind": "group",
-  "text": "in the area"
- },
- {
-  "key": "regular",
-  "kind": "word",
-  "text": "regular"
- },
- {
-  "key": "markets",
-  "kind": "word",
-  "text": "markets"
- },
- {
-  "key": "give",
-  "kind": "word",
-  "text": "give"
- },
- {
-  "key": "better",
-  "kind": "word",
-  "text": "better"
- },
- {
-  "key": "chance",
-  "kind": "word",
-  "text": "chance"
- },
- {
-  "key": "reach",
-  "kind": "word",
-  "text": "reach"
- },
- {
-  "key": "customers",
-  "kind": "word",
-  "text": "customers"
- },
- {
-  "key": "area",
-  "kind": "word",
-  "text": "area"
- },
- {
-  "key": "town officials hope to hold the market twice a week by next spring if enough sellers are interested",
-  "kind": "sentence",
-  "text": "Town officials hope to hold the market twice a week by next spring if enough sellers are interested."
- },
- {
-  "key": "hope to hold",
-  "kind": "phrase",
-  "text": "hope to hold"
- },
- {
-  "key": "we hope to hold a party",
-  "kind": "example",
-  "text": "We hope to hold a party."
- },
- {
-  "key": "they hope to hold the event outside",
-  "kind": "example",
-  "text": "They hope to hold the event outside."
- },
- {
-  "key": "town officials",
-  "kind": "group",
-  "text": "Town officials"
- },
- {
-  "key": "the market twice",
-  "kind": "group",
-  "text": "the market twice"
- },
- {
-  "key": "a week by next spring",
-  "kind": "group",
-  "text": "a week by next spring"
- },
- {
-  "key": "if enough sellers are interested",
-  "kind": "group",
-  "text": "if enough sellers are interested"
- },
- {
-  "key": "officials",
-  "kind": "word",
-  "text": "officials"
- },
- {
-  "key": "enough",
-  "kind": "word",
-  "text": "enough"
- },
- {
-  "key": "interested",
-  "kind": "word",
-  "text": "interested"
- },
- {
-  "key": "a new repair cafe opened downtown",
-  "kind": "sentence",
-  "text": "A new repair cafe opened downtown."
- },
- {
-  "key": "repair cafe",
-  "kind": "phrase",
-  "text": "repair cafe"
- },
- {
-  "key": "the repair cafe is near here",
-  "kind": "example",
-  "text": "The repair cafe is near here."
- },
- {
-  "key": "let's visit the repair cafe",
-  "kind": "example",
-  "text": "Let's visit the repair cafe."
- },
- {
-  "key": "a new",
-  "kind": "group",
-  "text": "A new"
- },
- {
-  "key": "opened downtown",
-  "kind": "group",
-  "text": "opened downtown"
- },
- {
-  "key": "repair",
-  "kind": "word",
-  "text": "repair"
- },
- {
-  "key": "cafe",
-  "kind": "word",
-  "text": "cafe"
- },
- {
-  "key": "downtown",
-  "kind": "word",
-  "text": "downtown"
- },
- {
-  "key": "people bring in broken lamps and toys",
-  "kind": "sentence",
-  "text": "People bring in broken lamps and toys."
- },
- {
-  "key": "bring in",
-  "kind": "phrase",
-  "text": "bring in"
- },
- {
-  "key": "please bring in your ticket",
-  "kind": "example",
-  "text": "Please bring in your ticket."
- },
- {
-  "key": "i'll bring in the mail",
-  "kind": "example",
-  "text": "I'll bring in the mail."
- },
- {
-  "key": "broken lamps and toys",
-  "kind": "group",
-  "text": "broken lamps and toys"
- },
- {
-  "key": "broken",
-  "kind": "word",
-  "text": "broken"
- },
- {
-  "key": "lamps",
-  "kind": "word",
-  "text": "lamps"
- },
- {
-  "key": "toys",
-  "kind": "word",
-  "text": "toys"
- },
- {
-  "key": "volunteers show them how to fix things",
-  "kind": "sentence",
-  "text": "Volunteers show them how to fix things."
- },
- {
-  "key": "how to fix",
-  "kind": "phrase",
-  "text": "how to fix"
- },
- {
-  "key": "i know how to fix it",
-  "kind": "example",
-  "text": "I know how to fix it."
- },
- {
-  "key": "show me how to fix this",
-  "kind": "example",
-  "text": "Show me how to fix this."
- },
- {
-  "key": "volunteers show them",
-  "kind": "group",
-  "text": "Volunteers show them"
- },
- {
-  "key": "things",
-  "kind": "group",
-  "text": "things"
- },
- {
-  "key": "volunteers",
-  "kind": "word",
-  "text": "volunteers"
- },
- {
-  "key": "show",
-  "kind": "word",
-  "text": "show"
- },
- {
-  "key": "how",
-  "kind": "word",
-  "text": "how"
- },
- {
-  "key": "fix",
-  "kind": "word",
-  "text": "fix"
- },
- {
-  "key": "fixing old things saves you money",
-  "kind": "sentence",
-  "text": "Fixing old things saves you money."
- },
- {
-  "key": "saves you money",
-  "kind": "phrase",
-  "text": "saves you money"
- },
- {
-  "key": "cooking at home saves you money",
-  "kind": "example",
-  "text": "Cooking at home saves you money."
- },
- {
-  "key": "this bus pass saves you money",
-  "kind": "example",
-  "text": "This bus pass saves you money."
- },
- {
-  "key": "fixing old things",
-  "kind": "group",
-  "text": "Fixing old things"
- },
- {
-  "key": "fixing",
-  "kind": "word",
-  "text": "fixing"
- },
- {
-  "key": "old",
-  "kind": "word",
-  "text": "old"
- },
- {
-  "key": "saves",
-  "kind": "word",
-  "text": "saves"
- },
- {
-  "key": "you",
-  "kind": "word",
-  "text": "you"
- },
- {
-  "key": "money",
-  "kind": "word",
-  "text": "money"
- },
- {
-  "key": "the cafe is open on weekends",
-  "kind": "sentence",
-  "text": "The cafe is open on weekends."
- },
- {
-  "key": "open on weekends",
-  "kind": "phrase",
-  "text": "open on weekends"
- },
- {
-  "key": "the park is open on weekends",
-  "kind": "example",
-  "text": "The park is open on weekends."
- },
- {
-  "key": "is the shop open on weekends",
-  "kind": "example",
-  "text": "Is the shop open on weekends?"
- },
- {
-  "key": "the cafe is",
-  "kind": "group",
-  "text": "The cafe is"
- },
- {
-  "key": "open",
-  "kind": "word",
-  "text": "open"
- },
- {
-  "key": "weekends",
-  "kind": "word",
-  "text": "weekends"
- },
- {
-  "key": "a new repair cafe opened this month in the center of town",
-  "kind": "sentence",
-  "text": "A new repair cafe opened this month in the center of town."
- },
- {
-  "key": "in the center of",
-  "kind": "phrase",
-  "text": "in the center of"
- },
- {
-  "key": "we live in the center of town",
-  "kind": "example",
-  "text": "We live in the center of town."
- },
- {
-  "key": "there is a park in the center of the city",
-  "kind": "example",
-  "text": "There is a park in the center of the city."
- },
- {
-  "key": "a new repair",
-  "kind": "group",
-  "text": "A new repair"
- },
- {
-  "key": "cafe opened this month",
-  "kind": "group",
-  "text": "cafe opened this month"
- },
- {
-  "key": "month",
-  "kind": "word",
-  "text": "month"
- },
- {
-  "key": "center",
-  "kind": "word",
-  "text": "center"
- },
- {
-  "key": "people bring in broken lamps toys and clothes to get help",
-  "kind": "sentence",
-  "text": "People bring in broken lamps, toys, and clothes to get help."
- },
- {
-  "key": "can i bring in my dog",
-  "kind": "example",
-  "text": "Can I bring in my dog?"
- },
- {
-  "key": "bring in your old radio",
-  "kind": "example",
-  "text": "Bring in your old radio."
- },
- {
-  "key": "broken lamps",
-  "kind": "group",
-  "text": "broken lamps"
- },
- {
-  "key": "and clothes to get help",
-  "kind": "group",
-  "text": "and clothes to get help"
- },
- {
-  "key": "clothes",
-  "kind": "word",
-  "text": "clothes"
- },
- {
-  "key": "get",
-  "kind": "word",
-  "text": "get"
- },
- {
-  "key": "help",
-  "kind": "word",
-  "text": "help"
- },
- {
-  "key": "volunteers show visitors how to fix each item step by step",
-  "kind": "sentence",
-  "text": "Volunteers show visitors how to fix each item step by step."
- },
- {
-  "key": "step by step",
-  "kind": "phrase",
-  "text": "step by step"
- },
- {
-  "key": "explain it step by step",
-  "kind": "example",
-  "text": "Explain it step by step."
- },
- {
-  "key": "we learned step by step",
-  "kind": "example",
-  "text": "We learned step by step."
- },
- {
-  "key": "volunteers show visitors how",
-  "kind": "group",
-  "text": "Volunteers show visitors how"
- },
- {
-  "key": "to fix each item",
-  "kind": "group",
-  "text": "to fix each item"
- },
- {
-  "key": "item",
-  "kind": "word",
-  "text": "item"
- },
- {
-  "key": "step",
-  "kind": "word",
-  "text": "step"
- },
- {
-  "key": "fixing things instead of throwing them away saves money and reduces waste",
-  "kind": "sentence",
-  "text": "Fixing things instead of throwing them away saves money and reduces waste."
- },
- {
-  "key": "instead of",
-  "kind": "phrase",
-  "text": "instead of"
- },
- {
-  "key": "have tea instead of coffee",
-  "kind": "example",
-  "text": "Have tea instead of coffee."
- },
- {
-  "key": "walk instead of driving",
-  "kind": "example",
-  "text": "Walk instead of driving."
- },
- {
-  "key": "fixing things",
-  "kind": "group",
-  "text": "Fixing things"
- },
- {
-  "key": "throwing them away saves money",
-  "kind": "group",
-  "text": "throwing them away saves money"
- },
- {
-  "key": "and reduces waste",
-  "kind": "group",
-  "text": "and reduces waste"
- },
- {
-  "key": "instead",
-  "kind": "word",
-  "text": "instead"
- },
- {
-  "key": "throwing",
-  "kind": "word",
-  "text": "throwing"
- },
- {
-  "key": "waste",
-  "kind": "word",
-  "text": "waste"
- },
- {
-  "key": "the cafe is open on weekends and no one needs to book a time",
-  "kind": "sentence",
-  "text": "The cafe is open on weekends, and no one needs to book a time."
- },
- {
-  "key": "needs to book",
-  "kind": "phrase",
-  "text": "needs to book"
- },
- {
-  "key": "she needs to book a table",
-  "kind": "example",
-  "text": "She needs to book a table."
- },
- {
-  "key": "he needs to book a flight",
-  "kind": "example",
-  "text": "He needs to book a flight."
- },
- {
-  "key": "the cafe is open",
-  "kind": "group",
-  "text": "The cafe is open"
- },
- {
-  "key": "on weekends",
-  "kind": "group",
-  "text": "on weekends"
- },
- {
-  "key": "and no one",
-  "kind": "group",
-  "text": "and no one"
- },
- {
-  "key": "a time",
-  "kind": "group",
-  "text": "a time"
- },
- {
-  "key": "no",
-  "kind": "word",
-  "text": "no"
- },
- {
-  "key": "needs",
-  "kind": "word",
-  "text": "needs"
- },
- {
-  "key": "book",
-  "kind": "word",
-  "text": "book"
- },
- {
-  "key": "time",
-  "kind": "word",
-  "text": "time"
- },
- {
-  "key": "a new repair cafe has opened in the center of town offering free help to anyone with a broken household item",
-  "kind": "sentence",
-  "text": "A new repair cafe has opened in the center of town, offering free help to anyone with a broken household item."
- },
- {
-  "key": "offering free help to",
-  "kind": "phrase",
-  "text": "offering free help to"
- },
- {
-  "key": "they are offering free help to students",
-  "kind": "example",
-  "text": "They are offering free help to students."
- },
- {
-  "key": "the club is offering free help to new members",
-  "kind": "example",
-  "text": "The club is offering free help to new members."
- },
- {
-  "key": "cafe has opened",
-  "kind": "group",
-  "text": "cafe has opened"
- },
- {
-  "key": "in the center of town",
-  "kind": "group",
-  "text": "in the center of town"
- },
- {
-  "key": "anyone with",
-  "kind": "group",
-  "text": "anyone with"
- },
- {
-  "key": "a broken household item",
-  "kind": "group",
-  "text": "a broken household item"
- },
- {
-  "key": "offering",
-  "kind": "word",
-  "text": "offering"
- },
- {
-  "key": "free",
-  "kind": "word",
-  "text": "free"
- },
- {
-  "key": "anyone",
-  "kind": "word",
-  "text": "anyone"
- },
- {
-  "key": "household",
-  "kind": "word",
-  "text": "household"
- },
- {
-  "key": "residents are invited to bring in lamps toys and clothing that would otherwise be thrown away",
-  "kind": "sentence",
-  "text": "Residents are invited to bring in lamps, toys, and clothing that would otherwise be thrown away."
- },
- {
-  "key": "would otherwise",
-  "kind": "phrase",
-  "text": "would otherwise"
- },
- {
-  "key": "we saved food that would otherwise be lost",
-  "kind": "example",
-  "text": "We saved food that would otherwise be lost."
- },
- {
-  "key": "it would otherwise take hours",
-  "kind": "example",
-  "text": "It would otherwise take hours."
- },
- {
-  "key": "residents are invited",
-  "kind": "group",
-  "text": "Residents are invited"
- },
- {
-  "key": "to bring in lamps",
-  "kind": "group",
-  "text": "to bring in lamps"
- },
- {
-  "key": "and clothing that",
-  "kind": "group",
-  "text": "and clothing that"
- },
- {
-  "key": "be thrown away",
-  "kind": "group",
-  "text": "be thrown away"
- },
- {
-  "key": "invited",
-  "kind": "word",
-  "text": "invited"
- },
- {
-  "key": "clothing",
-  "kind": "word",
-  "text": "clothing"
- },
- {
-  "key": "would",
-  "kind": "word",
-  "text": "would"
- },
- {
-  "key": "otherwise",
-  "kind": "word",
-  "text": "otherwise"
- },
- {
-  "key": "be",
-  "kind": "word",
-  "text": "be"
- },
- {
-  "key": "thrown",
-  "kind": "word",
-  "text": "thrown"
- },
- {
-  "key": "trained volunteers guide visitors through each repair explaining the steps so that people can fix similar problems on their own",
-  "kind": "sentence",
-  "text": "Trained volunteers guide visitors through each repair, explaining the steps so that people can fix similar problems on their own."
- },
- {
-  "key": "on their own",
-  "kind": "phrase",
-  "text": "on their own"
- },
- {
-  "key": "kids can do it on their own",
-  "kind": "example",
-  "text": "Kids can do it on their own."
- },
- {
-  "key": "they solved it on their own",
-  "kind": "example",
-  "text": "They solved it on their own."
- },
- {
-  "key": "trained volunteers guide",
-  "kind": "group",
-  "text": "Trained volunteers guide"
- },
- {
-  "key": "visitors through each repair",
-  "kind": "group",
-  "text": "visitors through each repair"
- },
- {
-  "key": "explaining the steps",
-  "kind": "group",
-  "text": "explaining the steps"
- },
- {
-  "key": "so that people",
-  "kind": "group",
-  "text": "so that people"
- },
- {
-  "key": "can fix similar problems",
-  "kind": "group",
-  "text": "can fix similar problems"
- },
- {
-  "key": "trained",
-  "kind": "word",
-  "text": "trained"
- },
- {
-  "key": "guide",
-  "kind": "word",
-  "text": "guide"
- },
- {
-  "key": "through",
-  "kind": "word",
-  "text": "through"
- },
- {
-  "key": "explaining",
-  "kind": "word",
-  "text": "explaining"
- },
- {
-  "key": "steps",
-  "kind": "word",
-  "text": "steps"
- },
- {
-  "key": "so",
-  "kind": "word",
-  "text": "so"
- },
- {
-  "key": "similar",
-  "kind": "word",
-  "text": "similar"
- },
- {
-  "key": "problems",
-  "kind": "word",
-  "text": "problems"
- },
- {
-  "key": "organizers say that repairing items instead of replacing them saves money and also reduces the amount of waste",
-  "kind": "sentence",
-  "text": "Organizers say that repairing items instead of replacing them saves money and also reduces the amount of waste."
- },
- {
-  "key": "instead of replacing",
-  "kind": "phrase",
-  "text": "instead of replacing"
- },
- {
-  "key": "fix it instead of replacing it",
-  "kind": "example",
-  "text": "Fix it instead of replacing it."
- },
- {
-  "key": "they repaired the chair instead of replacing it",
-  "kind": "example",
-  "text": "They repaired the chair instead of replacing it."
- },
- {
-  "key": "organizers say that repairing items",
-  "kind": "group",
-  "text": "Organizers say that repairing items"
- },
- {
-  "key": "them saves money",
-  "kind": "group",
-  "text": "them saves money"
- },
- {
-  "key": "and also reduces",
-  "kind": "group",
-  "text": "and also reduces"
- },
- {
-  "key": "the amount of waste",
-  "kind": "group",
-  "text": "the amount of waste"
- },
- {
-  "key": "organizers",
-  "kind": "word",
-  "text": "organizers"
- },
- {
-  "key": "repairing",
-  "kind": "word",
-  "text": "repairing"
- },
- {
-  "key": "items",
-  "kind": "word",
-  "text": "items"
- },
- {
-  "key": "replacing",
-  "kind": "word",
-  "text": "replacing"
- },
- {
-  "key": "also",
-  "kind": "word",
-  "text": "also"
- },
- {
-  "key": "the cafe will be open every weekend and visitors do not need to book a time in advance",
-  "kind": "sentence",
-  "text": "The cafe will be open every weekend, and visitors do not need to book a time in advance."
- },
- {
-  "key": "in advance",
-  "kind": "phrase",
-  "text": "in advance"
- },
- {
-  "key": "please pay in advance",
-  "kind": "example",
-  "text": "Please pay in advance."
- },
- {
-  "key": "book your seat in advance",
-  "kind": "example",
-  "text": "Book your seat in advance."
- },
- {
-  "key": "the cafe will",
-  "kind": "group",
-  "text": "The cafe will"
- },
- {
-  "key": "be open every weekend",
-  "kind": "group",
-  "text": "be open every weekend"
- },
- {
-  "key": "and visitors do not need",
-  "kind": "group",
-  "text": "and visitors do not need"
- },
- {
-  "key": "to book a time",
-  "kind": "group",
-  "text": "to book a time"
- },
- {
-  "key": "weekend",
-  "kind": "word",
-  "text": "weekend"
- },
- {
-  "key": "do",
-  "kind": "word",
-  "text": "do"
- },
- {
-  "key": "not",
-  "kind": "word",
-  "text": "not"
- },
- {
-  "key": "need",
-  "kind": "word",
-  "text": "need"
- },
- {
-  "key": "advance",
-  "kind": "word",
-  "text": "advance"
- },
- {
-  "key": "a local team reached the final",
-  "kind": "sentence",
-  "text": "A local team reached the final."
- },
- {
-  "key": "reached the final",
-  "kind": "phrase",
-  "text": "reached the final"
- },
- {
-  "key": "our team reached the final",
-  "kind": "example",
-  "text": "Our team reached the final."
- },
- {
-  "key": "she reached the final last year",
-  "kind": "example",
-  "text": "She reached the final last year."
- },
- {
-  "key": "a local team",
-  "kind": "group",
-  "text": "A local team"
- },
- {
-  "key": "team",
-  "kind": "word",
-  "text": "team"
- },
- {
-  "key": "reached",
-  "kind": "word",
-  "text": "reached"
- },
- {
-  "key": "final",
-  "kind": "word",
-  "text": "final"
- },
- {
-  "key": "the players trained hard all season",
-  "kind": "sentence",
-  "text": "The players trained hard all season."
- },
- {
-  "key": "trained hard",
-  "kind": "phrase",
-  "text": "trained hard"
- },
- {
-  "key": "he trained hard for the race",
-  "kind": "example",
-  "text": "He trained hard for the race."
- },
- {
-  "key": "we trained hard today",
-  "kind": "example",
-  "text": "We trained hard today."
- },
- {
-  "key": "the players",
-  "kind": "group",
-  "text": "The players"
- },
- {
-  "key": "all season",
-  "kind": "group",
-  "text": "all season"
- },
- {
-  "key": "players",
-  "kind": "word",
-  "text": "players"
- },
- {
-  "key": "hard",
-  "kind": "word",
-  "text": "hard"
- },
- {
-  "key": "all",
-  "kind": "word",
-  "text": "all"
- },
- {
-  "key": "season",
-  "kind": "word",
-  "text": "season"
- },
- {
-  "key": "the game was close until the end",
-  "kind": "sentence",
-  "text": "The game was close until the end."
- },
- {
-  "key": "until the end",
-  "kind": "phrase",
-  "text": "until the end"
- },
- {
-  "key": "stay until the end",
-  "kind": "example",
-  "text": "Stay until the end."
- },
- {
-  "key": "i watched until the end",
-  "kind": "example",
-  "text": "I watched until the end."
- },
- {
-  "key": "the game was close",
-  "kind": "group",
-  "text": "The game was close"
- },
- {
-  "key": "game",
-  "kind": "word",
-  "text": "game"
- },
- {
-  "key": "was",
-  "kind": "word",
-  "text": "was"
- },
- {
-  "key": "close",
-  "kind": "word",
-  "text": "close"
- },
- {
-  "key": "until",
-  "kind": "word",
-  "text": "until"
- },
- {
-  "key": "end",
-  "kind": "word",
-  "text": "end"
- },
- {
-  "key": "they scored in the last minute",
-  "kind": "sentence",
-  "text": "They scored in the last minute."
- },
- {
-  "key": "in the last minute",
-  "kind": "phrase",
-  "text": "in the last minute"
- },
- {
-  "key": "he arrived in the last minute",
-  "kind": "example",
-  "text": "He arrived in the last minute."
- },
- {
-  "key": "she won in the last minute",
-  "kind": "example",
-  "text": "She won in the last minute."
- },
- {
-  "key": "they scored",
-  "kind": "group",
-  "text": "They scored"
- },
- {
-  "key": "scored",
-  "kind": "word",
-  "text": "scored"
- },
- {
-  "key": "last",
-  "kind": "word",
-  "text": "last"
- },
- {
-  "key": "minute",
-  "kind": "word",
-  "text": "minute"
- },
- {
-  "key": "the players say teamwork helped them win",
-  "kind": "sentence",
-  "text": "The players say teamwork helped them win."
- },
- {
-  "key": "helped them win",
-  "kind": "phrase",
-  "text": "helped them win"
- },
- {
-  "key": "good luck helped them win",
-  "kind": "example",
-  "text": "Good luck helped them win."
- },
- {
-  "key": "practice helped them win",
-  "kind": "example",
-  "text": "Practice helped them win."
- },
- {
-  "key": "the players say teamwork",
-  "kind": "group",
-  "text": "The players say teamwork"
- },
- {
-  "key": "teamwork",
-  "kind": "word",
-  "text": "teamwork"
- },
- {
-  "key": "helped",
-  "kind": "word",
-  "text": "helped"
- },
- {
-  "key": "win",
-  "kind": "word",
-  "text": "win"
- },
- {
-  "key": "a youth football team from a small town has reached the city final",
-  "kind": "sentence",
-  "text": "A youth football team from a small town has reached the city final."
- },
- {
-  "key": "has reached",
-  "kind": "phrase",
-  "text": "has reached"
- },
- {
-  "key": "she has reached her goal",
-  "kind": "example",
-  "text": "She has reached her goal."
- },
- {
-  "key": "the team has reached the top",
-  "kind": "example",
-  "text": "The team has reached the top."
- },
- {
-  "key": "a youth football team",
-  "kind": "group",
-  "text": "A youth football team"
- },
- {
-  "key": "from a small town",
-  "kind": "group",
-  "text": "from a small town"
- },
- {
-  "key": "the city final",
-  "kind": "group",
-  "text": "the city final"
- },
- {
-  "key": "youth",
-  "kind": "word",
-  "text": "youth"
- },
- {
-  "key": "football",
-  "kind": "word",
-  "text": "football"
- },
- {
-  "key": "the players trained hard three evenings a week throughout the season",
-  "kind": "sentence",
-  "text": "The players trained hard three evenings a week throughout the season."
- },
- {
-  "key": "throughout the season",
-  "kind": "phrase",
-  "text": "throughout the season"
- },
- {
-  "key": "it rained throughout the season",
-  "kind": "example",
-  "text": "It rained throughout the season."
- },
- {
-  "key": "he played well throughout the season",
-  "kind": "example",
-  "text": "He played well throughout the season."
- },
- {
-  "key": "the players trained hard",
-  "kind": "group",
-  "text": "The players trained hard"
- },
- {
-  "key": "three evenings a week",
-  "kind": "group",
-  "text": "three evenings a week"
- },
- {
-  "key": "three",
-  "kind": "word",
-  "text": "three"
- },
- {
-  "key": "evenings",
-  "kind": "word",
-  "text": "evenings"
- },
- {
-  "key": "the final stayed close and neither team could pull ahead for a long time",
-  "kind": "sentence",
-  "text": "The final stayed close, and neither team could pull ahead for a long time."
- },
- {
-  "key": "pull ahead",
-  "kind": "phrase",
-  "text": "pull ahead"
- },
- {
-  "key": "she started to pull ahead",
-  "kind": "example",
-  "text": "She started to pull ahead."
- },
- {
-  "key": "our car began to pull ahead",
-  "kind": "example",
-  "text": "Our car began to pull ahead."
- },
- {
-  "key": "the final stayed close",
-  "kind": "group",
-  "text": "The final stayed close"
- },
- {
-  "key": "and neither team could",
-  "kind": "group",
-  "text": "and neither team could"
- },
- {
-  "key": "for a long time",
-  "kind": "group",
-  "text": "for a long time"
- },
- {
-  "key": "stayed",
-  "kind": "word",
-  "text": "stayed"
- },
- {
-  "key": "neither",
-  "kind": "word",
-  "text": "neither"
- },
- {
-  "key": "pull",
-  "kind": "word",
-  "text": "pull"
- },
- {
-  "key": "ahead",
-  "kind": "word",
-  "text": "ahead"
- },
- {
-  "key": "long",
-  "kind": "word",
-  "text": "long"
- },
- {
-  "key": "with only one minute left a young player scored the winning goal",
-  "kind": "sentence",
-  "text": "With only one minute left, a young player scored the winning goal."
- },
- {
-  "key": "with only one minute left",
-  "kind": "phrase",
-  "text": "with only one minute left"
- },
- {
-  "key": "with only one minute left he finished",
-  "kind": "example",
-  "text": "With only one minute left, he finished."
- },
- {
-  "key": "with only one minute left i sent the email",
-  "kind": "example",
-  "text": "With only one minute left, I sent the email."
- },
- {
-  "key": "a young player",
-  "kind": "group",
-  "text": "a young player"
- },
- {
-  "key": "scored the winning goal",
-  "kind": "group",
-  "text": "scored the winning goal"
- },
- {
-  "key": "only",
-  "kind": "word",
-  "text": "only"
- },
- {
-  "key": "left",
-  "kind": "word",
-  "text": "left"
- },
- {
-  "key": "young",
-  "kind": "word",
-  "text": "young"
- },
- {
-  "key": "player",
-  "kind": "word",
-  "text": "player"
- },
- {
-  "key": "winning",
-  "kind": "word",
-  "text": "winning"
- },
- {
-  "key": "goal",
-  "kind": "word",
-  "text": "goal"
- },
- {
-  "key": "after the game the players said that teamwork made the biggest difference",
-  "kind": "sentence",
-  "text": "After the game, the players said that teamwork made the biggest difference."
- },
- {
-  "key": "made the biggest difference",
-  "kind": "phrase",
-  "text": "made the biggest difference"
- },
- {
-  "key": "your help made the biggest difference",
-  "kind": "example",
-  "text": "Your help made the biggest difference."
- },
- {
-  "key": "good sleep made the biggest difference",
-  "kind": "example",
-  "text": "Good sleep made the biggest difference."
- },
- {
-  "key": "after the game",
-  "kind": "group",
-  "text": "After the game"
- },
- {
-  "key": "the players said that teamwork",
-  "kind": "group",
-  "text": "the players said that teamwork"
- },
- {
-  "key": "said",
-  "kind": "word",
-  "text": "said"
- },
- {
-  "key": "biggest",
-  "kind": "word",
-  "text": "biggest"
- },
- {
-  "key": "difference",
-  "kind": "word",
-  "text": "difference"
- },
- {
-  "key": "a youth football team from a small town has reached the city final for the first time in its history",
-  "kind": "sentence",
-  "text": "A youth football team from a small town has reached the city final for the first time in its history."
- },
- {
-  "key": "for the first time",
-  "kind": "phrase",
-  "text": "for the first time"
- },
- {
-  "key": "i tried sushi for the first time",
-  "kind": "example",
-  "text": "I tried sushi for the first time."
- },
- {
-  "key": "they met for the first time",
-  "kind": "example",
-  "text": "They met for the first time."
- },
- {
-  "key": "has reached the city final",
-  "kind": "group",
-  "text": "has reached the city final"
- },
- {
-  "key": "in its history",
-  "kind": "group",
-  "text": "in its history"
- },
- {
-  "key": "first",
-  "kind": "word",
-  "text": "first"
- },
- {
-  "key": "history",
-  "kind": "word",
-  "text": "history"
- },
- {
-  "key": "over the whole season the players trained hard three evenings a week even when it was cold",
-  "kind": "sentence",
-  "text": "Over the whole season, the players trained hard three evenings a week, even when it was cold."
- },
- {
-  "key": "even when",
-  "kind": "phrase",
-  "text": "even when"
- },
- {
-  "key": "i swim even when it is cold",
-  "kind": "example",
-  "text": "I swim even when it is cold."
- },
- {
-  "key": "she smiles even when she is tired",
-  "kind": "example",
-  "text": "She smiles even when she is tired."
- },
- {
-  "key": "over the whole season",
-  "kind": "group",
-  "text": "Over the whole season"
- },
- {
-  "key": "it was cold",
-  "kind": "group",
-  "text": "it was cold"
- },
- {
-  "key": "over",
-  "kind": "word",
-  "text": "over"
- },
- {
-  "key": "whole",
-  "kind": "word",
-  "text": "whole"
- },
- {
-  "key": "even",
-  "kind": "word",
-  "text": "even"
- },
- {
-  "key": "when",
-  "kind": "word",
-  "text": "when"
- },
- {
-  "key": "cold",
-  "kind": "word",
-  "text": "cold"
- },
- {
-  "key": "the final stayed close for most of the match and neither side was able to take a clear lead",
-  "kind": "sentence",
-  "text": "The final stayed close for most of the match, and neither side was able to take a clear lead."
- },
- {
-  "key": "take a clear lead",
-  "kind": "phrase",
-  "text": "take a clear lead"
- },
- {
-  "key": "they hope to take a clear lead",
-  "kind": "example",
-  "text": "They hope to take a clear lead."
- },
- {
-  "key": "try to take a clear lead early",
-  "kind": "example",
-  "text": "Try to take a clear lead early."
- },
- {
-  "key": "for most of the match",
-  "kind": "group",
-  "text": "for most of the match"
- },
- {
-  "key": "and neither side",
-  "kind": "group",
-  "text": "and neither side"
- },
- {
-  "key": "was able to",
-  "kind": "group",
-  "text": "was able to"
- },
- {
-  "key": "most",
-  "kind": "word",
-  "text": "most"
- },
- {
-  "key": "match",
-  "kind": "word",
-  "text": "match"
- },
- {
-  "key": "side",
-  "kind": "word",
-  "text": "side"
- },
- {
-  "key": "able",
-  "kind": "word",
-  "text": "able"
- },
- {
-  "key": "take",
-  "kind": "word",
-  "text": "take"
- },
- {
-  "key": "clear",
-  "kind": "word",
-  "text": "clear"
- },
- {
-  "key": "lead",
-  "kind": "word",
-  "text": "lead"
- },
- {
-  "key": "with only a minute remaining a young midfielder found the net and gave the team the winning goal",
-  "kind": "sentence",
-  "text": "With only a minute remaining, a young midfielder found the net and gave the team the winning goal."
- },
- {
-  "key": "found the net",
-  "kind": "phrase",
-  "text": "found the net"
- },
- {
-  "key": "he found the net twice",
-  "kind": "example",
-  "text": "He found the net twice."
- },
- {
-  "key": "she found the net from far away",
-  "kind": "example",
-  "text": "She found the net from far away."
- },
- {
-  "key": "with only a minute remaining",
-  "kind": "group",
-  "text": "With only a minute remaining"
- },
- {
-  "key": "a young midfielder",
-  "kind": "group",
-  "text": "a young midfielder"
- },
- {
-  "key": "and gave the team",
-  "kind": "group",
-  "text": "and gave the team"
- },
- {
-  "key": "the winning goal",
-  "kind": "group",
-  "text": "the winning goal"
- },
- {
-  "key": "remaining",
-  "kind": "word",
-  "text": "remaining"
- },
- {
-  "key": "midfielder",
-  "kind": "word",
-  "text": "midfielder"
- },
- {
-  "key": "found",
-  "kind": "word",
-  "text": "found"
- },
- {
-  "key": "net",
-  "kind": "word",
-  "text": "net"
- },
- {
-  "key": "gave",
-  "kind": "word",
-  "text": "gave"
- },
- {
-  "key": "after the final whistle several players explained that their strong teamwork had made the biggest difference",
-  "kind": "sentence",
-  "text": "After the final whistle, several players explained that their strong teamwork had made the biggest difference."
- },
- {
-  "key": "strong teamwork",
-  "kind": "phrase",
-  "text": "strong teamwork"
- },
- {
-  "key": "we value strong teamwork",
-  "kind": "example",
-  "text": "We value strong teamwork."
- },
- {
-  "key": "strong teamwork is the key",
-  "kind": "example",
-  "text": "Strong teamwork is the key."
- },
- {
-  "key": "after the final whistle",
-  "kind": "group",
-  "text": "After the final whistle"
- },
- {
-  "key": "several players explained that their",
-  "kind": "group",
-  "text": "several players explained that their"
- },
- {
-  "key": "had made the biggest difference",
-  "kind": "group",
-  "text": "had made the biggest difference"
- },
- {
-  "key": "whistle",
-  "kind": "word",
-  "text": "whistle"
- },
- {
-  "key": "explained",
-  "kind": "word",
-  "text": "explained"
- },
- {
-  "key": "strong",
-  "kind": "word",
-  "text": "strong"
- },
- {
-  "key": "had",
-  "kind": "word",
-  "text": "had"
- },
- {
-  "key": "doctors say sleep is very important",
-  "kind": "sentence",
-  "text": "Doctors say sleep is very important."
- },
- {
-  "key": "very important",
-  "kind": "phrase",
-  "text": "very important"
- },
- {
-  "key": "water is very important",
-  "kind": "example",
-  "text": "Water is very important."
- },
- {
-  "key": "it is very important to rest",
-  "kind": "example",
-  "text": "It is very important to rest."
- },
- {
-  "key": "doctors say sleep is",
-  "kind": "group",
-  "text": "Doctors say sleep is"
- },
- {
-  "key": "doctors",
-  "kind": "word",
-  "text": "doctors"
- },
- {
-  "key": "sleep",
-  "kind": "word",
-  "text": "sleep"
- },
- {
-  "key": "very",
-  "kind": "word",
-  "text": "very"
- },
- {
-  "key": "important",
-  "kind": "word",
-  "text": "important"
- },
- {
-  "key": "a regular bedtime can help you sleep",
-  "kind": "sentence",
-  "text": "A regular bedtime can help you sleep."
- },
- {
-  "key": "regular bedtime",
-  "kind": "phrase",
-  "text": "regular bedtime"
- },
- {
-  "key": "i keep a regular bedtime",
-  "kind": "example",
-  "text": "I keep a regular bedtime."
- },
- {
-  "key": "kids need a regular bedtime",
-  "kind": "example",
-  "text": "Kids need a regular bedtime."
- },
- {
-  "key": "can help you sleep",
-  "kind": "group",
-  "text": "can help you sleep"
- },
- {
-  "key": "bedtime",
-  "kind": "word",
-  "text": "bedtime"
- },
- {
-  "key": "phones before bed make sleep harder",
-  "kind": "sentence",
-  "text": "Phones before bed make sleep harder."
- },
- {
-  "key": "before bed",
-  "kind": "phrase",
-  "text": "before bed"
- },
- {
-  "key": "i read before bed",
-  "kind": "example",
-  "text": "I read before bed."
- },
- {
-  "key": "don't eat before bed",
-  "kind": "example",
-  "text": "Don't eat before bed."
- },
- {
-  "key": "phones",
-  "kind": "group",
-  "text": "Phones"
- },
- {
-  "key": "make sleep harder",
-  "kind": "group",
-  "text": "make sleep harder"
- },
- {
-  "key": "before",
-  "kind": "word",
-  "text": "before"
- },
- {
-  "key": "bed",
-  "kind": "word",
-  "text": "bed"
- },
- {
-  "key": "harder",
-  "kind": "word",
-  "text": "harder"
- },
- {
-  "key": "a short walk in the evening helps too",
-  "kind": "sentence",
-  "text": "A short walk in the evening helps too."
- },
- {
-  "key": "short walk",
-  "kind": "phrase",
-  "text": "short walk"
- },
- {
-  "key": "let's take a short walk",
-  "kind": "example",
-  "text": "Let's take a short walk."
- },
- {
-  "key": "a short walk clears my head",
-  "kind": "example",
-  "text": "A short walk clears my head."
- },
- {
-  "key": "in the evening helps too",
-  "kind": "group",
-  "text": "in the evening helps too"
- },
- {
-  "key": "short",
-  "kind": "word",
-  "text": "short"
- },
- {
-  "key": "walk",
-  "kind": "word",
-  "text": "walk"
- },
- {
-  "key": "evening",
-  "kind": "word",
-  "text": "evening"
- },
- {
-  "key": "too",
-  "kind": "word",
-  "text": "too"
- },
- {
-  "key": "small changes can make a big difference",
-  "kind": "sentence",
-  "text": "Small changes can make a big difference."
- },
- {
-  "key": "make a big difference",
-  "kind": "phrase",
-  "text": "make a big difference"
- },
- {
-  "key": "your help can make a big difference",
-  "kind": "example",
-  "text": "Your help can make a big difference."
- },
- {
-  "key": "sleep can make a big difference",
-  "kind": "example",
-  "text": "Sleep can make a big difference."
- },
- {
-  "key": "small changes can",
-  "kind": "group",
-  "text": "Small changes can"
- },
- {
-  "key": "changes",
-  "kind": "word",
-  "text": "changes"
- },
- {
-  "key": "big",
-  "kind": "word",
-  "text": "big"
- },
- {
-  "key": "doctors say that enough sleep is important for the body and the mind",
-  "kind": "sentence",
-  "text": "Doctors say that enough sleep is important for the body and the mind."
- },
- {
-  "key": "enough sleep",
-  "kind": "phrase",
-  "text": "enough sleep"
- },
- {
-  "key": "i need enough sleep",
-  "kind": "example",
-  "text": "I need enough sleep."
- },
- {
-  "key": "did you get enough sleep",
-  "kind": "example",
-  "text": "Did you get enough sleep?"
- },
- {
-  "key": "doctors say that",
-  "kind": "group",
-  "text": "Doctors say that"
- },
- {
-  "key": "is important for the body",
-  "kind": "group",
-  "text": "is important for the body"
- },
- {
-  "key": "and the mind",
-  "kind": "group",
-  "text": "and the mind"
- },
- {
-  "key": "body",
-  "kind": "word",
-  "text": "body"
- },
- {
-  "key": "mind",
-  "kind": "word",
-  "text": "mind"
- },
- {
-  "key": "going to bed at the same time each night can make mornings easier",
-  "kind": "sentence",
-  "text": "Going to bed at the same time each night can make mornings easier."
- },
- {
-  "key": "at the same time",
-  "kind": "phrase",
-  "text": "at the same time"
- },
- {
-  "key": "we eat at the same time",
-  "kind": "example",
-  "text": "We eat at the same time."
- },
- {
-  "key": "call me at the same time",
-  "kind": "example",
-  "text": "Call me at the same time."
- },
- {
-  "key": "going to bed",
-  "kind": "group",
-  "text": "Going to bed"
- },
- {
-  "key": "each night can",
-  "kind": "group",
-  "text": "each night can"
- },
- {
-  "key": "make mornings easier",
-  "kind": "group",
-  "text": "make mornings easier"
- },
- {
-  "key": "going",
-  "kind": "word",
-  "text": "going"
- },
- {
-  "key": "night",
-  "kind": "word",
-  "text": "night"
- },
- {
-  "key": "mornings",
-  "kind": "word",
-  "text": "mornings"
- },
- {
-  "key": "easier",
-  "kind": "word",
-  "text": "easier"
- },
- {
-  "key": "using a phone in bed can make it harder to fall asleep",
-  "kind": "sentence",
-  "text": "Using a phone in bed can make it harder to fall asleep."
- },
- {
-  "key": "harder to fall asleep",
-  "kind": "phrase",
-  "text": "harder to fall asleep"
- },
- {
-  "key": "noise makes it harder to fall asleep",
-  "kind": "example",
-  "text": "Noise makes it harder to fall asleep."
- },
- {
-  "key": "coffee makes it harder to fall asleep",
-  "kind": "example",
-  "text": "Coffee makes it harder to fall asleep."
- },
- {
-  "key": "using a phone",
-  "kind": "group",
-  "text": "Using a phone"
- },
- {
-  "key": "in bed can make it",
-  "kind": "group",
-  "text": "in bed can make it"
- },
- {
-  "key": "using",
-  "kind": "word",
-  "text": "using"
- },
- {
-  "key": "phone",
-  "kind": "word",
-  "text": "phone"
- },
- {
-  "key": "fall",
-  "kind": "word",
-  "text": "fall"
- },
- {
-  "key": "asleep",
-  "kind": "word",
-  "text": "asleep"
- },
- {
-  "key": "a short walk in the evening may also help the body relax",
-  "kind": "sentence",
-  "text": "A short walk in the evening may also help the body relax."
- },
- {
-  "key": "may also help",
-  "kind": "phrase",
-  "text": "may also help"
- },
- {
-  "key": "tea may also help",
-  "kind": "example",
-  "text": "Tea may also help."
- },
- {
-  "key": "music may also help you relax",
-  "kind": "example",
-  "text": "Music may also help you relax."
- },
- {
-  "key": "a short walk",
-  "kind": "group",
-  "text": "A short walk"
- },
- {
-  "key": "in the evening",
-  "kind": "group",
-  "text": "in the evening"
- },
- {
-  "key": "the body relax",
-  "kind": "group",
-  "text": "the body relax"
- },
- {
-  "key": "may",
-  "kind": "word",
-  "text": "may"
- },
- {
-  "key": "relax",
-  "kind": "word",
-  "text": "relax"
- },
- {
-  "key": "small changes to daily habits can make a big difference over time",
-  "kind": "sentence",
-  "text": "Small changes to daily habits can make a big difference over time."
- },
- {
-  "key": "over time",
-  "kind": "phrase",
-  "text": "over time"
- },
- {
-  "key": "things improve over time",
-  "kind": "example",
-  "text": "Things improve over time."
- },
- {
-  "key": "it gets easier over time",
-  "kind": "example",
-  "text": "It gets easier over time."
- },
- {
-  "key": "small changes",
-  "kind": "group",
-  "text": "Small changes"
- },
- {
-  "key": "to daily habits can",
-  "kind": "group",
-  "text": "to daily habits can"
- },
- {
-  "key": "daily",
-  "kind": "word",
-  "text": "daily"
- },
- {
-  "key": "habits",
-  "kind": "word",
-  "text": "habits"
- },
- {
-  "key": "doctors explain that getting enough sleep is essential for both physical health and the ability to concentrate during the day",
-  "kind": "sentence",
-  "text": "Doctors explain that getting enough sleep is essential for both physical health and the ability to concentrate during the day."
- },
- {
-  "key": "getting enough sleep",
-  "kind": "phrase",
-  "text": "getting enough sleep"
- },
- {
-  "key": "getting enough sleep helps me focus",
-  "kind": "example",
-  "text": "Getting enough sleep helps me focus."
- },
- {
-  "key": "i'm getting enough sleep these days",
-  "kind": "example",
-  "text": "I'm getting enough sleep these days."
- },
- {
-  "key": "doctors explain that",
-  "kind": "group",
-  "text": "Doctors explain that"
- },
- {
-  "key": "is essential",
-  "kind": "group",
-  "text": "is essential"
- },
- {
-  "key": "for both physical health",
-  "kind": "group",
-  "text": "for both physical health"
- },
- {
-  "key": "and the ability",
-  "kind": "group",
-  "text": "and the ability"
- },
- {
-  "key": "to concentrate during the day",
-  "kind": "group",
-  "text": "to concentrate during the day"
- },
- {
-  "key": "explain",
-  "kind": "word",
-  "text": "explain"
- },
- {
-  "key": "getting",
-  "kind": "word",
-  "text": "getting"
- },
- {
-  "key": "essential",
-  "kind": "word",
-  "text": "essential"
- },
- {
-  "key": "both",
-  "kind": "word",
-  "text": "both"
- },
- {
-  "key": "physical",
-  "kind": "word",
-  "text": "physical"
- },
- {
-  "key": "health",
-  "kind": "word",
-  "text": "health"
- },
- {
-  "key": "ability",
-  "kind": "word",
-  "text": "ability"
- },
- {
-  "key": "concentrate",
-  "kind": "word",
-  "text": "concentrate"
- },
- {
-  "key": "going to bed at roughly the same time every night helps the body settle into a steady rhythm",
-  "kind": "sentence",
-  "text": "Going to bed at roughly the same time every night helps the body settle into a steady rhythm."
- },
- {
-  "key": "settle into",
-  "kind": "phrase",
-  "text": "settle into"
- },
- {
-  "key": "kids settle into a routine quickly",
-  "kind": "example",
-  "text": "Kids settle into a routine quickly."
- },
- {
-  "key": "try to settle into a steady rhythm",
-  "kind": "example",
-  "text": "Try to settle into a steady rhythm."
- },
- {
-  "key": "at roughly the same time",
-  "kind": "group",
-  "text": "at roughly the same time"
- },
- {
-  "key": "every night helps the body",
-  "kind": "group",
-  "text": "every night helps the body"
- },
- {
-  "key": "a steady rhythm",
-  "kind": "group",
-  "text": "a steady rhythm"
- },
- {
-  "key": "roughly",
-  "kind": "word",
-  "text": "roughly"
- },
- {
-  "key": "settle",
-  "kind": "word",
-  "text": "settle"
- },
- {
-  "key": "steady",
-  "kind": "word",
-  "text": "steady"
- },
- {
-  "key": "rhythm",
-  "kind": "word",
-  "text": "rhythm"
- },
- {
-  "key": "experts add that bright screens late in the evening can make it much harder to fall asleep on time",
-  "kind": "sentence",
-  "text": "Experts add that bright screens late in the evening can make it much harder to fall asleep on time."
- },
- {
-  "key": "make it much harder to",
-  "kind": "phrase",
-  "text": "make it much harder to"
- },
- {
-  "key": "stress can make it much harder to sleep",
-  "kind": "example",
-  "text": "Stress can make it much harder to sleep."
- },
- {
-  "key": "noise can make it much harder to focus",
-  "kind": "example",
-  "text": "Noise can make it much harder to focus."
- },
- {
-  "key": "experts add",
-  "kind": "group",
-  "text": "Experts add"
- },
- {
-  "key": "that bright screens late",
-  "kind": "group",
-  "text": "that bright screens late"
- },
- {
-  "key": "in the evening can",
-  "kind": "group",
-  "text": "in the evening can"
- },
- {
-  "key": "fall asleep on time",
-  "kind": "group",
-  "text": "fall asleep on time"
- },
- {
-  "key": "experts",
-  "kind": "word",
-  "text": "experts"
- },
- {
-  "key": "bright",
-  "kind": "word",
-  "text": "bright"
- },
- {
-  "key": "screens",
-  "kind": "word",
-  "text": "screens"
- },
- {
-  "key": "late",
-  "kind": "word",
-  "text": "late"
- },
- {
-  "key": "much",
-  "kind": "word",
-  "text": "much"
- },
- {
-  "key": "gentle activities such as a short walk or stretching before dinner may also help the body relax",
-  "kind": "sentence",
-  "text": "Gentle activities such as a short walk or stretching before dinner may also help the body relax."
- },
- {
-  "key": "such as",
-  "kind": "phrase",
-  "text": "such as"
- },
- {
-  "key": "i like fruit such as apples",
-  "kind": "example",
-  "text": "I like fruit such as apples."
- },
- {
-  "key": "try sports such as swimming",
-  "kind": "example",
-  "text": "Try sports such as swimming."
- },
- {
-  "key": "gentle activities",
-  "kind": "group",
-  "text": "Gentle activities"
- },
- {
-  "key": "a short walk or stretching",
-  "kind": "group",
-  "text": "a short walk or stretching"
- },
- {
-  "key": "before dinner may also",
-  "kind": "group",
-  "text": "before dinner may also"
- },
- {
-  "key": "help the body relax",
-  "kind": "group",
-  "text": "help the body relax"
- },
- {
-  "key": "gentle",
-  "kind": "word",
-  "text": "gentle"
- },
- {
-  "key": "activities",
-  "kind": "word",
-  "text": "activities"
- },
- {
-  "key": "such",
-  "kind": "word",
-  "text": "such"
- },
- {
-  "key": "as",
-  "kind": "word",
-  "text": "as"
- },
- {
-  "key": "or",
-  "kind": "word",
-  "text": "or"
- },
- {
-  "key": "stretching",
-  "kind": "word",
-  "text": "stretching"
- },
- {
-  "key": "dinner",
-  "kind": "word",
-  "text": "dinner"
- },
- {
-  "key": "over time even small adjustments to daily habits can lead to a noticeable improvement in how people feel",
-  "kind": "sentence",
-  "text": "Over time, even small adjustments to daily habits can lead to a noticeable improvement in how people feel."
- },
- {
-  "key": "lead to",
-  "kind": "phrase",
-  "text": "lead to"
- },
- {
-  "key": "too little sleep can lead to mistakes",
-  "kind": "example",
-  "text": "Too little sleep can lead to mistakes."
- },
- {
-  "key": "small steps lead to big results",
-  "kind": "example",
-  "text": "Small steps lead to big results."
- },
- {
-  "key": "even small adjustments",
-  "kind": "group",
-  "text": "even small adjustments"
- },
- {
-  "key": "a noticeable improvement",
-  "kind": "group",
-  "text": "a noticeable improvement"
- },
- {
-  "key": "in how people feel",
-  "kind": "group",
-  "text": "in how people feel"
- },
- {
-  "key": "adjustments",
-  "kind": "word",
-  "text": "adjustments"
- },
- {
-  "key": "noticeable",
-  "kind": "word",
-  "text": "noticeable"
- },
- {
-  "key": "improvement",
-  "kind": "word",
-  "text": "improvement"
- },
- {
-  "key": "feel",
-  "kind": "word",
-  "text": "feel"
- },
- {
-  "key": "students built a small weather station",
-  "kind": "sentence",
-  "text": "Students built a small weather station."
- },
- {
-  "key": "weather station",
-  "kind": "phrase",
-  "text": "weather station"
- },
- {
-  "key": "the weather station is on the roof",
-  "kind": "example",
-  "text": "The weather station is on the roof."
- },
- {
-  "key": "we visited a weather station",
-  "kind": "example",
-  "text": "We visited a weather station."
- },
- {
-  "key": "students built a small",
-  "kind": "group",
-  "text": "Students built a small"
- },
- {
-  "key": "weather",
-  "kind": "word",
-  "text": "weather"
- },
- {
-  "key": "station",
-  "kind": "word",
-  "text": "station"
- },
- {
-  "key": "the station measures wind and rain",
-  "kind": "sentence",
-  "text": "The station measures wind and rain."
- },
- {
-  "key": "wind and rain",
-  "kind": "phrase",
-  "text": "wind and rain"
- },
- {
-  "key": "we heard wind and rain",
-  "kind": "example",
-  "text": "We heard wind and rain."
- },
- {
-  "key": "wind and rain came at night",
-  "kind": "example",
-  "text": "Wind and rain came at night."
- },
- {
-  "key": "the station measures",
-  "kind": "group",
-  "text": "The station measures"
- },
- {
-  "key": "measures",
-  "kind": "word",
-  "text": "measures"
- },
- {
-  "key": "wind",
-  "kind": "word",
-  "text": "wind"
- },
- {
-  "key": "rain",
-  "kind": "word",
-  "text": "rain"
- },
- {
-  "key": "they check the numbers every day",
-  "kind": "sentence",
-  "text": "They check the numbers every day."
- },
- {
-  "key": "check the numbers",
-  "kind": "phrase",
-  "text": "check the numbers"
- },
- {
-  "key": "please check the numbers again",
-  "kind": "example",
-  "text": "Please check the numbers again."
- },
- {
-  "key": "i check the numbers each morning",
-  "kind": "example",
-  "text": "I check the numbers each morning."
- },
- {
-  "key": "every day",
-  "kind": "group",
-  "text": "every day"
- },
- {
-  "key": "check",
-  "kind": "word",
-  "text": "check"
- },
- {
-  "key": "numbers",
-  "kind": "word",
-  "text": "numbers"
- },
- {
-  "key": "then they compare them with the forecast",
-  "kind": "sentence",
-  "text": "Then they compare them with the forecast."
- },
- {
-  "key": "compare them with",
-  "kind": "phrase",
-  "text": "compare them with"
- },
- {
-  "key": "compare them with last year",
-  "kind": "example",
-  "text": "Compare them with last year."
- },
- {
-  "key": "we compare them with others",
-  "kind": "example",
-  "text": "We compare them with others."
- },
- {
-  "key": "then they",
-  "kind": "group",
-  "text": "Then they"
- },
- {
-  "key": "the forecast",
-  "kind": "group",
-  "text": "the forecast"
- },
- {
-  "key": "then",
-  "kind": "word",
-  "text": "then"
- },
- {
-  "key": "compare",
-  "kind": "word",
-  "text": "compare"
- },
- {
-  "key": "forecast",
-  "kind": "word",
-  "text": "forecast"
- },
- {
-  "key": "they learn that weather is hard to guess",
-  "kind": "sentence",
-  "text": "They learn that weather is hard to guess."
- },
- {
-  "key": "hard to guess",
-  "kind": "phrase",
-  "text": "hard to guess"
- },
- {
-  "key": "his plan is hard to guess",
-  "kind": "example",
-  "text": "His plan is hard to guess."
- },
- {
-  "key": "the answer is hard to guess",
-  "kind": "example",
-  "text": "The answer is hard to guess."
- },
- {
-  "key": "they learn that weather is",
-  "kind": "group",
-  "text": "They learn that weather is"
- },
- {
-  "key": "guess",
-  "kind": "word",
-  "text": "guess"
- },
- {
-  "key": "students at a middle school built a small weather station on the roof",
-  "kind": "sentence",
-  "text": "Students at a middle school built a small weather station on the roof."
- },
- {
-  "key": "on the roof",
-  "kind": "phrase",
-  "text": "on the roof"
- },
- {
-  "key": "the cat is on the roof",
-  "kind": "example",
-  "text": "The cat is on the roof."
- },
- {
-  "key": "we put solar panels on the roof",
-  "kind": "example",
-  "text": "We put solar panels on the roof."
- },
- {
-  "key": "students at a middle school",
-  "kind": "group",
-  "text": "Students at a middle school"
- },
- {
-  "key": "built a small weather station",
-  "kind": "group",
-  "text": "built a small weather station"
- },
- {
-  "key": "middle",
-  "kind": "word",
-  "text": "middle"
- },
- {
-  "key": "roof",
-  "kind": "word",
-  "text": "roof"
- },
- {
-  "key": "the station measures wind speed rain and temperature all day long",
-  "kind": "sentence",
-  "text": "The station measures wind speed, rain, and temperature all day long."
- },
- {
-  "key": "all day long",
-  "kind": "phrase",
-  "text": "all day long"
- },
- {
-  "key": "it rained all day long",
-  "kind": "example",
-  "text": "It rained all day long."
- },
- {
-  "key": "she worked all day long",
-  "kind": "example",
-  "text": "She worked all day long."
- },
- {
-  "key": "the station measures wind speed",
-  "kind": "group",
-  "text": "The station measures wind speed"
- },
- {
-  "key": "and temperature",
-  "kind": "group",
-  "text": "and temperature"
- },
- {
-  "key": "speed",
-  "kind": "word",
-  "text": "speed"
- },
- {
-  "key": "temperature",
-  "kind": "word",
-  "text": "temperature"
- },
- {
-  "key": "every morning the students check the numbers and write them in a notebook",
-  "kind": "sentence",
-  "text": "Every morning, the students check the numbers and write them in a notebook."
- },
- {
-  "key": "in a notebook",
-  "kind": "phrase",
-  "text": "in a notebook"
- },
- {
-  "key": "i keep notes in a notebook",
-  "kind": "example",
-  "text": "I keep notes in a notebook."
- },
- {
-  "key": "write the words in a notebook",
-  "kind": "example",
-  "text": "Write the words in a notebook."
- },
- {
-  "key": "every morning",
-  "kind": "group",
-  "text": "Every morning"
- },
- {
-  "key": "the students check the numbers",
-  "kind": "group",
-  "text": "the students check the numbers"
- },
- {
-  "key": "and write them",
-  "kind": "group",
-  "text": "and write them"
- },
- {
-  "key": "write",
-  "kind": "word",
-  "text": "write"
- },
- {
-  "key": "notebook",
-  "kind": "word",
-  "text": "notebook"
- },
- {
-  "key": "then they compare their results with the forecast from the weather service",
-  "kind": "sentence",
-  "text": "Then they compare their results with the forecast from the weather service."
- },
- {
-  "key": "i checked the forecast",
-  "kind": "example",
-  "text": "I checked the forecast."
- },
- {
-  "key": "the forecast says rain",
-  "kind": "example",
-  "text": "The forecast says rain."
- },
- {
-  "key": "then they compare",
-  "kind": "group",
-  "text": "Then they compare"
- },
- {
-  "key": "their results with",
-  "kind": "group",
-  "text": "their results with"
- },
- {
-  "key": "from the weather service",
-  "kind": "group",
-  "text": "from the weather service"
- },
- {
-  "key": "results",
-  "kind": "word",
-  "text": "results"
- },
- {
-  "key": "service",
-  "kind": "word",
-  "text": "service"
- },
- {
-  "key": "they have learned that weather can be hard to predict even with good tools",
-  "kind": "sentence",
-  "text": "They have learned that weather can be hard to predict, even with good tools."
- },
- {
-  "key": "even with",
-  "kind": "phrase",
-  "text": "even with"
- },
- {
-  "key": "even with a map i got lost",
-  "kind": "example",
-  "text": "Even with a map, I got lost."
- },
- {
-  "key": "even with help it is hard",
-  "kind": "example",
-  "text": "Even with help, it is hard."
- },
- {
-  "key": "they have learned",
-  "kind": "group",
-  "text": "They have learned"
- },
- {
-  "key": "that weather can be hard",
-  "kind": "group",
-  "text": "that weather can be hard"
- },
- {
-  "key": "to predict",
-  "kind": "group",
-  "text": "to predict"
- },
- {
-  "key": "good tools",
-  "kind": "group",
-  "text": "good tools"
- },
- {
-  "key": "learned",
-  "kind": "word",
-  "text": "learned"
- },
- {
-  "key": "predict",
-  "kind": "word",
-  "text": "predict"
- },
- {
-  "key": "good",
-  "kind": "word",
-  "text": "good"
- },
- {
-  "key": "tools",
-  "kind": "word",
-  "text": "tools"
- },
- {
-  "key": "a group of middle school students has built a small weather station on the roof of their science building",
-  "kind": "sentence",
-  "text": "A group of middle school students has built a small weather station on the roof of their science building."
- },
- {
-  "key": "on the roof of",
-  "kind": "phrase",
-  "text": "on the roof of"
- },
- {
-  "key": "a flag flies on the roof of the school",
-  "kind": "example",
-  "text": "A flag flies on the roof of the school."
- },
- {
-  "key": "birds sat on the roof of the barn",
-  "kind": "example",
-  "text": "Birds sat on the roof of the barn."
- },
- {
-  "key": "a group",
-  "kind": "group",
-  "text": "A group"
- },
- {
-  "key": "of middle school students",
-  "kind": "group",
-  "text": "of middle school students"
- },
- {
-  "key": "has built",
-  "kind": "group",
-  "text": "has built"
- },
- {
-  "key": "a small weather station",
-  "kind": "group",
-  "text": "a small weather station"
- },
- {
-  "key": "their science building",
-  "kind": "group",
-  "text": "their science building"
- },
- {
-  "key": "science",
-  "kind": "word",
-  "text": "science"
- },
- {
-  "key": "throughout the day the station records wind speed rainfall and temperature and sends the information to a computer",
-  "kind": "sentence",
-  "text": "Throughout the day, the station records wind speed, rainfall, and temperature, and sends the information to a computer."
- },
- {
-  "key": "records wind speed",
-  "kind": "phrase",
-  "text": "records wind speed"
- },
- {
-  "key": "the device records wind speed",
-  "kind": "example",
-  "text": "The device records wind speed."
- },
- {
-  "key": "this tool records wind speed and heat",
-  "kind": "example",
-  "text": "This tool records wind speed and heat."
- },
- {
-  "key": "throughout the day",
-  "kind": "group",
-  "text": "Throughout the day"
- },
- {
-  "key": "the station",
-  "kind": "group",
-  "text": "the station"
- },
- {
-  "key": "rainfall",
-  "kind": "group",
-  "text": "rainfall"
- },
- {
-  "key": "and sends the information",
-  "kind": "group",
-  "text": "and sends the information"
- },
- {
-  "key": "to a computer",
-  "kind": "group",
-  "text": "to a computer"
- },
- {
-  "key": "records",
-  "kind": "word",
-  "text": "records"
- },
- {
-  "key": "sends",
-  "kind": "word",
-  "text": "sends"
- },
- {
-  "key": "information",
-  "kind": "word",
-  "text": "information"
- },
- {
-  "key": "computer",
-  "kind": "word",
-  "text": "computer"
- },
- {
-  "key": "each morning the students review the numbers carefully and record anything unusual in a shared notebook",
-  "kind": "sentence",
-  "text": "Each morning, the students review the numbers carefully and record anything unusual in a shared notebook."
- },
- {
-  "key": "anything unusual",
-  "kind": "phrase",
-  "text": "anything unusual"
- },
- {
-  "key": "did you notice anything unusual",
-  "kind": "example",
-  "text": "Did you notice anything unusual?"
- },
- {
-  "key": "tell me if you see anything unusual",
-  "kind": "example",
-  "text": "Tell me if you see anything unusual."
- },
- {
-  "key": "each morning",
-  "kind": "group",
-  "text": "Each morning"
- },
- {
-  "key": "the students review",
-  "kind": "group",
-  "text": "the students review"
- },
- {
-  "key": "the numbers carefully",
-  "kind": "group",
-  "text": "the numbers carefully"
- },
- {
-  "key": "and record",
-  "kind": "group",
-  "text": "and record"
- },
- {
-  "key": "in a shared notebook",
-  "kind": "group",
-  "text": "in a shared notebook"
- },
- {
-  "key": "review",
-  "kind": "word",
-  "text": "review"
- },
- {
-  "key": "carefully",
-  "kind": "word",
-  "text": "carefully"
- },
- {
-  "key": "record",
-  "kind": "word",
-  "text": "record"
- },
- {
-  "key": "anything",
-  "kind": "word",
-  "text": "anything"
- },
- {
-  "key": "unusual",
-  "kind": "word",
-  "text": "unusual"
- },
- {
-  "key": "shared",
-  "kind": "word",
-  "text": "shared"
- },
- {
-  "key": "they then compare their findings with the official forecast to see how close the two sets of numbers are",
-  "kind": "sentence",
-  "text": "They then compare their findings with the official forecast to see how close the two sets of numbers are."
- },
- {
-  "key": "compare their findings with",
-  "kind": "phrase",
-  "text": "compare their findings with"
- },
- {
-  "key": "students compare their findings with the book",
-  "kind": "example",
-  "text": "Students compare their findings with the book."
- },
- {
-  "key": "teams compare their findings with older reports",
-  "kind": "example",
-  "text": "Teams compare their findings with older reports."
- },
- {
-  "key": "they then",
-  "kind": "group",
-  "text": "They then"
- },
- {
-  "key": "the official forecast",
-  "kind": "group",
-  "text": "the official forecast"
- },
- {
-  "key": "to see how close",
-  "kind": "group",
-  "text": "to see how close"
- },
- {
-  "key": "the two sets",
-  "kind": "group",
-  "text": "the two sets"
- },
- {
-  "key": "of numbers are",
-  "kind": "group",
-  "text": "of numbers are"
- },
- {
-  "key": "findings",
-  "kind": "word",
-  "text": "findings"
- },
- {
-  "key": "official",
-  "kind": "word",
-  "text": "official"
- },
- {
-  "key": "see",
-  "kind": "word",
-  "text": "see"
- },
- {
-  "key": "two",
-  "kind": "word",
-  "text": "two"
- },
- {
-  "key": "sets",
-  "kind": "word",
-  "text": "sets"
- },
- {
-  "key": "through this project the students have discovered that weather can be very difficult to predict even with modern tools",
-  "kind": "sentence",
-  "text": "Through this project, the students have discovered that weather can be very difficult to predict, even with modern tools."
- },
- {
-  "key": "very difficult to predict",
-  "kind": "phrase",
-  "text": "very difficult to predict"
- },
- {
-  "key": "prices can be very difficult to predict",
-  "kind": "example",
-  "text": "Prices can be very difficult to predict."
- },
- {
-  "key": "the future is very difficult to predict",
-  "kind": "example",
-  "text": "The future is very difficult to predict."
- },
- {
-  "key": "through this project",
-  "kind": "group",
-  "text": "Through this project"
- },
- {
-  "key": "the students have discovered",
-  "kind": "group",
-  "text": "the students have discovered"
- },
- {
-  "key": "that weather can be",
-  "kind": "group",
-  "text": "that weather can be"
- },
- {
-  "key": "even with modern tools",
-  "kind": "group",
-  "text": "even with modern tools"
- },
- {
-  "key": "discovered",
-  "kind": "word",
-  "text": "discovered"
- },
- {
-  "key": "difficult",
-  "kind": "word",
-  "text": "difficult"
- },
- {
-  "key": "modern",
-  "kind": "word",
-  "text": "modern"
- },
- {
   "key": "the european parliament wants to find better options",
   "kind": "sentence",
   "text": "The European Parliament wants to find better options."
@@ -5530,6 +30,11 @@
   "text": "better options"
  },
  {
+  "key": "the",
+  "kind": "word",
+  "text": "the"
+ },
+ {
   "key": "european",
   "kind": "word",
   "text": "european"
@@ -5540,9 +45,24 @@
   "text": "parliament"
  },
  {
+  "key": "wants",
+  "kind": "word",
+  "text": "wants"
+ },
+ {
+  "key": "to",
+  "kind": "word",
+  "text": "to"
+ },
+ {
   "key": "find",
   "kind": "word",
   "text": "find"
+ },
+ {
+  "key": "better",
+  "kind": "word",
+  "text": "better"
  },
  {
   "key": "options",
@@ -5565,6 +85,21 @@
   "text": "she"
  },
  {
+  "key": "a",
+  "kind": "word",
+  "text": "a"
+ },
+ {
+  "key": "quieter",
+  "kind": "word",
+  "text": "quieter"
+ },
+ {
+  "key": "place",
+  "kind": "word",
+  "text": "place"
+ },
+ {
   "key": "he wants",
   "kind": "group",
   "text": "He wants"
@@ -5578,6 +113,11 @@
   "key": "he",
   "kind": "word",
   "text": "he"
+ },
+ {
+  "key": "way",
+  "kind": "word",
+  "text": "way"
  },
  {
   "key": "they are looking into using biodegradable materials",
@@ -5610,9 +150,29 @@
   "text": "using biodegradable materials"
  },
  {
+  "key": "they",
+  "kind": "word",
+  "text": "they"
+ },
+ {
+  "key": "are",
+  "kind": "word",
+  "text": "are"
+ },
+ {
   "key": "looking",
   "kind": "word",
   "text": "looking"
+ },
+ {
+  "key": "into",
+  "kind": "word",
+  "text": "into"
+ },
+ {
+  "key": "using",
+  "kind": "word",
+  "text": "using"
  },
  {
   "key": "biodegradable",
@@ -5635,6 +195,11 @@
   "text": "look"
  },
  {
+  "key": "it",
+  "kind": "word",
+  "text": "it"
+ },
+ {
   "key": "today",
   "kind": "word",
   "text": "today"
@@ -5643,6 +208,11 @@
   "key": "we're",
   "kind": "word",
   "text": "we're"
+ },
+ {
+  "key": "other",
+  "kind": "word",
+  "text": "other"
  },
  {
   "key": "it is not necessary to make them white with chemicals",
@@ -5675,14 +245,39 @@
   "text": "make them white with chemicals"
  },
  {
+  "key": "is",
+  "kind": "word",
+  "text": "is"
+ },
+ {
+  "key": "not",
+  "kind": "word",
+  "text": "not"
+ },
+ {
   "key": "necessary",
   "kind": "word",
   "text": "necessary"
  },
  {
+  "key": "make",
+  "kind": "word",
+  "text": "make"
+ },
+ {
+  "key": "them",
+  "kind": "word",
+  "text": "them"
+ },
+ {
   "key": "white",
   "kind": "word",
   "text": "white"
+ },
+ {
+  "key": "with",
+  "kind": "word",
+  "text": "with"
  },
  {
   "key": "chemicals",
@@ -5703,6 +298,21 @@
   "key": "it's",
   "kind": "word",
   "text": "it's"
+ },
+ {
+  "key": "book",
+  "kind": "word",
+  "text": "book"
+ },
+ {
+  "key": "ahead",
+  "kind": "word",
+  "text": "ahead"
+ },
+ {
+  "key": "explain",
+  "kind": "word",
+  "text": "explain"
  },
  {
   "key": "researchers are working on better ways to do this",
@@ -5745,9 +355,24 @@
   "text": "working"
  },
  {
+  "key": "on",
+  "kind": "word",
+  "text": "on"
+ },
+ {
   "key": "ways",
   "kind": "word",
   "text": "ways"
+ },
+ {
+  "key": "do",
+  "kind": "word",
+  "text": "do"
+ },
+ {
+  "key": "this",
+  "kind": "word",
+  "text": "this"
  },
  {
   "key": "i'm",
@@ -5763,6 +388,11 @@
   "key": "english",
   "kind": "word",
   "text": "english"
+ },
+ {
+  "key": "fix",
+  "kind": "word",
+  "text": "fix"
  },
  {
   "key": "we need to throw away less plastic",
@@ -5800,9 +430,19 @@
   "text": "we"
  },
  {
+  "key": "need",
+  "kind": "word",
+  "text": "need"
+ },
+ {
   "key": "throw",
   "kind": "word",
   "text": "throw"
+ },
+ {
+  "key": "away",
+  "kind": "word",
+  "text": "away"
  },
  {
   "key": "less",
@@ -5818,6 +458,11 @@
   "key": "don't",
   "kind": "word",
   "text": "don't"
+ },
+ {
+  "key": "that",
+  "kind": "word",
+  "text": "that"
  },
  {
   "key": "i",
@@ -5875,9 +520,19 @@
   "text": "products"
  },
  {
+  "key": "very",
+  "kind": "word",
+  "text": "very"
+ },
+ {
   "key": "bad",
   "kind": "word",
   "text": "bad"
+ },
+ {
+  "key": "for",
+  "kind": "word",
+  "text": "for"
  },
  {
   "key": "natural",
@@ -5900,9 +555,24 @@
   "text": "for you"
  },
  {
+  "key": "too",
+  "kind": "word",
+  "text": "too"
+ },
+ {
+  "key": "much",
+  "kind": "word",
+  "text": "much"
+ },
+ {
   "key": "sugar",
   "kind": "word",
   "text": "sugar"
+ },
+ {
+  "key": "you",
+  "kind": "word",
+  "text": "you"
  },
  {
   "key": "that habit is bad",
@@ -5918,6 +588,11 @@
   "key": "habit",
   "kind": "word",
   "text": "habit"
+ },
+ {
+  "key": "sleep",
+  "kind": "word",
+  "text": "sleep"
  },
  {
   "key": "it was necessary to look for alternatives",
@@ -5943,6 +618,11 @@
   "key": "it was necessary to",
   "kind": "group",
   "text": "It was necessary to"
+ },
+ {
+  "key": "was",
+  "kind": "word",
+  "text": "was"
  },
  {
   "key": "alternatives",
@@ -6000,6 +680,16 @@
   "text": "biopolymer fibers from algae"
  },
  {
+  "key": "one",
+  "kind": "word",
+  "text": "one"
+ },
+ {
+  "key": "such",
+  "kind": "word",
+  "text": "such"
+ },
+ {
   "key": "alternative",
   "kind": "word",
   "text": "alternative"
@@ -6015,6 +705,11 @@
   "text": "fibers"
  },
  {
+  "key": "from",
+  "kind": "word",
+  "text": "from"
+ },
+ {
   "key": "algae",
   "kind": "word",
   "text": "algae"
@@ -6023,6 +718,11 @@
   "key": "job",
   "kind": "word",
   "text": "job"
+ },
+ {
+  "key": "travel",
+  "kind": "word",
+  "text": "travel"
  },
  {
   "key": "it involves",
@@ -6038,6 +738,11 @@
   "key": "lot",
   "kind": "word",
   "text": "lot"
+ },
+ {
+  "key": "of",
+  "kind": "word",
+  "text": "of"
  },
  {
   "key": "planning",
@@ -6075,6 +780,11 @@
   "text": "how farmers grow algae"
  },
  {
+  "key": "their",
+  "kind": "word",
+  "text": "their"
+ },
+ {
   "key": "climate",
   "kind": "word",
   "text": "climate"
@@ -6090,9 +800,24 @@
   "text": "depends"
  },
  {
+  "key": "how",
+  "kind": "word",
+  "text": "how"
+ },
+ {
   "key": "farmers",
   "kind": "word",
   "text": "farmers"
+ },
+ {
+  "key": "grow",
+  "kind": "word",
+  "text": "grow"
+ },
+ {
+  "key": "weather",
+  "kind": "word",
+  "text": "weather"
  },
  {
   "key": "success",
@@ -6140,6 +865,11 @@
   "text": "rank"
  },
  {
+  "key": "as",
+  "kind": "word",
+  "text": "as"
+ },
+ {
   "key": "common",
   "kind": "word",
   "text": "common"
@@ -6148,6 +878,11 @@
   "key": "single-use",
   "kind": "word",
   "text": "single-use"
+ },
+ {
+  "key": "item",
+  "kind": "word",
+  "text": "item"
  },
  {
   "key": "it ranks as",
@@ -6163,6 +898,11 @@
   "key": "ranks",
   "kind": "word",
   "text": "ranks"
+ },
+ {
+  "key": "best",
+  "kind": "word",
+  "text": "best"
  },
  {
   "key": "safety",
@@ -6255,6 +995,11 @@
   "text": "a bigger problem"
  },
  {
+  "key": "plan",
+  "kind": "word",
+  "text": "plan"
+ },
+ {
   "key": "tackles",
   "kind": "word",
   "text": "tackles"
@@ -6340,6 +1085,11 @@
   "text": "on how you use it"
  },
  {
+  "key": "use",
+  "kind": "word",
+  "text": "use"
+ },
+ {
   "key": "researchers are exploring technologies for sustainable cultivation",
   "kind": "sentence",
   "text": "Researchers are exploring technologies for sustainable cultivation."
@@ -6380,6 +1130,11 @@
   "text": "sustainable"
  },
  {
+  "key": "new",
+  "kind": "word",
+  "text": "new"
+ },
+ {
   "key": "they're exploring ways",
   "kind": "group",
   "text": "They're exploring ways"
@@ -6400,34 +1155,149 @@
   "text": "reduce"
  },
  {
-  "key": "i'm on my way",
-  "kind": "sentence",
-  "text": "I'm on my way."
- },
- {
-  "key": "on my way",
-  "kind": "phrase",
-  "text": "on my way"
- },
- {
-  "key": "that works for me",
-  "kind": "sentence",
-  "text": "That works for me."
- },
- {
-  "key": "works for me",
-  "kind": "phrase",
-  "text": "works for me"
- },
- {
-  "key": "work",
-  "kind": "example",
-  "text": "work"
- },
- {
-  "key": "works",
+  "key": "waste",
   "kind": "word",
-  "text": "works"
+  "text": "waste"
+ },
+ {
+  "key": "let's keep it simple today",
+  "kind": "sentence",
+  "text": "Let's keep it simple today."
+ },
+ {
+  "key": "keep it simple",
+  "kind": "phrase",
+  "text": "keep it simple"
+ },
+ {
+  "key": "keep",
+  "kind": "example",
+  "text": "keep"
+ },
+ {
+  "key": "simple",
+  "kind": "word",
+  "text": "simple"
+ },
+ {
+  "key": "i'm almost done",
+  "kind": "sentence",
+  "text": "I'm almost done."
+ },
+ {
+  "key": "almost done",
+  "kind": "phrase",
+  "text": "almost done"
+ },
+ {
+  "key": "be",
+  "kind": "example",
+  "text": "be"
+ },
+ {
+  "key": "almost",
+  "kind": "word",
+  "text": "almost"
+ },
+ {
+  "key": "done",
+  "kind": "word",
+  "text": "done"
+ },
+ {
+  "key": "no problem",
+  "kind": "sentence",
+  "text": "No problem."
+ },
+ {
+  "key": "say",
+  "kind": "example",
+  "text": "say"
+ },
+ {
+  "key": "no",
+  "kind": "word",
+  "text": "no"
+ },
+ {
+  "key": "let's meet by the entrance",
+  "kind": "sentence",
+  "text": "Let's meet by the entrance."
+ },
+ {
+  "key": "by the entrance",
+  "kind": "phrase",
+  "text": "by the entrance"
+ },
+ {
+  "key": "meet",
+  "kind": "example",
+  "text": "meet"
+ },
+ {
+  "key": "let's meet",
+  "kind": "group",
+  "text": "Let's meet"
+ },
+ {
+  "key": "by",
+  "kind": "word",
+  "text": "by"
+ },
+ {
+  "key": "entrance",
+  "kind": "word",
+  "text": "entrance"
+ },
+ {
+  "key": "could you repeat that please",
+  "kind": "sentence",
+  "text": "Could you repeat that, please?"
+ },
+ {
+  "key": "repeat that please",
+  "kind": "phrase",
+  "text": "repeat that please"
+ },
+ {
+  "key": "ask",
+  "kind": "example",
+  "text": "ask"
+ },
+ {
+  "key": "could you",
+  "kind": "group",
+  "text": "Could you"
+ },
+ {
+  "key": "could",
+  "kind": "word",
+  "text": "could"
+ },
+ {
+  "key": "repeat",
+  "kind": "word",
+  "text": "repeat"
+ },
+ {
+  "key": "please",
+  "kind": "word",
+  "text": "please"
+ },
+ {
+  "key": "could you give me a second",
+  "kind": "sentence",
+  "text": "Could you give me a second?"
+ },
+ {
+  "key": "give me a second",
+  "kind": "phrase",
+  "text": "give me a second"
+ },
+ {
+  "key": "give",
+  "kind": "example",
+  "text": "give"
  },
  {
   "key": "me",
@@ -6435,74 +1305,59 @@
   "text": "me"
  },
  {
-  "key": "i'm stuck in traffic",
-  "kind": "sentence",
-  "text": "I'm stuck in traffic."
- },
- {
-  "key": "stuck in traffic",
-  "kind": "phrase",
-  "text": "stuck in traffic"
- },
- {
-  "key": "stuck",
+  "key": "second",
   "kind": "word",
-  "text": "stuck"
+  "text": "second"
  },
  {
-  "key": "let me know when you're free",
+  "key": "you've got to be kidding me",
   "kind": "sentence",
-  "text": "Let me know when you're free."
+  "text": "You've got to be kidding me."
  },
  {
-  "key": "let me know",
+  "key": "got to be kidding me",
   "kind": "phrase",
-  "text": "let me know"
+  "text": "got to be kidding me"
  },
  {
-  "key": "let",
+  "key": "get",
   "kind": "example",
-  "text": "let"
+  "text": "get"
  },
  {
-  "key": "when you're free",
+  "key": "you've",
   "kind": "group",
-  "text": "when you're free"
+  "text": "You've"
  },
  {
-  "key": "know",
+  "key": "got",
   "kind": "word",
-  "text": "know"
+  "text": "got"
  },
  {
-  "key": "you're",
+  "key": "kidding",
   "kind": "word",
-  "text": "you're"
+  "text": "kidding"
  },
  {
-  "key": "can you send me the address",
+  "key": "i'll take care of it",
   "kind": "sentence",
-  "text": "Can you send me the address?"
+  "text": "I'll take care of it."
  },
  {
-  "key": "send me the address",
+  "key": "take care of it",
   "kind": "phrase",
-  "text": "send me the address"
+  "text": "take care of it"
  },
  {
-  "key": "send",
+  "key": "take",
   "kind": "example",
-  "text": "send"
+  "text": "take"
  },
  {
-  "key": "can you",
-  "kind": "group",
-  "text": "Can you"
- },
- {
-  "key": "address",
+  "key": "care",
   "kind": "word",
-  "text": "address"
+  "text": "care"
  },
  {
   "key": "i forgot to charge my phone",
@@ -6535,549 +1390,9 @@
   "text": "charge"
  },
  {
-  "key": "i'm running a little late",
-  "kind": "sentence",
-  "text": "I'm running a little late."
- },
- {
-  "key": "running a little late",
-  "kind": "phrase",
-  "text": "running a little late"
- },
- {
-  "key": "run",
-  "kind": "example",
-  "text": "run"
- },
- {
-  "key": "running",
+  "key": "phone",
   "kind": "word",
-  "text": "running"
- },
- {
-  "key": "little",
-  "kind": "word",
-  "text": "little"
- },
- {
-  "key": "do you want to grab coffee",
-  "kind": "sentence",
-  "text": "Do you want to grab coffee?"
- },
- {
-  "key": "grab coffee",
-  "kind": "phrase",
-  "text": "grab coffee"
- },
- {
-  "key": "do you want to",
-  "kind": "group",
-  "text": "Do you want to"
- },
- {
-  "key": "grab",
-  "kind": "word",
-  "text": "grab"
- },
- {
-  "key": "coffee",
-  "kind": "word",
-  "text": "coffee"
- },
- {
-  "key": "could you give me a second",
-  "kind": "sentence",
-  "text": "Could you give me a second?"
- },
- {
-  "key": "give me a second",
-  "kind": "phrase",
-  "text": "give me a second"
- },
- {
-  "key": "could you",
-  "kind": "group",
-  "text": "Could you"
- },
- {
-  "key": "second",
-  "kind": "word",
-  "text": "second"
- },
- {
-  "key": "i'm almost done",
-  "kind": "sentence",
-  "text": "I'm almost done."
- },
- {
-  "key": "almost done",
-  "kind": "phrase",
-  "text": "almost done"
- },
- {
-  "key": "almost",
-  "kind": "word",
-  "text": "almost"
- },
- {
-  "key": "done",
-  "kind": "word",
-  "text": "done"
- },
- {
-  "key": "that came out wrong",
-  "kind": "sentence",
-  "text": "That came out wrong."
- },
- {
-  "key": "came out wrong",
-  "kind": "phrase",
-  "text": "came out wrong"
- },
- {
-  "key": "come",
-  "kind": "example",
-  "text": "come"
- },
- {
-  "key": "came",
-  "kind": "word",
-  "text": "came"
- },
- {
-  "key": "out",
-  "kind": "word",
-  "text": "out"
- },
- {
-  "key": "wrong",
-  "kind": "word",
-  "text": "wrong"
- },
- {
-  "key": "bring it up in the meeting",
-  "kind": "sentence",
-  "text": "Bring it up in the meeting."
- },
- {
-  "key": "bring it up",
-  "kind": "phrase",
-  "text": "bring it up"
- },
- {
-  "key": "in the meeting",
-  "kind": "group",
-  "text": "in the meeting"
- },
- {
-  "key": "up",
-  "kind": "word",
-  "text": "up"
- },
- {
-  "key": "meeting",
-  "kind": "word",
-  "text": "meeting"
- },
- {
-  "key": "keep an eye on the time",
-  "kind": "sentence",
-  "text": "Keep an eye on the time."
- },
- {
-  "key": "keep an eye on",
-  "kind": "phrase",
-  "text": "keep an eye on"
- },
- {
-  "key": "keep",
-  "kind": "example",
-  "text": "keep"
- },
- {
-  "key": "the time",
-  "kind": "group",
-  "text": "the time"
- },
- {
-  "key": "eye",
-  "kind": "word",
-  "text": "eye"
- },
- {
-  "key": "call it off if it rains",
-  "kind": "sentence",
-  "text": "Call it off if it rains."
- },
- {
-  "key": "call it off",
-  "kind": "phrase",
-  "text": "call it off"
- },
- {
-  "key": "call",
-  "kind": "example",
-  "text": "call"
- },
- {
-  "key": "if it rains",
-  "kind": "group",
-  "text": "if it rains"
- },
- {
-  "key": "off",
-  "kind": "word",
-  "text": "off"
- },
- {
-  "key": "rains",
-  "kind": "word",
-  "text": "rains"
- },
- {
-  "key": "give me a heads-up next time",
-  "kind": "sentence",
-  "text": "Give me a heads-up next time."
- },
- {
-  "key": "give me a heads-up",
-  "kind": "phrase",
-  "text": "give me a heads-up"
- },
- {
-  "key": "next time",
-  "kind": "group",
-  "text": "next time"
- },
- {
-  "key": "heads-up",
-  "kind": "word",
-  "text": "heads-up"
- },
- {
-  "key": "work it into your schedule",
-  "kind": "sentence",
-  "text": "Work it into your schedule."
- },
- {
-  "key": "work it into",
-  "kind": "phrase",
-  "text": "work it into"
- },
- {
-  "key": "your schedule",
-  "kind": "group",
-  "text": "your schedule"
- },
- {
-  "key": "your",
-  "kind": "word",
-  "text": "your"
- },
- {
-  "key": "schedule",
-  "kind": "word",
-  "text": "schedule"
- },
- {
-  "key": "have you heard about it",
-  "kind": "sentence",
-  "text": "Have you heard about it?"
- },
- {
-  "key": "heard about it",
-  "kind": "phrase",
-  "text": "heard about it"
- },
- {
-  "key": "have you",
-  "kind": "group",
-  "text": "Have you"
- },
- {
-  "key": "heard",
-  "kind": "word",
-  "text": "heard"
- },
- {
-  "key": "make sure you save it",
-  "kind": "sentence",
-  "text": "Make sure you save it."
- },
- {
-  "key": "make sure",
-  "kind": "phrase",
-  "text": "make sure"
- },
- {
-  "key": "you save it",
-  "kind": "group",
-  "text": "you save it"
- },
- {
-  "key": "sure",
-  "kind": "word",
-  "text": "sure"
- },
- {
-  "key": "save",
-  "kind": "word",
-  "text": "save"
- },
- {
-  "key": "write it down before you forget",
-  "kind": "sentence",
-  "text": "Write it down before you forget."
- },
- {
-  "key": "write it down",
-  "kind": "phrase",
-  "text": "write it down"
- },
- {
-  "key": "before you forget",
-  "kind": "group",
-  "text": "before you forget"
- },
- {
-  "key": "down",
-  "kind": "word",
-  "text": "down"
- },
- {
-  "key": "pick it up on your way home",
-  "kind": "sentence",
-  "text": "Pick it up on your way home."
- },
- {
-  "key": "pick it up",
-  "kind": "phrase",
-  "text": "pick it up"
- },
- {
-  "key": "pick",
-  "kind": "example",
-  "text": "pick"
- },
- {
-  "key": "on your way home",
-  "kind": "group",
-  "text": "on your way home"
- },
- {
-  "key": "catch the main verb",
-  "kind": "sentence",
-  "text": "Catch the main verb."
- },
- {
-  "key": "main verb",
-  "kind": "phrase",
-  "text": "main verb"
- },
- {
-  "key": "catch",
-  "kind": "example",
-  "text": "catch"
- },
- {
-  "key": "catch the",
-  "kind": "group",
-  "text": "Catch the"
- },
- {
-  "key": "verb",
-  "kind": "word",
-  "text": "verb"
- },
- {
-  "key": "copy the speaker's stress",
-  "kind": "sentence",
-  "text": "Copy the speaker's stress."
- },
- {
-  "key": "speaker's stress",
-  "kind": "phrase",
-  "text": "speaker's stress"
- },
- {
-  "key": "copy",
-  "kind": "example",
-  "text": "copy"
- },
- {
-  "key": "copy the",
-  "kind": "group",
-  "text": "Copy the"
- },
- {
-  "key": "speaker's",
-  "kind": "word",
-  "text": "speaker's"
- },
- {
-  "key": "stress",
-  "kind": "word",
-  "text": "stress"
- },
- {
-  "key": "pause after each sentence",
-  "kind": "sentence",
-  "text": "Pause after each sentence."
- },
- {
-  "key": "after each sentence",
-  "kind": "phrase",
-  "text": "after each sentence"
- },
- {
-  "key": "pause",
-  "kind": "example",
-  "text": "pause"
- },
- {
-  "key": "sentence",
-  "kind": "word",
-  "text": "sentence"
- },
- {
-  "key": "check only one word",
-  "kind": "sentence",
-  "text": "Check only one word."
- },
- {
-  "key": "only one word",
-  "kind": "phrase",
-  "text": "only one word"
- },
- {
-  "key": "word",
-  "kind": "word",
-  "text": "word"
- },
- {
-  "key": "listen without reading first",
-  "kind": "sentence",
-  "text": "Listen without reading first."
- },
- {
-  "key": "without reading first",
-  "kind": "phrase",
-  "text": "without reading first"
- },
- {
-  "key": "listen",
-  "kind": "example",
-  "text": "listen"
- },
- {
-  "key": "reading",
-  "kind": "word",
-  "text": "reading"
- },
- {
-  "key": "mark the words that connect",
-  "kind": "sentence",
-  "text": "Mark the words that connect."
- },
- {
-  "key": "words that connect",
-  "kind": "phrase",
-  "text": "words that connect"
- },
- {
-  "key": "mark",
-  "kind": "example",
-  "text": "mark"
- },
- {
-  "key": "mark the",
-  "kind": "group",
-  "text": "Mark the"
- },
- {
-  "key": "words",
-  "kind": "word",
-  "text": "words"
- },
- {
-  "key": "connect",
-  "kind": "word",
-  "text": "connect"
- },
- {
-  "key": "repeat the last three words",
-  "kind": "sentence",
-  "text": "Repeat the last three words."
- },
- {
-  "key": "last three words",
-  "kind": "phrase",
-  "text": "last three words"
- },
- {
-  "key": "repeat",
-  "kind": "example",
-  "text": "repeat"
- },
- {
-  "key": "repeat the",
-  "kind": "group",
-  "text": "Repeat the"
- },
- {
-  "key": "build speed after accuracy feels stable",
-  "kind": "sentence",
-  "text": "Build speed after accuracy feels stable."
- },
- {
-  "key": "after accuracy feels stable",
-  "kind": "phrase",
-  "text": "after accuracy feels stable"
- },
- {
-  "key": "build",
-  "kind": "example",
-  "text": "build"
- },
- {
-  "key": "build speed",
-  "kind": "group",
-  "text": "Build speed"
- },
- {
-  "key": "accuracy",
-  "kind": "word",
-  "text": "accuracy"
- },
- {
-  "key": "feels",
-  "kind": "word",
-  "text": "feels"
- },
- {
-  "key": "stable",
-  "kind": "word",
-  "text": "stable"
- },
- {
-  "key": "i'll check and get back to you",
-  "kind": "sentence",
-  "text": "I'll check and get back to you."
- },
- {
-  "key": "get back to you",
-  "kind": "phrase",
-  "text": "get back to you"
- },
- {
-  "key": "i'll check and",
-  "kind": "group",
-  "text": "I'll check and"
- },
- {
-  "key": "back",
-  "kind": "word",
-  "text": "back"
+  "text": "phone"
  },
  {
   "key": "i might be a few minutes late",
@@ -7108,6 +1423,626 @@
   "key": "minutes",
   "kind": "word",
   "text": "minutes"
+ },
+ {
+  "key": "late",
+  "kind": "word",
+  "text": "late"
+ },
+ {
+  "key": "i left my keys at home",
+  "kind": "sentence",
+  "text": "I left my keys at home."
+ },
+ {
+  "key": "left my keys",
+  "kind": "phrase",
+  "text": "left my keys"
+ },
+ {
+  "key": "leave",
+  "kind": "example",
+  "text": "leave"
+ },
+ {
+  "key": "at home",
+  "kind": "group",
+  "text": "at home"
+ },
+ {
+  "key": "left",
+  "kind": "word",
+  "text": "left"
+ },
+ {
+  "key": "keys",
+  "kind": "word",
+  "text": "keys"
+ },
+ {
+  "key": "at",
+  "kind": "word",
+  "text": "at"
+ },
+ {
+  "key": "home",
+  "kind": "word",
+  "text": "home"
+ },
+ {
+  "key": "take a look at this",
+  "kind": "sentence",
+  "text": "Take a look at this."
+ },
+ {
+  "key": "take a look",
+  "kind": "phrase",
+  "text": "take a look"
+ },
+ {
+  "key": "at this",
+  "kind": "group",
+  "text": "at this"
+ },
+ {
+  "key": "set it aside for later",
+  "kind": "sentence",
+  "text": "Set it aside for later."
+ },
+ {
+  "key": "set it aside",
+  "kind": "phrase",
+  "text": "set it aside"
+ },
+ {
+  "key": "set",
+  "kind": "example",
+  "text": "set"
+ },
+ {
+  "key": "for later",
+  "kind": "group",
+  "text": "for later"
+ },
+ {
+  "key": "aside",
+  "kind": "word",
+  "text": "aside"
+ },
+ {
+  "key": "later",
+  "kind": "word",
+  "text": "later"
+ },
+ {
+  "key": "follow up with her tomorrow",
+  "kind": "sentence",
+  "text": "Follow up with her tomorrow."
+ },
+ {
+  "key": "follow up with",
+  "kind": "phrase",
+  "text": "follow up with"
+ },
+ {
+  "key": "follow",
+  "kind": "example",
+  "text": "follow"
+ },
+ {
+  "key": "her tomorrow",
+  "kind": "group",
+  "text": "her tomorrow"
+ },
+ {
+  "key": "up",
+  "kind": "word",
+  "text": "up"
+ },
+ {
+  "key": "her",
+  "kind": "word",
+  "text": "her"
+ },
+ {
+  "key": "tomorrow",
+  "kind": "word",
+  "text": "tomorrow"
+ },
+ {
+  "key": "work it into your schedule",
+  "kind": "sentence",
+  "text": "Work it into your schedule."
+ },
+ {
+  "key": "work it into",
+  "kind": "phrase",
+  "text": "work it into"
+ },
+ {
+  "key": "work",
+  "kind": "example",
+  "text": "work"
+ },
+ {
+  "key": "your schedule",
+  "kind": "group",
+  "text": "your schedule"
+ },
+ {
+  "key": "your",
+  "kind": "word",
+  "text": "your"
+ },
+ {
+  "key": "schedule",
+  "kind": "word",
+  "text": "schedule"
+ },
+ {
+  "key": "keep an eye on the time",
+  "kind": "sentence",
+  "text": "Keep an eye on the time."
+ },
+ {
+  "key": "keep an eye on",
+  "kind": "phrase",
+  "text": "keep an eye on"
+ },
+ {
+  "key": "the time",
+  "kind": "group",
+  "text": "the time"
+ },
+ {
+  "key": "an",
+  "kind": "word",
+  "text": "an"
+ },
+ {
+  "key": "eye",
+  "kind": "word",
+  "text": "eye"
+ },
+ {
+  "key": "time",
+  "kind": "word",
+  "text": "time"
+ },
+ {
+  "key": "put it on the calendar",
+  "kind": "sentence",
+  "text": "Put it on the calendar."
+ },
+ {
+  "key": "put it on",
+  "kind": "phrase",
+  "text": "put it on"
+ },
+ {
+  "key": "put",
+  "kind": "example",
+  "text": "put"
+ },
+ {
+  "key": "the calendar",
+  "kind": "group",
+  "text": "the calendar"
+ },
+ {
+  "key": "calendar",
+  "kind": "word",
+  "text": "calendar"
+ },
+ {
+  "key": "run it by me first",
+  "kind": "sentence",
+  "text": "Run it by me first."
+ },
+ {
+  "key": "run it by me",
+  "kind": "phrase",
+  "text": "run it by me"
+ },
+ {
+  "key": "run",
+  "kind": "example",
+  "text": "run"
+ },
+ {
+  "key": "first",
+  "kind": "group",
+  "text": "first"
+ },
+ {
+  "key": "make sure you save it",
+  "kind": "sentence",
+  "text": "Make sure you save it."
+ },
+ {
+  "key": "make sure",
+  "kind": "phrase",
+  "text": "make sure"
+ },
+ {
+  "key": "you save it",
+  "kind": "group",
+  "text": "you save it"
+ },
+ {
+  "key": "sure",
+  "kind": "word",
+  "text": "sure"
+ },
+ {
+  "key": "save",
+  "kind": "word",
+  "text": "save"
+ },
+ {
+  "key": "turn it down a little",
+  "kind": "sentence",
+  "text": "Turn it down a little."
+ },
+ {
+  "key": "turn it down",
+  "kind": "phrase",
+  "text": "turn it down"
+ },
+ {
+  "key": "turn",
+  "kind": "example",
+  "text": "turn"
+ },
+ {
+  "key": "a little",
+  "kind": "group",
+  "text": "a little"
+ },
+ {
+  "key": "down",
+  "kind": "word",
+  "text": "down"
+ },
+ {
+  "key": "little",
+  "kind": "word",
+  "text": "little"
+ },
+ {
+  "key": "listen first then check the sentence",
+  "kind": "sentence",
+  "text": "Listen first, then check the sentence."
+ },
+ {
+  "key": "listen first",
+  "kind": "phrase",
+  "text": "listen first"
+ },
+ {
+  "key": "listen",
+  "kind": "example",
+  "text": "listen"
+ },
+ {
+  "key": "then check the sentence",
+  "kind": "group",
+  "text": "then check the sentence"
+ },
+ {
+  "key": "then",
+  "kind": "word",
+  "text": "then"
+ },
+ {
+  "key": "check",
+  "kind": "word",
+  "text": "check"
+ },
+ {
+  "key": "sentence",
+  "kind": "word",
+  "text": "sentence"
+ },
+ {
+  "key": "listen for the small words",
+  "kind": "sentence",
+  "text": "Listen for the small words."
+ },
+ {
+  "key": "small words",
+  "kind": "phrase",
+  "text": "small words"
+ },
+ {
+  "key": "listen for the",
+  "kind": "group",
+  "text": "Listen for the"
+ },
+ {
+  "key": "small",
+  "kind": "word",
+  "text": "small"
+ },
+ {
+  "key": "words",
+  "kind": "word",
+  "text": "words"
+ },
+ {
+  "key": "try it three times before translating",
+  "kind": "sentence",
+  "text": "Try it three times before translating."
+ },
+ {
+  "key": "before translating",
+  "kind": "phrase",
+  "text": "before translating"
+ },
+ {
+  "key": "try",
+  "kind": "example",
+  "text": "try"
+ },
+ {
+  "key": "try it three times",
+  "kind": "group",
+  "text": "Try it three times"
+ },
+ {
+  "key": "three",
+  "kind": "word",
+  "text": "three"
+ },
+ {
+  "key": "times",
+  "kind": "word",
+  "text": "times"
+ },
+ {
+  "key": "before",
+  "kind": "word",
+  "text": "before"
+ },
+ {
+  "key": "translating",
+  "kind": "word",
+  "text": "translating"
+ },
+ {
+  "key": "read it once out loud",
+  "kind": "sentence",
+  "text": "Read it once out loud."
+ },
+ {
+  "key": "out loud",
+  "kind": "phrase",
+  "text": "out loud"
+ },
+ {
+  "key": "read",
+  "kind": "example",
+  "text": "read"
+ },
+ {
+  "key": "read it once",
+  "kind": "group",
+  "text": "Read it once"
+ },
+ {
+  "key": "once",
+  "kind": "word",
+  "text": "once"
+ },
+ {
+  "key": "out",
+  "kind": "word",
+  "text": "out"
+ },
+ {
+  "key": "loud",
+  "kind": "word",
+  "text": "loud"
+ },
+ {
+  "key": "slow down the hard part",
+  "kind": "sentence",
+  "text": "Slow down the hard part."
+ },
+ {
+  "key": "hard part",
+  "kind": "phrase",
+  "text": "hard part"
+ },
+ {
+  "key": "slow",
+  "kind": "example",
+  "text": "slow"
+ },
+ {
+  "key": "slow down the",
+  "kind": "group",
+  "text": "Slow down the"
+ },
+ {
+  "key": "hard",
+  "kind": "word",
+  "text": "hard"
+ },
+ {
+  "key": "part",
+  "kind": "word",
+  "text": "part"
+ },
+ {
+  "key": "catch the main verb",
+  "kind": "sentence",
+  "text": "Catch the main verb."
+ },
+ {
+  "key": "main verb",
+  "kind": "phrase",
+  "text": "main verb"
+ },
+ {
+  "key": "catch",
+  "kind": "example",
+  "text": "catch"
+ },
+ {
+  "key": "catch the",
+  "kind": "group",
+  "text": "Catch the"
+ },
+ {
+  "key": "main",
+  "kind": "word",
+  "text": "main"
+ },
+ {
+  "key": "verb",
+  "kind": "word",
+  "text": "verb"
+ },
+ {
+  "key": "give your brain time to catch the rhythm",
+  "kind": "sentence",
+  "text": "Give your brain time to catch the rhythm."
+ },
+ {
+  "key": "give your brain time",
+  "kind": "phrase",
+  "text": "give your brain time"
+ },
+ {
+  "key": "to catch the rhythm",
+  "kind": "group",
+  "text": "to catch the rhythm"
+ },
+ {
+  "key": "brain",
+  "kind": "word",
+  "text": "brain"
+ },
+ {
+  "key": "rhythm",
+  "kind": "word",
+  "text": "rhythm"
+ },
+ {
+  "key": "mark the words that connect",
+  "kind": "sentence",
+  "text": "Mark the words that connect."
+ },
+ {
+  "key": "words that connect",
+  "kind": "phrase",
+  "text": "words that connect"
+ },
+ {
+  "key": "mark",
+  "kind": "example",
+  "text": "mark"
+ },
+ {
+  "key": "mark the",
+  "kind": "group",
+  "text": "Mark the"
+ },
+ {
+  "key": "connect",
+  "kind": "word",
+  "text": "connect"
+ },
+ {
+  "key": "repeat the last three words",
+  "kind": "sentence",
+  "text": "Repeat the last three words."
+ },
+ {
+  "key": "last three words",
+  "kind": "phrase",
+  "text": "last three words"
+ },
+ {
+  "key": "repeat the",
+  "kind": "group",
+  "text": "Repeat the"
+ },
+ {
+  "key": "last",
+  "kind": "word",
+  "text": "last"
+ },
+ {
+  "key": "i'll check and get back to you",
+  "kind": "sentence",
+  "text": "I'll check and get back to you."
+ },
+ {
+  "key": "get back to you",
+  "kind": "phrase",
+  "text": "get back to you"
+ },
+ {
+  "key": "i'll check and",
+  "kind": "group",
+  "text": "I'll check and"
+ },
+ {
+  "key": "and",
+  "kind": "word",
+  "text": "and"
+ },
+ {
+  "key": "back",
+  "kind": "word",
+  "text": "back"
+ },
+ {
+  "key": "that works for me",
+  "kind": "sentence",
+  "text": "That works for me."
+ },
+ {
+  "key": "works for me",
+  "kind": "phrase",
+  "text": "works for me"
+ },
+ {
+  "key": "works",
+  "kind": "word",
+  "text": "works"
+ },
+ {
+  "key": "do you want to grab coffee",
+  "kind": "sentence",
+  "text": "Do you want to grab coffee?"
+ },
+ {
+  "key": "grab coffee",
+  "kind": "phrase",
+  "text": "grab coffee"
+ },
+ {
+  "key": "want",
+  "kind": "example",
+  "text": "want"
+ },
+ {
+  "key": "do you want to",
+  "kind": "group",
+  "text": "Do you want to"
+ },
+ {
+  "key": "grab",
+  "kind": "word",
+  "text": "grab"
+ },
+ {
+  "key": "coffee",
+  "kind": "word",
+  "text": "coffee"
  },
  {
   "key": "i'm trying to cut back on sugar",
@@ -7155,29 +2090,59 @@
   "text": "Can we talk"
  },
  {
-  "key": "i left my keys at home",
-  "kind": "sentence",
-  "text": "I left my keys at home."
- },
- {
-  "key": "left my keys",
-  "kind": "phrase",
-  "text": "left my keys"
- },
- {
-  "key": "leave",
-  "kind": "example",
-  "text": "leave"
- },
- {
-  "key": "at home",
-  "kind": "group",
-  "text": "at home"
- },
- {
-  "key": "keys",
+  "key": "can",
   "kind": "word",
-  "text": "keys"
+  "text": "can"
+ },
+ {
+  "key": "after",
+  "kind": "word",
+  "text": "after"
+ },
+ {
+  "key": "lunch",
+  "kind": "word",
+  "text": "lunch"
+ },
+ {
+  "key": "let me know when you're free",
+  "kind": "sentence",
+  "text": "Let me know when you're free."
+ },
+ {
+  "key": "let me know",
+  "kind": "phrase",
+  "text": "let me know"
+ },
+ {
+  "key": "let",
+  "kind": "example",
+  "text": "let"
+ },
+ {
+  "key": "when you're free",
+  "kind": "group",
+  "text": "when you're free"
+ },
+ {
+  "key": "know",
+  "kind": "word",
+  "text": "know"
+ },
+ {
+  "key": "when",
+  "kind": "word",
+  "text": "when"
+ },
+ {
+  "key": "you're",
+  "kind": "word",
+  "text": "you're"
+ },
+ {
+  "key": "free",
+  "kind": "word",
+  "text": "free"
  },
  {
   "key": "i need to run a quick errand",
@@ -7235,19 +2200,9 @@
   "text": "well"
  },
  {
-  "key": "let's keep it simple today",
-  "kind": "sentence",
-  "text": "Let's keep it simple today."
- },
- {
-  "key": "keep it simple",
-  "kind": "phrase",
-  "text": "keep it simple"
- },
- {
-  "key": "simple",
+  "key": "night",
   "kind": "word",
-  "text": "simple"
+  "text": "night"
  },
  {
   "key": "i'm heading out in ten minutes",
@@ -7273,6 +2228,11 @@
   "key": "heading",
   "kind": "word",
   "text": "heading"
+ },
+ {
+  "key": "in",
+  "kind": "word",
+  "text": "in"
  },
  {
   "key": "ten",
@@ -7330,6 +2290,26 @@
   "text": "sense"
  },
  {
+  "key": "i'm stuck in traffic",
+  "kind": "sentence",
+  "text": "I'm stuck in traffic."
+ },
+ {
+  "key": "stuck in traffic",
+  "kind": "phrase",
+  "text": "stuck in traffic"
+ },
+ {
+  "key": "stuck",
+  "kind": "word",
+  "text": "stuck"
+ },
+ {
+  "key": "traffic",
+  "kind": "word",
+  "text": "traffic"
+ },
+ {
   "key": "let's do it another time",
   "kind": "sentence",
   "text": "Let's do it another time."
@@ -7345,19 +2325,29 @@
   "text": "Let's do it"
  },
  {
-  "key": "i'll take care of it",
+  "key": "can you send me the address",
   "kind": "sentence",
-  "text": "I'll take care of it."
+  "text": "Can you send me the address?"
  },
  {
-  "key": "take care of it",
+  "key": "send me the address",
   "kind": "phrase",
-  "text": "take care of it"
+  "text": "send me the address"
  },
  {
-  "key": "care",
+  "key": "send",
+  "kind": "example",
+  "text": "send"
+ },
+ {
+  "key": "can you",
+  "kind": "group",
+  "text": "Can you"
+ },
+ {
+  "key": "address",
   "kind": "word",
-  "text": "care"
+  "text": "address"
  },
  {
   "key": "can i call you later",
@@ -7370,39 +2360,14 @@
   "text": "call you later"
  },
  {
+  "key": "call",
+  "kind": "example",
+  "text": "call"
+ },
+ {
   "key": "can i",
   "kind": "group",
   "text": "Can I"
- },
- {
-  "key": "later",
-  "kind": "word",
-  "text": "later"
- },
- {
-  "key": "let's meet by the entrance",
-  "kind": "sentence",
-  "text": "Let's meet by the entrance."
- },
- {
-  "key": "by the entrance",
-  "kind": "phrase",
-  "text": "by the entrance"
- },
- {
-  "key": "meet",
-  "kind": "example",
-  "text": "meet"
- },
- {
-  "key": "let's meet",
-  "kind": "group",
-  "text": "Let's meet"
- },
- {
-  "key": "entrance",
-  "kind": "word",
-  "text": "entrance"
  },
  {
   "key": "sorry to interrupt",
@@ -7440,39 +2405,14 @@
   "text": "great"
  },
  {
-  "key": "no problem",
-  "kind": "sentence",
-  "text": "No problem."
- },
- {
   "key": "see you later",
   "kind": "sentence",
   "text": "See you later."
  },
  {
-  "key": "you've got to be kidding me",
-  "kind": "sentence",
-  "text": "You've got to be kidding me."
- },
- {
-  "key": "got to be kidding me",
-  "kind": "phrase",
-  "text": "got to be kidding me"
- },
- {
-  "key": "you've",
-  "kind": "group",
-  "text": "You've"
- },
- {
-  "key": "got",
-  "kind": "word",
-  "text": "got"
- },
- {
-  "key": "kidding",
-  "kind": "word",
-  "text": "kidding"
+  "key": "see",
+  "kind": "example",
+  "text": "see"
  },
  {
   "key": "i'm sorry i didn't catch that",
@@ -7488,26 +2428,6 @@
   "key": "i'm sorry",
   "kind": "group",
   "text": "I'm sorry"
- },
- {
-  "key": "could you repeat that please",
-  "kind": "sentence",
-  "text": "Could you repeat that, please?"
- },
- {
-  "key": "repeat that please",
-  "kind": "phrase",
-  "text": "repeat that please"
- },
- {
-  "key": "ask",
-  "kind": "example",
-  "text": "ask"
- },
- {
-  "key": "please",
-  "kind": "word",
-  "text": "please"
  },
  {
   "key": "that's the way it goes",
@@ -7543,6 +2463,11 @@
   "key": "i'm afraid i have to",
   "kind": "phrase",
   "text": "I'm afraid I have to"
+ },
+ {
+  "key": "have",
+  "kind": "example",
+  "text": "have"
  },
  {
   "key": "disagree",
@@ -7585,6 +2510,11 @@
   "text": "don't believe it"
  },
  {
+  "key": "believe",
+  "kind": "example",
+  "text": "believe"
+ },
+ {
   "key": "for a second",
   "kind": "group",
   "text": "for a second"
@@ -7615,6 +2545,11 @@
   "text": "those"
  },
  {
+  "key": "things",
+  "kind": "word",
+  "text": "things"
+ },
+ {
   "key": "get back to me when you can",
   "kind": "sentence",
   "text": "Get back to me when you can."
@@ -7630,94 +2565,99 @@
   "text": "when you can"
  },
  {
-  "key": "take a look at this",
+  "key": "have you heard about it",
   "kind": "sentence",
-  "text": "Take a look at this."
+  "text": "Have you heard about it?"
  },
  {
-  "key": "take a look",
+  "key": "heard about it",
   "kind": "phrase",
-  "text": "take a look"
+  "text": "heard about it"
  },
  {
-  "key": "at this",
+  "key": "have you",
   "kind": "group",
-  "text": "at this"
+  "text": "Have you"
  },
  {
-  "key": "put it on the calendar",
-  "kind": "sentence",
-  "text": "Put it on the calendar."
- },
- {
-  "key": "put it on",
-  "kind": "phrase",
-  "text": "put it on"
- },
- {
-  "key": "put",
-  "kind": "example",
-  "text": "put"
- },
- {
-  "key": "the calendar",
-  "kind": "group",
-  "text": "the calendar"
- },
- {
-  "key": "calendar",
+  "key": "heard",
   "kind": "word",
-  "text": "calendar"
+  "text": "heard"
  },
  {
-  "key": "set it aside for later",
-  "kind": "sentence",
-  "text": "Set it aside for later."
- },
- {
-  "key": "set it aside",
-  "kind": "phrase",
-  "text": "set it aside"
- },
- {
-  "key": "for later",
-  "kind": "group",
-  "text": "for later"
- },
- {
-  "key": "aside",
+  "key": "about",
   "kind": "word",
-  "text": "aside"
+  "text": "about"
  },
  {
-  "key": "run it by me first",
+  "key": "give me a heads-up next time",
   "kind": "sentence",
-  "text": "Run it by me first."
+  "text": "Give me a heads-up next time."
  },
  {
-  "key": "run it by me",
+  "key": "give me a heads-up",
   "kind": "phrase",
-  "text": "run it by me"
+  "text": "give me a heads-up"
  },
  {
-  "key": "turn it down a little",
-  "kind": "sentence",
-  "text": "Turn it down a little."
- },
- {
-  "key": "turn it down",
-  "kind": "phrase",
-  "text": "turn it down"
- },
- {
-  "key": "turn",
-  "kind": "example",
-  "text": "turn"
- },
- {
-  "key": "a little",
+  "key": "next time",
   "kind": "group",
-  "text": "a little"
+  "text": "next time"
+ },
+ {
+  "key": "heads-up",
+  "kind": "word",
+  "text": "heads-up"
+ },
+ {
+  "key": "next",
+  "kind": "word",
+  "text": "next"
+ },
+ {
+  "key": "bring it up in the meeting",
+  "kind": "sentence",
+  "text": "Bring it up in the meeting."
+ },
+ {
+  "key": "bring it up",
+  "kind": "phrase",
+  "text": "bring it up"
+ },
+ {
+  "key": "bring",
+  "kind": "example",
+  "text": "bring"
+ },
+ {
+  "key": "in the meeting",
+  "kind": "group",
+  "text": "in the meeting"
+ },
+ {
+  "key": "meeting",
+  "kind": "word",
+  "text": "meeting"
+ },
+ {
+  "key": "pick it up on your way home",
+  "kind": "sentence",
+  "text": "Pick it up on your way home."
+ },
+ {
+  "key": "pick it up",
+  "kind": "phrase",
+  "text": "pick it up"
+ },
+ {
+  "key": "pick",
+  "kind": "example",
+  "text": "pick"
+ },
+ {
+  "key": "on your way home",
+  "kind": "group",
+  "text": "on your way home"
  },
  {
   "key": "figure it out together",
@@ -7745,6 +2685,11 @@
   "text": "Hold on a second."
  },
  {
+  "key": "hold",
+  "kind": "example",
+  "text": "hold"
+ },
+ {
   "key": "come up with another idea",
   "kind": "sentence",
   "text": "Come up with another idea."
@@ -7755,9 +2700,19 @@
   "text": "come up with"
  },
  {
+  "key": "come",
+  "kind": "example",
+  "text": "come"
+ },
+ {
   "key": "another idea",
   "kind": "group",
   "text": "another idea"
+ },
+ {
+  "key": "idea",
+  "kind": "word",
+  "text": "idea"
  },
  {
   "key": "look it over tonight",
@@ -7773,6 +2728,11 @@
   "key": "tonight",
   "kind": "group",
   "text": "tonight"
+ },
+ {
+  "key": "over",
+  "kind": "word",
+  "text": "over"
  },
  {
   "key": "pass it along to the team",
@@ -7800,34 +2760,59 @@
   "text": "along"
  },
  {
-  "key": "follow up with her tomorrow",
+  "key": "team",
+  "kind": "word",
+  "text": "team"
+ },
+ {
+  "key": "write it down before you forget",
   "kind": "sentence",
-  "text": "Follow up with her tomorrow."
+  "text": "Write it down before you forget."
  },
  {
-  "key": "follow up with",
+  "key": "write it down",
   "kind": "phrase",
-  "text": "follow up with"
+  "text": "write it down"
  },
  {
-  "key": "follow",
+  "key": "write",
   "kind": "example",
-  "text": "follow"
+  "text": "write"
  },
  {
-  "key": "her tomorrow",
+  "key": "before you forget",
   "kind": "group",
-  "text": "her tomorrow"
+  "text": "before you forget"
  },
  {
-  "key": "her",
-  "kind": "word",
-  "text": "her"
+  "key": "call it off if it rains",
+  "kind": "sentence",
+  "text": "Call it off if it rains."
  },
  {
-  "key": "tomorrow",
+  "key": "call it off",
+  "kind": "phrase",
+  "text": "call it off"
+ },
+ {
+  "key": "if it rains",
+  "kind": "group",
+  "text": "if it rains"
+ },
+ {
+  "key": "off",
   "kind": "word",
-  "text": "tomorrow"
+  "text": "off"
+ },
+ {
+  "key": "if",
+  "kind": "word",
+  "text": "if"
+ },
+ {
+  "key": "rains",
+  "kind": "word",
+  "text": "rains"
  },
  {
   "key": "point it out if you notice it",
@@ -7875,6 +2860,11 @@
   "text": "when you're nearby"
  },
  {
+  "key": "nearby",
+  "kind": "word",
+  "text": "nearby"
+ },
+ {
   "key": "clear it up before friday",
   "kind": "sentence",
   "text": "Clear it up before Friday."
@@ -7883,6 +2873,11 @@
   "key": "clear it up",
   "kind": "phrase",
   "text": "clear it up"
+ },
+ {
+  "key": "clear",
+  "kind": "example",
+  "text": "clear"
  },
  {
   "key": "before friday",
@@ -7953,6 +2948,11 @@
   "key": "with him",
   "kind": "group",
   "text": "with him"
+ },
+ {
+  "key": "had",
+  "kind": "word",
+  "text": "had"
  },
  {
   "key": "chat",
@@ -8045,6 +3045,11 @@
   "text": "more natural"
  },
  {
+  "key": "more",
+  "kind": "word",
+  "text": "more"
+ },
+ {
   "key": "she has seen a lot so she handles pressure well",
   "kind": "sentence",
   "text": "She has seen a lot, so she handles pressure well."
@@ -8060,9 +3065,19 @@
   "text": "so she handles pressure well"
  },
  {
+  "key": "has",
+  "kind": "word",
+  "text": "has"
+ },
+ {
   "key": "seen",
   "kind": "word",
   "text": "seen"
+ },
+ {
+  "key": "so",
+  "kind": "word",
+  "text": "so"
  },
  {
   "key": "handles",
@@ -8155,6 +3170,51 @@
   "text": "explanation"
  },
  {
+  "key": "easier",
+  "kind": "word",
+  "text": "easier"
+ },
+ {
+  "key": "listen without reading first",
+  "kind": "sentence",
+  "text": "Listen without reading first."
+ },
+ {
+  "key": "without reading first",
+  "kind": "phrase",
+  "text": "without reading first"
+ },
+ {
+  "key": "without",
+  "kind": "word",
+  "text": "without"
+ },
+ {
+  "key": "reading",
+  "kind": "word",
+  "text": "reading"
+ },
+ {
+  "key": "pause after each sentence",
+  "kind": "sentence",
+  "text": "Pause after each sentence."
+ },
+ {
+  "key": "after each sentence",
+  "kind": "phrase",
+  "text": "after each sentence"
+ },
+ {
+  "key": "pause",
+  "kind": "example",
+  "text": "pause"
+ },
+ {
+  "key": "each",
+  "kind": "word",
+  "text": "each"
+ },
+ {
   "key": "say it at half speed",
   "kind": "sentence",
   "text": "Say it at half speed."
@@ -8173,6 +3233,41 @@
   "key": "half",
   "kind": "word",
   "text": "half"
+ },
+ {
+  "key": "speed",
+  "kind": "word",
+  "text": "speed"
+ },
+ {
+  "key": "copy the speaker's stress",
+  "kind": "sentence",
+  "text": "Copy the speaker's stress."
+ },
+ {
+  "key": "speaker's stress",
+  "kind": "phrase",
+  "text": "speaker's stress"
+ },
+ {
+  "key": "copy",
+  "kind": "example",
+  "text": "copy"
+ },
+ {
+  "key": "copy the",
+  "kind": "group",
+  "text": "Copy the"
+ },
+ {
+  "key": "speaker's",
+  "kind": "word",
+  "text": "speaker's"
+ },
+ {
+  "key": "stress",
+  "kind": "word",
+  "text": "stress"
  },
  {
   "key": "skip the translation first",
@@ -8215,36 +3310,6 @@
   "text": "ending"
  },
  {
-  "key": "read it once out loud",
-  "kind": "sentence",
-  "text": "Read it once out loud."
- },
- {
-  "key": "out loud",
-  "kind": "phrase",
-  "text": "out loud"
- },
- {
-  "key": "read",
-  "kind": "example",
-  "text": "read"
- },
- {
-  "key": "read it once",
-  "kind": "group",
-  "text": "Read it once"
- },
- {
-  "key": "once",
-  "kind": "word",
-  "text": "once"
- },
- {
-  "key": "loud",
-  "kind": "word",
-  "text": "loud"
- },
- {
   "key": "shadow the sentence twice",
   "kind": "sentence",
   "text": "Shadow the sentence twice."
@@ -8263,6 +3328,11 @@
   "key": "shadow the",
   "kind": "group",
   "text": "Shadow the"
+ },
+ {
+  "key": "twice",
+  "kind": "word",
+  "text": "twice"
  },
  {
   "key": "keep your eyes off the text",
@@ -8315,6 +3385,11 @@
   "text": "pause and rhythm"
  },
  {
+  "key": "match",
+  "kind": "example",
+  "text": "match"
+ },
+ {
   "key": "match the",
   "kind": "group",
   "text": "Match the"
@@ -8365,29 +3440,9 @@
   "text": "again"
  },
  {
-  "key": "slow down the hard part",
-  "kind": "sentence",
-  "text": "Slow down the hard part."
- },
- {
-  "key": "hard part",
-  "kind": "phrase",
-  "text": "hard part"
- },
- {
-  "key": "slow",
-  "kind": "example",
-  "text": "slow"
- },
- {
-  "key": "slow down the",
-  "kind": "group",
-  "text": "Slow down the"
- },
- {
-  "key": "part",
+  "key": "stopping",
   "kind": "word",
-  "text": "part"
+  "text": "stopping"
  },
  {
   "key": "speed up only after it feels easy",
@@ -8403,6 +3458,16 @@
   "key": "speed up only",
   "kind": "group",
   "text": "Speed up only"
+ },
+ {
+  "key": "only",
+  "kind": "word",
+  "text": "only"
+ },
+ {
+  "key": "feels",
+  "kind": "word",
+  "text": "feels"
  },
  {
   "key": "easy",
@@ -8435,6 +3500,11 @@
   "text": "stressed"
  },
  {
+  "key": "word",
+  "kind": "word",
+  "text": "word"
+ },
+ {
   "key": "record one clean version",
   "kind": "sentence",
   "text": "Record one clean version."
@@ -8443,6 +3513,11 @@
   "key": "clean version",
   "kind": "phrase",
   "text": "clean version"
+ },
+ {
+  "key": "record",
+  "kind": "example",
+  "text": "record"
  },
  {
   "key": "record one",
@@ -8458,21 +3533,6 @@
   "key": "version",
   "kind": "word",
   "text": "version"
- },
- {
-  "key": "listen for the small words",
-  "kind": "sentence",
-  "text": "Listen for the small words."
- },
- {
-  "key": "small words",
-  "kind": "phrase",
-  "text": "small words"
- },
- {
-  "key": "listen for the",
-  "kind": "group",
-  "text": "Listen for the"
  },
  {
   "key": "blend the words together",
@@ -8525,21 +3585,6 @@
   "text": "melody"
  },
  {
-  "key": "listen first then check the sentence",
-  "kind": "sentence",
-  "text": "Listen first, then check the sentence."
- },
- {
-  "key": "listen first",
-  "kind": "phrase",
-  "text": "listen first"
- },
- {
-  "key": "then check the sentence",
-  "kind": "group",
-  "text": "then check the sentence"
- },
- {
   "key": "read from the front to the end",
   "kind": "sentence",
   "text": "Read from the front to the end."
@@ -8555,29 +3600,9 @@
   "text": "front"
  },
  {
-  "key": "try it three times before translating",
-  "kind": "sentence",
-  "text": "Try it three times before translating."
- },
- {
-  "key": "before translating",
-  "kind": "phrase",
-  "text": "before translating"
- },
- {
-  "key": "try it three times",
-  "kind": "group",
-  "text": "Try it three times"
- },
- {
-  "key": "times",
+  "key": "end",
   "kind": "word",
-  "text": "times"
- },
- {
-  "key": "translating",
-  "kind": "word",
-  "text": "translating"
+  "text": "end"
  },
  {
   "key": "don't translate every sentence in your head",
@@ -8600,24 +3625,9 @@
   "text": "translate"
  },
  {
-  "key": "give your brain time to catch the rhythm",
-  "kind": "sentence",
-  "text": "Give your brain time to catch the rhythm."
- },
- {
-  "key": "give your brain time",
-  "kind": "phrase",
-  "text": "give your brain time"
- },
- {
-  "key": "to catch the rhythm",
-  "kind": "group",
-  "text": "to catch the rhythm"
- },
- {
-  "key": "brain",
+  "key": "every",
   "kind": "word",
-  "text": "brain"
+  "text": "every"
  },
  {
   "key": "if it feels too hard choose an easier clip",
@@ -8628,6 +3638,11 @@
   "key": "feels too hard",
   "kind": "phrase",
   "text": "feels too hard"
+ },
+ {
+  "key": "feel",
+  "kind": "example",
+  "text": "feel"
  },
  {
   "key": "if it",
@@ -8695,6 +3710,21 @@
   "text": "to understand the sentence"
  },
  {
+  "key": "goal",
+  "kind": "word",
+  "text": "goal"
+ },
+ {
+  "key": "understand",
+  "kind": "word",
+  "text": "understand"
+ },
+ {
+  "key": "comes",
+  "kind": "word",
+  "text": "comes"
+ },
+ {
   "key": "short clips are better than long videos for focused practice",
   "kind": "sentence",
   "text": "Short clips are better than long videos for focused practice."
@@ -8715,9 +3745,19 @@
   "text": "for focused practice"
  },
  {
+  "key": "short",
+  "kind": "word",
+  "text": "short"
+ },
+ {
   "key": "clips",
   "kind": "word",
   "text": "clips"
+ },
+ {
+  "key": "long",
+  "kind": "word",
+  "text": "long"
  },
  {
   "key": "videos",

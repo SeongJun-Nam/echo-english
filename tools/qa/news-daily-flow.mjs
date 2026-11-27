@@ -44,7 +44,7 @@ for (const [width, touch] of [[1280, false], [390, true]]) {
     return true;
   })()`);
   const list = await b.ev("({ cards: document.querySelectorAll('#sheetArticleList .news-card').length, imgs: [...document.querySelectorAll('#sheetArticleList img.news-thumb')].filter((img) => img.complete && img.naturalWidth > 0).length, summaries: [...document.querySelectorAll('#sheetArticleList .news-summary:not(.pending)')].length, bundled: document.querySelectorAll('#sheetArticleList .lesson-opt:not(.news-card)').length, status: document.querySelector('#catalogStatus').textContent })");
-  r.check(`${tag}: lesson sheet shows ${list.cards} new-article cards (${list.imgs} thumbnails loaded, ${list.summaries} Korean summaries) above ${list.bundled} built-in lessons`, list.cards === articles.length && list.imgs === articles.length && list.summaries === articles.length && list.bundled >= 7);
+  r.check(`${tag}: lesson sheet shows ${list.cards} new-article cards (${list.imgs} thumbnails loaded, ${list.summaries} Korean summaries) and ${list.bundled} built-in lessons (the bundled article hides when the daily list exists)`, list.cards === articles.length && list.imgs === articles.length && list.summaries === articles.length && list.bundled === 0);
   r.check(`${tag}: status explains new articles (${list.status.slice(0, 40)}…)`, /새 기사 \d+개/.test(list.status));
   const overlap = await b.ev("(() => { const cards = [...document.querySelectorAll('#sheetArticleList .news-card')].slice(0, 4); return cards.some((c, i) => i && c.getBoundingClientRect().top < cards[i - 1].getBoundingClientRect().bottom - 1) || cards.some((c) => c.scrollHeight > c.clientHeight + 1); })()");
   r.check(`${tag}: cards do not overlap or clip`, overlap === false);
