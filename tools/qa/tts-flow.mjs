@@ -7,6 +7,7 @@ const r = reporter("tts-flow");
 const STUB = `(() => {
   window.__played = [];
   HTMLMediaElement.prototype.play = function () {
+    if (this.dataset.wake) { window.__wakes = (window.__wakes || 0) + 1; setTimeout(() => this.dispatchEvent(new Event("ended")), 5); return Promise.resolve(); }
     const src = this.src; const rate = this.playbackRate;
     window.__played.push({ kind: "file", src: src.slice(src.indexOf("/audio/")), rate });
     setTimeout(() => this.dispatchEvent(new Event("ended")), 20);
@@ -37,6 +38,33 @@ for (const [width, touch] of [[1280, false], [390, true]]) {
   const sentence = await b.ev("lessons()[learningSession.idx].sentence");
   const inManifest = await b.ev(`hasPrerenderedAudio(${JSON.stringify(sentence)})`);
   r.check(`${tag}: lesson sentence plays ${inManifest ? "pre-rendered file" : "browser voice (not built-in)"} (${JSON.stringify(played[0])})`, played.length >= 1 && (inManifest ? played[0].kind === "file" && played[0].src.includes("/audio/tts/af_heart/") : played[0].kind === "browser"));
+
+  // 블루투스·카플레이 앞부분 잘림: 쉬었다가 누르면 무음으로 먼저 깨우고, 연달아 누르면 바로 재생한다
+  await sleep(400);
+  const wake = await b.ev(`(async () => {
+    const url = prerenderedAudioUrl(${JSON.stringify(sentence)});
+    const wakes = () => window.__wakes || 0;
+    window.__wakes = 0; audioLastEnded = 0;
+    await playPrerendered(url, null, 1, "x");
+    const afterIdle = wakes();
+    await playPrerendered(url, null, 1, "x");
+    const rapid = wakes();
+    // 재생 중에 다른 재생을 누른 경우(이전 재생이 아직 끝나지 않음)도 바로 재생
+    audioLastEnded = 0; audioBusy = true;
+    const busyWake = audioOutputAsleep();
+    audioBusy = false;
+    // 무음을 트는 동안 멈추면 음성은 나오지 않는다
+    window.__wakes = 0; audioLastEnded = 0;
+    const keep = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () { if (this.dataset.wake) { window.__wakes++; return Promise.resolve(); } window.__played.push({ kind: "file", src: "late" }); return Promise.resolve(); };
+    window.__played.length = 0;
+    const p = playPrerendered(url, null, 1, "x");
+    stopSpeech(); await p.catch(() => {});
+    await new Promise((r) => setTimeout(r, 1700));
+    HTMLMediaElement.prototype.play = keep;
+    return { afterIdle, rapid, busyWake, stopped: window.__played.length === 0 && window.__wakes === 1 };
+  })()`);
+  r.check(`${tag}: after a pause the speaker is woken with silence first; rapid replays do not wait (${JSON.stringify(wake)})`, wake.afterIdle === 1 && wake.rapid === 1 && wake.busyWake === false && wake.stopped);
 
   // 내장 문장 직접 확인: 모든 일상 회화 Level 1 문장과 덩어리
   const coverage = await b.ev(`(() => { const rows = LOCAL_DAILY_PACK_SEEDS.routine.levels[1]; const miss = []; rows.forEach((row) => { [row[0], row[2]].forEach((t) => { if (!hasPrerenderedAudio(t)) miss.push(t); }); }); return { total: rows.length * 2, miss }; })()`);

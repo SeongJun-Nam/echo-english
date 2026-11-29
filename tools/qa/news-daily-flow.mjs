@@ -6,7 +6,7 @@ const r = reporter("news-daily-flow");
 const URL = process.env.ECHO_URL || "http://127.0.0.1:8790/";
 const STUB = `(() => {
   window.__played = [];
-  HTMLMediaElement.prototype.play = function () { window.__played.push({ kind: "file", text: this.dataset.text || "" }); setTimeout(() => this.dispatchEvent(new Event("ended")), 10); return Promise.resolve(); };
+  HTMLMediaElement.prototype.play = function () { if (this.dataset.wake) { setTimeout(() => this.dispatchEvent(new Event("ended")), 5); return Promise.resolve(); } window.__played.push({ kind: "file", text: this.dataset.text || "" }); setTimeout(() => this.dispatchEvent(new Event("ended")), 10); return Promise.resolve(); };
   speechSynthesis.speak = (u) => { window.__played.push({ kind: "browser", text: u.text }); setTimeout(() => u.onend && u.onend(), 10); };
   return true;
 })()`;
@@ -20,6 +20,7 @@ const newest = articles[0];
 const article = newest && await get(`content/news/articles/${newest.slug}.json`);
 r.check(`article file for "${newest?.title}" has Levels ${Object.keys(article?.levels || {}).join("·")}`, Boolean(article?.levels?.[1]?.items?.length));
 const imageRes = newest && await fetch(new globalThis.URL(`content/news/${newest.image}`, URL));
+await imageRes?.arrayBuffer().catch(() => null); // 응답을 끝까지 읽어 둔다(읽지 않은 채 연결이 닫히면 Node가 멈춘다)
 r.check(`thumbnail is served from this site (${imageRes?.status} ${imageRes?.headers.get("content-type")})`, imageRes?.ok && /image\//.test(imageRes.headers.get("content-type") || ""));
 
 for (const [width, touch] of [[1280, false], [390, true]]) {

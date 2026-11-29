@@ -67,6 +67,16 @@ function speechGainDb(samples, sampleRate) {
   const level = 10 * Math.log10(voiced.reduce((a, b) => a + b, 0) / voiced.length);
   return Math.max(-12, Math.min(12, TARGET_DB - level));
 }
+// 대문자 약어는 음성으로 만들 때 글자 단위로 푼다(COP31 → C-O-P 31). 발음 변환기가 문맥에 따라
+// 같은 약어를 "씨오피"로도, 단어 "캅"으로도 읽어서 한 화면 안에서 소리가 달라졌다(2026-11-30).
+// 단어처럼 읽는 약어와 5글자 이상 이름(NATUNAKIDS 등)은 그대로 둔다. app.js의 spokenText와 같은 규칙이다.
+const SPOKEN_AS_WORD = new Set(["NATO", "NASA", "NICU", "UNESCO", "UNICEF", "OPEC", "FIFA", "UEFA", "COVID", "AIDS", "ASEAN", "LEGO", "SARS", "MERS", "IKEA", "NASDAQ", "SWAT", "GIF", "JPEG", "ESPN"]);
+function spokenText(text) {
+  return String(text || "").replace(/\b([A-Z]{2,4})(s?)(\d*)\b/g, (match, caps, plural, number) => (SPOKEN_AS_WORD.has(caps) ? match : caps.split("").join("-") + (plural ? "'s" : "") + (number ? ` ${number}` : "")));
+}
+// 글자 단위로 푼 텍스트로 만든 파일은 형식 뒤에 표시를 붙인다. 규칙을 바꾸면 SPELL을 올려 해당 파일만 다시 만든다.
+const SPELL = "spell1";
+const formatFor = (text) => (spokenText(text) === text ? FORMAT : `${FORMAT}+${SPELL}`);
 const TRIM = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse";
 const formatsFile = path.join(outDir, "_formats.json");
 let formats = {};
@@ -81,8 +91,9 @@ for (const [index, item] of texts.entries()) {
   const hash = hashOf(item.key);
   manifest[item.key] = hash;
   const file = path.join(outDir, `${hash}.mp3`);
-  if (fs.existsSync(file) && formats[hash] === FORMAT) { skipped += 1; continue; }
-  const audio = await tts.generate(item.text, { voice: TTS_VOICE });
+  const wanted = formatFor(item.text);
+  if (fs.existsSync(file) && formats[hash] === wanted) { skipped += 1; continue; }
+  const audio = await tts.generate(spokenText(item.text), { voice: TTS_VOICE });
   const wav = Buffer.from(audio.toWav());
   // 임시 이름으로 만든 뒤 바꿔서, 중간에 멈춰도 반쯤 쓴 파일이 "이미 있음"으로 남지 않게 한다.
   const partial = `${file}.part.mp3`;
@@ -91,7 +102,7 @@ for (const [index, item] of texts.entries()) {
   const result = spawnSync(ffmpeg, ["-loglevel", "error", "-y", "-f", "wav", "-i", "pipe:0", "-ac", "1", "-af", filter, "-b:a", "48k", partial], { input: wav });
   if (result.status !== 0) throw new Error(`ffmpeg 실패 (${item.text}): ${result.stderr}`);
   fs.renameSync(partial, file);
-  formats[hash] = FORMAT;
+  formats[hash] = wanted;
   made += 1;
   if (made % 100 === 0) {
     fs.writeFileSync(formatsFile, JSON.stringify(formats));

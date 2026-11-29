@@ -92,7 +92,7 @@ for (const [width, touch] of [[1280, false], [390, true]]) {
 
   // 소리: 단계를 옮기면 재생이 멈춘다
   await b.click("#homeStart"); await sleep(300);
-  await b.ev("(async () => { await loadTtsManifest(); HTMLMediaElement.prototype.play = function () { this.__on = true; return Promise.resolve(); }; const p = HTMLMediaElement.prototype.pause; HTMLMediaElement.prototype.pause = function () { this.__on = false; return p.call(this); }; return true; })()");
+  await b.ev("(async () => { await loadTtsManifest(); HTMLMediaElement.prototype.play = function () { if (this.dataset.wake) { setTimeout(() => this.dispatchEvent(new Event(\"ended\")), 5); return Promise.resolve(); } this.__on = true; return Promise.resolve(); }; const p = HTMLMediaElement.prototype.pause; HTMLMediaElement.prototype.pause = function () { this.__on = false; return p.call(this); }; return true; })()");
   await b.click("#sessionPlay"); await sleep(300);
   const on = await b.ev("ttsAudio?.__on === true");
   await b.click("#sessionNext"); await sleep(150);
