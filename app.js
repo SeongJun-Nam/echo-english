@@ -2973,7 +2973,16 @@ function mergeReviewEntries(base, extra) {
   return merged;
 }
 
+// 관사·전치사·대명사·조동사 같은 짧은 기능어는 복습 단어로 올리지 않는다(사용자 지정, 2026-12-02).
+// 듣기에서 놓친 기록과 확인 단계의 표시는 그대로 남는다. 이미 저장된 것도 복습 목록에서 보이지 않는다.
+const REVIEW_SKIP_WORDS = new Set(("a an the and or but so if as at by for from in into of on onto to with up out off over " +
+  "i me my we us our you your he him his she her it its they them their this that these those " +
+  "am is are was were be been being do does did have has had will would can could shall should may might must " +
+  "not no yes there here than then too very just").split(" "));
+const isReviewSkipWord = (text) => REVIEW_SKIP_WORDS.has(String(text || "").trim().toLowerCase().replace(/[’']/g, "'"));
+
 function addReviewItems(items, lessonId, sentence) {
+  items = items.filter(({ text, kind }) => kind === "chunk" || !isReviewSkipWord(text));
   if (!items.length) return;
   try {
     const key = reviewStorageKey();
@@ -3017,7 +3026,7 @@ function scheduleReview(entry, known) {
 function dueReviewItems() {
   const today = todayKey();
   const stored = loadReviewItems()
-    .filter((item) => !item.retired && String(item.due || "") <= today)
+    .filter((item) => !item.retired && String(item.due || "") <= today && (item.kind === "chunk" || !isReviewSkipWord(item.text)))
     .map((item) => ({
       source: "review",
       key: String(item.text).trim().toLowerCase(),
@@ -3065,7 +3074,7 @@ function applyReviewRating(item, known) {
 // 앞으로 가장 빨리 돌아오는 복습일(오늘 남은 항목이 있으면 오늘).
 function nextReviewDate() {
   const dates = [
-    ...loadReviewItems().filter((item) => !item.retired && item.due).map((item) => item.due),
+    ...loadReviewItems().filter((item) => !item.retired && item.due && (item.kind === "chunk" || !isReviewSkipWord(item.text))).map((item) => item.due),
     ...Object.values(loadVocabulary()).filter((entry) => !entry.retired && entry.due).map((entry) => entry.due)
   ].sort();
   return dates[0] || "";

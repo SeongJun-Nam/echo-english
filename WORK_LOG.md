@@ -1243,3 +1243,10 @@
 - 실제 시험(로컬 `wrangler pages dev`, 원격 Workers AI): Kokoro 음성을 아이폰 형식(m4a/aac)·크롬 형식(webm/opus)으로 바꿔 보냈다. "The United Nations COP31 climate talks in Turkey failed to …", "It is called COP31", "Could you give me a second?"를 모두 정확히 받아 적었다. 잠금 없이 401, 녹음 아닌 본문 415, 하루 상한 초과 429 확인.
 - 검증: 새 dictate-flow 16/16, tts-flow 26/26, nav-flow 64/64, news-daily-flow 24/24, smoke 4/4, session-flow 237/237(뉴스 없는 조건), access-flow 45/45(로컬). 390px 캡처 확인.
 - 남은 리스크: 실제 사람 목소리·아이폰에서는 시험하지 못했다(합성 음성으로만 시험). 홈 화면 앱(PWA)에서 마이크 허락이 다시 뜰 수 있다. 받아쓰기 연습 도구(#dictationView)에는 아직 넣지 않았다.
+
+## 2026-12-02 — Small · 복습에서 짧은 기능어 빼기
+
+- 요청: 홈의 오늘 복습에 `a`, `in` 같은 단어가 올라온다. 사용자가 "빼기"를 골랐다. 연속 학습·복습 배치(아래 탭/맨 위 요약/복습만 위로)는 아직 답을 받지 못했다.
+- 수행: `REVIEW_SKIP_WORDS`(관사·전치사·대명사·be/조동사 등)를 복습 단어로 저장하지 않고(`addReviewItems`), 이미 저장된 것도 오늘 복습·다음 복습일에서 뺀다. 덩어리(chunk)는 그대로. 확인 단계의 "듣기에서 놓친 단어" 표시는 그대로. 캐시 버전 `20261202-review-1`.
+- 검증: 브라우저에서 기존 a·in 숨김, 새 `The` 저장 안 됨, `climate`·덩어리 `in the` 유지 확인. tts-flow 26/26, nav-flow 64/64, smoke 4/4, dictate-flow 16/16. review-flow 66/73은 변경 전 코드에서도 같은 7개가 실패한다(실패 목록 동일, 이번 변경과 무관, 미조사).
+- 남은 리스크: review-flow 기존 실패 7개 원인 미조사.
