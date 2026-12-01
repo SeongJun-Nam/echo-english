@@ -3183,7 +3183,11 @@ function sessionListenMarkup(lesson) {
       ${stage}
       <p class="ls-count">${words.length}단어${s.subsUsed ? " · 자막을 본 문장은 놓친 단어를 표시하지 않아요" : ""}</p>
     </div>
-    <label class="ls-label" for="sessionTyped">들린 대로 적기 (선택)</label>
+    <div class="ls-typed-head">
+      <label class="ls-label" for="sessionTyped">들린 대로 적기 (선택)</label>
+      ${typedDictationSupported() ? `<button class="ls-dictate${typedDictation.state === "rec" ? " recording" : ""}" type="button" id="sessionDictate" data-act="dictate" aria-describedby="sessionDictateStatus">${typedDictationLabel()}</button>` : ""}
+    </div>
+    <p class="ls-dictate-status" id="sessionDictateStatus" aria-live="polite">${escapeHtml(typedDictation.note)}</p>
     <textarea class="ls-typed" id="sessionTyped" rows="3" maxlength="600" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type what you hear…">${escapeHtml(s.typed)}</textarea>`;
 }
 
@@ -3554,6 +3558,7 @@ function goBackInSession() {
 }
 
 function stopSessionSound() {
+  cancelTypedDictation();
   soundPlayId += 1;
   speakSequenceRunId += 1;
   stopSpeech();
@@ -3696,6 +3701,115 @@ async function toggleSessionRecording() {
   }
 }
 
+// ---- 말해서 적기: 키보드 받아쓰기(아이폰은 키보드 언어로 알아들음) 대신 항상 영어로 받아 적는 Whisper 받아쓰기 ----
+// 녹음은 누르는 동안만(최대 30초) 하고, 끝나거나 단계·화면·앱을 옮기면 바로 마이크를 끈다. 서버(/api/transcribe)는 하루 횟수를 제한한다.
+const TYPED_DICTATION_MAX_MS = 30000;
+const typedDictation = { state: "idle", note: "", token: 0, recorder: null, timer: 0 };
+const typedDictationSupported = () => Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder && location.protocol !== "file:");
+const typedDictationLabel = () => (typedDictation.state === "rec" ? "■ 다 말했어요" : typedDictation.state === "busy" ? "받아 적는 중…" : "🎤 말해서 적기");
+
+function syncTypedDictation() {
+  const button = $("#sessionDictate");
+  if (button) {
+    button.textContent = typedDictationLabel();
+    button.classList.toggle("recording", typedDictation.state === "rec");
+    button.disabled = typedDictation.state === "busy" || typedDictation.state === "pending";
+  }
+  const status = $("#sessionDictateStatus");
+  if (status) status.textContent = typedDictation.note;
+}
+
+function cancelTypedDictation(note = "") {
+  const d = typedDictation;
+  if (d.state === "idle" || d.state === "busy") return;
+  d.token += 1;
+  clearTimeout(d.timer);
+  if (d.recorder?.state === "recording") try { d.recorder.stop(); } catch { /* 이미 멈춤 */ }
+  d.recorder = null;
+  d.state = "idle";
+  d.note = note;
+  releaseMicrophone();
+  syncTypedDictation();
+}
+
+async function toggleTypedDictation() {
+  const d = typedDictation;
+  if (d.state === "rec") { clearTimeout(d.timer); if (d.recorder?.state === "recording") d.recorder.stop(); return; }
+  if (d.state !== "idle") return;
+  // 다른 소리와 세션 녹음은 멈춘다(마이크를 하나만 쓴다).
+  soundPlayId += 1;
+  speakSequenceRunId += 1;
+  stopSpeech();
+  if (sessionRecorder?.state === "recording") return;
+  const token = ++d.token;
+  d.state = "pending";
+  d.note = "마이크를 켜는 중이에요…";
+  syncTypedDictation();
+  let stream;
+  try {
+    stream = await getMicrophone();
+  } catch (error) {
+    if (token !== d.token) return;
+    releaseMicrophone();
+    d.state = "idle";
+    d.note = sessionMicMessage(error);
+    syncTypedDictation();
+    return;
+  }
+  if (token !== d.token || document.hidden) { if (microphoneStream === stream) releaseMicrophone(); return; }
+  const mimeType = preferredMimeType();
+  const recorder = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 32000 });
+  const chunks = [];
+  const started = Date.now();
+  recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+  recorder.onstop = () => {
+    stream.getTracks().forEach((track) => track.stop());
+    if (microphoneStream === stream || !microphoneStream) releaseMicrophone();
+    if (token !== d.token) return; // 취소됨
+    d.recorder = null;
+    const blob = new Blob(chunks, { type: recorder.mimeType || mimeType || "audio/mp4" });
+    if (!blob.size || Date.now() - started < 500) { d.state = "idle"; d.note = "너무 짧아요. 버튼을 누르고 말한 뒤 다시 눌러 주세요."; syncTypedDictation(); return; }
+    sendTypedDictation(blob, token);
+  };
+  d.recorder = recorder;
+  recorder.start(250);
+  d.state = "rec";
+  d.note = "영어로 말해 주세요. 다 말하면 버튼을 다시 눌러요 (최대 30초).";
+  d.timer = setTimeout(() => { if (d.recorder === recorder && recorder.state === "recording") recorder.stop(); }, TYPED_DICTATION_MAX_MS);
+  syncTypedDictation();
+}
+
+async function sendTypedDictation(blob, token) {
+  const d = typedDictation;
+  d.state = "busy";
+  d.note = "받아 적는 중이에요…";
+  syncTypedDictation();
+  const level = levels[currentLevel] || {};
+  const hint = level.local ? "" : String(level.title || "");
+  let note = "";
+  try {
+    const response = await withTimeout(fetch("/api/transcribe", { method: "POST", headers: { "Content-Type": blob.type.split(";")[0] || "audio/mp4", "X-Hint": encodeURIComponent(hint) }, body: blob }), 30000);
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) note = payload.error || "받아쓰기에 실패했어요. 키보드로 적어 주세요.";
+    else if (!payload.text) note = "말소리를 알아듣지 못했어요. 조금 더 크게 다시 말해 주세요.";
+    else if (token === d.token) {
+      const field = $("#sessionTyped");
+      const before = (field ? field.value : learningSession.typed).trim();
+      const typed = before ? `${before} ${payload.text}` : payload.text;
+      learningSession.typed = typed;
+      writeSessionState();
+      if (field) { field.value = typed; field.focus({ preventScroll: true }); }
+      note = `받아 적었어요. 틀린 곳은 고쳐 주세요.${typeof payload.left === "number" && payload.left <= 10 ? ` (오늘 ${payload.left}번 남음)` : ""}`;
+    }
+  } catch {
+    note = "받아쓰기에 실패했어요. 인터넷 연결을 확인하거나 키보드로 적어 주세요.";
+  }
+  if (token !== d.token) return;
+  d.state = "idle";
+  d.note = note;
+  syncTypedDictation();
+}
+
 function sessionPlayMine(button) {
   if (!sessionRec.url) return;
   stopSpeech();
@@ -3792,6 +3906,7 @@ function setupLearningSession() {
     if (button.dataset.act === "more") { sessionMoreAction(button.dataset.more); return; }
     if (!lesson) return;
     const act = button.dataset.act;
+    if (act === "dictate") { toggleTypedDictation(); return; }
     if (act === "say") {
       try { sessionAudio?.pause(); } catch { /* 재생 중이 아님 */ }
       soundPlayId += 1;
@@ -4555,6 +4670,7 @@ document.addEventListener("click", (event) => {
 
 // 다른 앱·탭으로 넘어가거나 화면이 꺼지면 바로 마이크를 끈다. 돌아와도 저절로 다시 켜지 않는다(녹음 버튼을 눌러야 켜진다).
 function turnOffMicrophoneInBackground() {
+  cancelTypedDictation("다른 화면으로 넘어가서 마이크를 껐어요. 다시 하려면 ‘말해서 적기’를 눌러 주세요.");
   if (sessionRecorder?.state === "recording") {
     sessionRec.interrupted = true; // 지금까지 녹음한 부분은 남기고, 돌아왔을 때 이유를 알려 준다
     clearTimeout(sessionRecTimer);

@@ -90,6 +90,12 @@ npx.cmd --yes wrangler@4.166.0 --cwd tools/share pages deploy public --project-n
 - 확인: `GATE_URL=https://echo-english-db6.pages.dev node tools/qa/access-flow.mjs`.
 - 잠금이 없던 옛 배포 34개는 2026-11-22에 지웠다. 배포 목록은 25개까지만 보이므로 지운 뒤 다시 확인한다. 무료 요청 한도를 넘었을 때 정적 파일이 열리지 않게 Settings → Runtime → Fail open / closed를 Fail closed로 둔다.
 
+## 말해서 적기 (2026-12-02부터)
+
+- `POST /api/transcribe`(`functions/api/transcribe.js`): 녹음(audio/*, 1.5MB·30초 이하)을 Workers AI `@cf/openai/whisper-large-v3-turbo`로 영어로 받아 적는다. 초대 잠금 뒤에 있다.
+- 무료로만: 하루 100번(D1 `tries` 표의 `stt:<UTC 날짜>`), 1분에 약 47뉴런이라 최악이어도 약 2,300뉴런. 무료 한도를 넘으면 요금이 아니라 오류가 나고, 앱은 "오늘 무료 사용량을 다 썼어요"를 보여 준다.
+- 확인: `node tools/qa/dictate-flow.mjs`(서버 흉내), 실제 받아쓰기는 `wrangler pages dev`로 m4a·webm을 보내 본다.
+
 ## 데이터 범위
 
 회원 프로필과 학습 기록은 각 기기의 브라우저 저장소에 보관된다. 같은 주소를 다른 휴대폰에서 열 수는 있지만 현재는 기록이 자동으로 공유되지 않는다. 기기 간 동기화가 필요해지면 Cloudflare D1/KV 또는 별도 인증·데이터 계층을 추가해야 한다.
