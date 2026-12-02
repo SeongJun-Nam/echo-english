@@ -1275,3 +1275,10 @@
 - 검사: profile-flow 19번 기대값을 새 규칙(테스터 → 스터)으로 바꿨다. profile-flow는 뉴스 없는 조건에서 42/42(뉴스 있는 조건에서는 원래 실패하는 검사라 조건을 맞춰 다시 돌림). nav-flow 67/67, session-flow 237/237, tts-flow 26/26, news-daily-flow 24/24, smoke 4/4, dictate-flow 16/16. 390 캡처(학습·내 기록·레슨). 캐시 `20261202-polish-1`.
 - 초대: 사용자 요청으로 friend1 공유 링크(공유 주소 listenandsay.pages.dev)를 대화에서 안내했다.
 - 남은 리스크: 실제 아이폰에서 다시 보지 못했다.
+
+## 2026-12-03 — Small · 친구용 초대 1개 추가
+
+- 공유 주소 `https://listenandsay.pages.dev/`의 연결을 확인하고 `node tools/access/invites.mjs add friend4`로 친구용 초대 1개를 추가했다. 코드와 전용 링크는 Git에서 제외하는 로컬 초대 링크 파일의 `friend4` 항목에 있다.
+- 배포 전 `/index.html`이 308로 루트에 연결돼 비교가 멈췄다. 운영 `/`를 조회해 로컬 배포본과 앱 파일, 설치 정보, 음성 목록, 일상 회화 그림과 기사 44개 목록이 일치하는 것을 확인했다.
+- Wrangler 4.166.0의 `pages secret put ECHO_INVITES --project-name echo-english --env production`에 기존 코드와 새 코드의 해시를 표준 입력으로 전달했다. 운영 소스 `2d6223f`의 배포본을 `pages deploy pages-dist --project-name echo-english --branch main`으로 재배포했다. 배포 기록은 `https://d11df87a.echo-english-db6.pages.dev`다.
+- 운영 `tools/qa/access-flow.mjs` 46/46. 새 초대와 기존 초대 4개로 입장을 확인했다. 공유 주소에서 초대 화면으로 연결되고 기사 목록이 배포 전과 같은 것을 확인했다.
