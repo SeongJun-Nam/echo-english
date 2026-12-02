@@ -1403,6 +1403,8 @@ function renderMotivation() {
   if ($("#streakCount")) {
     const doneToday = Boolean(activity[today]);
     $("#streakCount").textContent = `${streak}일 연속`;
+    if ($("#quickStreakText")) $("#quickStreakText").textContent = `${streak}일 연속`;
+    $("#quickStreak")?.classList.toggle("lit", doneToday);
     $("#streakNote").textContent = doneToday
       ? "오늘 학습 완료! 내일도 이어가요"
       : streak > 0 ? `오늘 한 문장이면 ${streak + 1}일 연속이 돼요` : "오늘 한 문장으로 시작해요";
@@ -3993,6 +3995,16 @@ function renderReviewCard() {
   const due = dueReviewItems();
   panel.hidden = due.length === 0;
   $("#reviewCount").textContent = String(due.length);
+  // 휴대폰 홈: 위쪽 요약 버튼과 아래 탭의 복습 개수
+  const count = due.length;
+  if ($("#tabBadge")) { $("#tabBadge").hidden = count === 0; $("#tabBadge").textContent = count > 99 ? "99+" : String(count); }
+  if ($("#quickReview")) {
+    $("#quickReview").classList.toggle("go", count > 0);
+    $("#quickReviewText").textContent = count ? `복습 ${count}개 →` : "오늘 복습 끝";
+    $("#quickReviewNote").textContent = count ? "바로 시작" : "내 기록 보기";
+    $("#quickReview").setAttribute("aria-label", count ? `오늘 복습 ${count}개 바로 시작` : "오늘 복습 없음, 내 기록 보기");
+  }
+  if ($("#recordsEmpty")) $("#recordsEmpty").hidden = count > 0;
   const shown = due.slice(0, 3);
   $("#reviewList").innerHTML = shown.map((item) => `
     <div class="review-row">
@@ -4028,6 +4040,7 @@ function renderHome() {
 function setAppView(view) {
   appView = view === "session" ? "session" : view === "review" ? "review" : "home";
   const home = appView === "home";
+  if ($("#homeTabbar")) $("#homeTabbar").hidden = !home;
   stopShadowSequence();
   stopSpeech();
   $("#homeView").hidden = !home;
@@ -4078,7 +4091,7 @@ function syncAppHistory() {
 }
 window.addEventListener("popstate", () => {
   if (ignoreNextPop) { ignoreNextPop = false; return; }
-  if (appView === "home") return;
+  if (appView === "home") { if (homeTab === "records") setHomeTab("learn", { fromPop: true }); return; }
   appHistoryArmed = false;
   const openDialog = document.querySelector("dialog[open]");
   if (openDialog) { openDialog.close(); syncAppHistory(); return; }
@@ -4694,6 +4707,31 @@ function turnOffMicrophoneInBackground() {
 document.addEventListener("visibilitychange", () => { if (document.hidden) turnOffMicrophoneInBackground(); });
 document.addEventListener("freeze", turnOffMicrophoneInBackground);
 window.addEventListener("pagehide", turnOffMicrophoneInBackground);
+// ---- 휴대폰 홈: 아래 탭 [학습] [내 기록]. 내 기록에는 오늘 복습(위)과 연속 학습·누적 지표(아래)가 있다(사용자 지정 혼합 B, 2026-12-02).
+// 데스크톱은 연속 학습·복습이 이미 왼쪽 위에 보여서 탭을 쓰지 않는다(CSS로 숨김). 뒤로 가기는 내 기록 → 학습 순서다.
+let homeTab = "learn";
+function setHomeTab(tab, { fromPop = false } = {}) {
+  const next = tab === "records" ? "records" : "learn";
+  if (next === homeTab) return;
+  homeTab = next;
+  document.body.dataset.homeScreen = next;
+  $$("#homeTabbar [data-home-tab]").forEach((button) => { if (button.dataset.homeTab === next) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current"); });
+  window.scrollTo({ top: 0, behavior: "instant" });
+  if (!fromPop) {
+    if (next === "records") history.pushState({ echoTab: "records" }, "");
+    else if (history.state?.echoTab === "records") { ignoreNextPop = true; history.back(); }
+  }
+  (next === "records" ? $("#recordsTitle") : $("#homeLessonsTitle"))?.focus({ preventScroll: true });
+}
+function setupHomeTabs() {
+  document.body.dataset.homeScreen = homeTab;
+  if (!document.body.dataset.view) document.body.dataset.view = appView;
+  if ($("#quickStreakIcon") && $("#streakFlame")) $("#quickStreakIcon").innerHTML = $("#streakFlame").innerHTML;
+  $("#homeTabbar")?.addEventListener("click", (event) => { const button = event.target.closest("[data-home-tab]"); if (button) setHomeTab(button.dataset.homeTab); });
+  $("#quickStreak")?.addEventListener("click", () => setHomeTab("records"));
+  $("#quickReview")?.addEventListener("click", () => { if (dueReviewItems().length) startReview(); else setHomeTab("records"); });
+}
+setupHomeTabs();
 setupRuntime();
 registerServiceWorker();
 renderMotivation();

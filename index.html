@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261202-review-1" />
+  <link rel="stylesheet" href="styles.css?v=20261202-tabs-1" />
 </head>
 <body>
   <div class="app-shell">
@@ -38,10 +38,18 @@
 
       <section class="home" id="homeView" aria-label="홈">
         <div class="home-grid">
+          <div class="records-head">
+            <h1 id="recordsTitle" tabindex="-1">내 기록</h1>
+            <p>오늘 할 복습과 꾸준히 해 온 기록</p>
+          </div>
           <div class="home-overview">
             <div class="home-hello">
               <span class="muted" id="todayLabel">TODAY</span>
               <h1>안녕하세요, <span class="greeting-name"><span id="learnerGreeting">학습자</span>님</span></h1>
+            </div>
+            <div class="home-quick" aria-label="오늘 요약">
+              <button class="quick-chip" id="quickStreak" type="button"><span class="quick-ico" id="quickStreakIcon" aria-hidden="true"></span><span><b id="quickStreakText">0일 연속</b><small>내 기록</small></span></button>
+              <button class="quick-chip" id="quickReview" type="button"><span class="quick-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></span><span><b id="quickReviewText">복습 0개</b><small id="quickReviewNote">내 기록 보기</small></span></button>
             </div>
             <section class="home-panel" id="streakPanel" aria-labelledby="streakTitle">
               <div class="streak-hero">
@@ -92,9 +100,15 @@
             <div class="review-list" id="reviewList"></div>
             <button class="review-cta" id="reviewStart" type="button">복습 시작</button>
           </section>
+          <p class="records-empty" id="recordsEmpty" hidden>오늘 복습할 것이 없어요. 레슨에서 놓친 단어와 표현이 다음 날 여기에 올라와요.</p>
           <button class="ls-textlink" id="homeVocab" type="button" hidden>단어장 열기</button>
         </div>
       </section>
+
+      <nav class="home-tabbar" id="homeTabbar" aria-label="홈 메뉴">
+        <button type="button" data-home-tab="learn" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span>학습</span></button>
+        <button type="button" data-home-tab="records"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11"/><path d="M12 20V5"/><path d="M19 20v-6"/></svg><span>내 기록</span><i class="tab-badge" id="tabBadge" hidden>0</i></button>
+      </nav>
 
       <section class="learning-session" id="learningSession" aria-labelledby="sessionTitle" tabindex="-1" hidden>
         <header class="ls-top">
@@ -446,6 +460,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="app.js?v=20261202-review-1"></script>
+  <script src="app.js?v=20261202-tabs-1"></script>
 </body>
 </html>
