@@ -1290,3 +1290,4 @@
 - 재검증. 다른 앱과 연습 도구로 이동하면 마이크를 끄고 중단된 녹음을 전송하지 않는다. 앱을 벗어난 말하기 녹음은 그때까지 녹음한 부분을 들을 수 있다. 느린 마이크 허락이 뒤늦게 도착해도 새 녹음 스트림을 건드리지 않는다.
 - 검사. `dictate-flow` 28/28, `session-flow` 237/237, `nav-flow` 67/67, `tts-flow` 26/26, `news-daily-flow` 24/24, `smoke` 4/4. 사진 속 문장의 합성 음성을 MP4·WebM으로 인코딩해 운영 Whisper로 보냈고 두 파일에서 문장을 정확히 받아 적었다.
 - 캐시 `20261203-speaking-1`. 실제 아이폰 마이크로 녹음하는 검증은 남아 있다.
+- 운영 배포 `2021860` → `https://32e431ac.echo-english-db6.pages.dev` (`npx.cmd --yes wrangler@4.166.0 pages deploy pages-dist --project-name echo-english --branch main`). 운영 `access-flow` 46/46. 390px 크롬에서 사진 속 레슨 2번째 문장을 Kokoro 음성으로 녹음하고, 마이크를 놓은 뒤 인식 요청 한 번으로 문장이 표시되고 내 녹음을 들을 수 있는 것을 확인했다.
