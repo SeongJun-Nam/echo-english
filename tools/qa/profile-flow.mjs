@@ -59,7 +59,7 @@ const prof = await ls('echoUserProfile');
 r.check('16 profile saved (email lowercased, name kept)', prof && prof.email === 'tester@example.com' && prof.name === '테스터');
 r.check('17 dialog closes and toast says 프로필을 만들었어요 + 기록 이동', !(await b.ev("document.querySelector('#authDialog').open")) && (await toastShown()) && /프로필을 만들었어요\. 학습 기록을 옮겼어요/.test(await text('#toast')));
 r.check('18 toast is role=status', (await attr('#toast', 'role')) === 'status');
-r.check('19 greeting, avatar, label updated', (await text('#learnerGreeting')) === '테스터' && (await text('#authAvatar')) === '테스' && (await text('#authLabel')) === '테스터' && /학습 프로필 열기: 테스터/.test(await attr('#authButton', 'aria-label')));
+r.check('19 greeting, avatar, label updated', (await text('#learnerGreeting')) === '테스터' && (await text('#authAvatar')) === '스터' && /* 한글 세 글자 이름은 성을 빼고 이름 두 글자 */ (await text('#authLabel')) === '테스터' && /학습 프로필 열기: 테스터/.test(await attr('#authButton', 'aria-label')));
 const k1 = await keys();
 r.check('20 guest keys moved to profile keys (activity, session, review)', k1.every((k) => k.endsWith(':tester%40example.com')) && ['echoSession:', 'echoStudyActivity:', 'echoReview:'].every((p) => k1.includes(p + 'tester%40example.com')), JSON.stringify(k1));
 const mig = await ls('echoSession:tester%40example.com');

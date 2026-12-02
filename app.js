@@ -1375,6 +1375,17 @@ function reviewVocabularyWord(word, action) {
   renderHome();
 }
 
+// 프로필 동그라미 글자. 한글 이름은 성을 빼고 이름(남성준 → 성준, 남궁민수 → 민수, 지민 → 지민),
+// 영문은 단어 첫 글자(John Smith → JS). 이름 앞 두 글자를 자르면 "남성"처럼 엉뚱한 낱말이 된다(2026-12-02).
+function avatarInitials(name) {
+  const text = String(name || "").trim();
+  if (/^[가-힣]{3,4}$/.test(text)) return text.slice(-2);
+  if (/^[가-힣]+$/.test(text)) return text.slice(0, 2);
+  const words = text.split(/\s+/).filter(Boolean);
+  if (words.length > 1) return (words[0][0] + words[1][0]).toUpperCase();
+  return (Array.from(text)[0] || "?").toUpperCase();
+}
+
 function learnerDisplayName() {
   return loadUserProfile()?.name || "학습자";
 }
@@ -1395,7 +1406,7 @@ function renderMotivation() {
     }).format(new Date());
   }
   if ($("#learnerGreeting")) $("#learnerGreeting").textContent = name;
-  if ($("#authAvatar")) $("#authAvatar").textContent = profile ? name.slice(0, 2).toUpperCase() : "ME";
+  if ($("#authAvatar")) $("#authAvatar").textContent = profile ? avatarInitials(name) : "ME";
   if ($("#authLabel")) $("#authLabel").textContent = profile ? name : "프로필";
   $("#authButton")?.setAttribute("aria-label", profile ? "학습 프로필 열기: " + name : "학습 프로필 만들기");
   $("#authButton")?.classList.toggle("signed-in", Boolean(profile));

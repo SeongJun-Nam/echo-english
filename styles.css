@@ -1573,3 +1573,22 @@ body[data-home-screen="records"] .home-overview .home-panel { order: 1; }
 .touch-mobile body[data-home-screen="records"] .home-overview .home-panel { order: 1; }
 
 @media (prefers-reduced-motion: reduce) { .quick-chip { transition: none; } }
+
+/* ===== 아이폰 검수 반영 (2026-12-02) ===== */
+/* 2) 휴대폰: 이어서 하기 사진을 왼쪽 작은 썸네일로 줄여 주제 고르기가 첫 화면에 보이게 한다 */
+@media (max-width: 760px) {
+  .today-card { gap: 12px; padding: 16px; border-radius: 20px; }
+  .today-body { flex-direction: row; align-items: flex-start; gap: 14px; }
+  .today-thumb { width: 84px; height: 84px; aspect-ratio: 1 / 1; border-radius: 14px; }
+  .today-thumb.word { width: 84px; height: 84px; padding: 8px; }
+  .today-thumb.word strong { font-size: 13px; }
+  .today-thumb.word span { display: none; }
+  .today-text { gap: 4px; }
+  .today-card h2 { font-size: 20px; line-height: 1.3; }
+  .today-summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 13px; }
+  .today-meta { font-size: 12px; }
+  .today-cta { min-height: 48px; margin-top: 0; font-size: 15px; }
+}
+/* 4) 내 기록 탭: 앱 이름 아래 문구를 숨겨 제목이 겹쳐 보이지 않게 */
+@media (max-width: 760px) { body[data-home-screen="records"] .app-bar-brand span { display: none; } }
+.touch-mobile body[data-home-screen="records"] .app-bar-brand span { display: none; }
