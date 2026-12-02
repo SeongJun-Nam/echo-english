@@ -292,8 +292,6 @@ let dailyContentDate = localStorage.getItem("echoDailyContentDate") || "";
 let selectedDailyDate = localStorage.getItem("echoSelectedDailyDate") || todayKey();
 let shadowIndex = 0;
 let microphoneStream;
-let recognition;
-let recognitionTranscript = "";
 let sequenceRunning = false;
 let sequenceRunId = 0;
 let selectedArticleBase = localStorage.getItem("echoArticleBase") || "https://www.newsinlevels.com/products/biodegradable-tampons";
@@ -2478,50 +2476,34 @@ function alignWords(expected, spoken) {
   return { distance: matrix[a.length][b.length], items: items.reverse() };
 }
 
-function startRecognition(onText) {
-  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  recognitionTranscript = "";
-  if (!Recognition) return;
-  recognition = new Recognition();
-  recognition.lang = "en-US";
-  recognition.continuous = true;
-  recognition.interimResults = true;
-  recognition.onresult = (event) => {
-    let allText = "";
-    for (let i = 0; i < event.results.length; i += 1) allText += `${event.results[i][0].transcript} `;
-    recognitionTranscript = allText.trim();
-    if (onText) onText(recognitionTranscript);
-  };
-  recognition.onerror = () => {};
-  try { recognition.start(); } catch {}
-}
-function stopRecognition() { if (recognition) try { recognition.stop(); } catch {} }
-
 // 휴대폰은 마이크가 켜져 있으면 통화 모드처럼 소리를 작게 내보낼 수 있다. 녹음할 때만 켜고 끝나면 바로 놓는다.
 function useAudioSession(type) {
   try { if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type; } catch { /* 지원하지 않는 브라우저 */ }
 }
 
-function releaseMicrophone() {
-  microphoneStream?.getTracks().forEach((track) => track.stop());
+function releaseMicrophone(stream = microphoneStream) {
+  stream?.getTracks().forEach((track) => track.stop());
+  if (stream !== microphoneStream) return;
   microphoneStream = undefined;
   useAudioSession("playback");
 }
 
-// 음성 인식도 마이크를 쓴다. 결과를 기다리지 않고 바로 끈다.
-function abortRecognition() {
-  if (recognition) try { recognition.abort(); } catch { /* 이미 끝남 */ }
-  recognition = undefined;
-}
-
-async function getMicrophone() {
+async function getMicrophone(isCurrent) {
   useAudioSession("play-and-record");
-  const activeTrack = microphoneStream?.getAudioTracks().find((track) => track.readyState === "live");
-  if (activeTrack) return microphoneStream;
-  microphoneStream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: { ideal: 1 }, sampleRate: { ideal: 48000 }, sampleSize: { ideal: 16 }, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-  return microphoneStream;
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: { ideal: 1 }, sampleRate: { ideal: 48000 }, sampleSize: { ideal: 16 }, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  // 허락이 늦게 오면 이 스트림만 끈다. 새로 시작한 녹음은 유지한다.
+  if (!isCurrent() || document.hidden) {
+    releaseMicrophone(stream);
+    return null;
+  }
+  microphoneStream = stream;
+  return stream;
 }
-function preferredMimeType() { return ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/webm"].find((type) => MediaRecorder.isTypeSupported(type)) || ""; }
+function preferredMimeType() { return ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/webm", "audio/mp4"].find((type) => MediaRecorder.isTypeSupported(type)) || ""; }
+
+function recordedAudioBlob(recorder, chunks) {
+  return new Blob(chunks, { type: recorder.mimeType || chunks[0]?.type || "audio/mp4" });
+}
 
 function setupRuntime() {
   const fileMode = location.protocol === "file:";
@@ -2944,7 +2926,7 @@ const SESSION_LIST_LIMIT = 200;
 const SESSION_SELF_CHOICES = [["same", "거의 같아요", "다음 문장으로 넘어가요"], ["diff", "조금 달라요", "이 덩어리를 내일 복습에 넣어요"], ["again", "다시 해 볼래요", "듣기부터 이 문장을 한 번 더 해요"]];
 const learningSession = { id: "", profileKey: "", total: 0, idx: 0, step: 0, done: [], typed: "", subsUsed: false, subsShown: false, self: null, missedCur: [], missedWords: [], diffChunks: [], drafts: {}, renderKey: "" };
 // 말하기 단계의 녹음 상태는 저장하지 않는다(새로고침하면 다시 녹음).
-const sessionRec = { token: 0, state: "idle", url: "", transcript: "", note: "", items: null };
+const sessionRec = { token: 0, state: "idle", url: "", transcript: "", note: "", items: null, interrupted: false, pending: false, request: null };
 let sessionRecorder = null;
 let sessionAudio = null;
 let soundPlayId = 0; // 새 재생을 누르면 앞선 "차례로 듣기"를 멈춘다.
@@ -3122,12 +3104,9 @@ function writeSessionState() {
 
 function resetSessionRec() {
   sessionRec.token += 1;
-  clearTimeout(sessionRecTimer);
-  if (sessionRecorder?.state === "recording") {
-    try { sessionRecorder.stop(); } catch { /* 이미 멈춘 녹음기 */ }
-  }
-  abortRecognition();
-  if (microphoneStream) releaseMicrophone();
+  cancelSessionTranscription();
+  if (sessionRecorder) stopSessionRecording();
+  else if (sessionRec.pending || microphoneStream) releaseMicrophone();
   sessionRecorder = null;
   if (sessionRec.url) URL.revokeObjectURL(sessionRec.url);
   Object.assign(sessionRec, { state: "idle", url: "", transcript: "", note: "", items: null, interrupted: false, pending: false });
@@ -3371,23 +3350,24 @@ function sessionRecognizedMarkup() {
 function sessionSpeakMarkup(lesson) {
   const s = learningSession;
   const rec = sessionRec;
-  const recLabel = rec.state === "rec" ? "녹음 끝내기" : rec.state === "done" ? "● 다시 녹음" : "● 녹음 시작";
-  const status = rec.state === "rec" ? "녹음 중… 끝까지 말한 뒤 다시 눌러 주세요."
+  const recLabel = rec.pending ? "마이크 연결 중…" : rec.state === "rec" ? "녹음 끝내기" : rec.state === "done" ? "● 다시 녹음" : "● 녹음 시작";
+  const status = rec.pending ? "마이크 사용을 허용하면 녹음이 시작돼요."
+    : rec.state === "rec" ? "녹음 중… 끝까지 말한 뒤 다시 눌러 주세요."
     : rec.state === "error" ? rec.note
     : rec.state === "done" && rec.interrupted ? "다른 화면으로 넘어가서 마이크를 껐어요. 그때까지 녹음한 부분은 들을 수 있고, 다시 하려면 ‘다시 녹음’을 눌러 주세요."
     : rec.state === "done" ? "녹음했어요. 원문과 내 목소리를 번갈아 들어 보세요."
-    : "원문을 듣고 바로 따라 말해 보세요. 녹음은 선택이에요.";
+    : "녹음은 선택이에요. 녹음을 마치면 서버에서 영어로 받아 적어요.";
   return `
     <div class="ls-stage-title"><h3 id="sessionStageTitle" tabindex="-1">따라 말해요</h3><p>원문을 듣고 바로 따라 말한 뒤, 두 소리를 번갈아 들어 보세요.</p></div>
     <p class="ls-sentence ls-sentence-small" id="sessionSentence">${interactiveSentenceMarkup(lesson.sentence, lesson.phrase, lesson.meaning)}</p>
     <div class="ls-panel ls-rec">
       <div class="ls-row">
         <button class="ls-ghost" type="button" data-act="play">① 원문 듣기</button>
-        <button class="ls-ghost${rec.state === "rec" ? " recording" : ""}" type="button" id="sessionRecBtn" data-act="rec">${recLabel}</button>
+        <button class="ls-ghost${rec.state === "rec" ? " recording" : ""}" type="button" id="sessionRecBtn" data-act="rec"${rec.pending ? " disabled" : ""}>${recLabel}</button>
       </div>
       <p class="${rec.state === "error" ? "ls-note warn" : "ls-note"}" id="sessionRecStatus" role="status" aria-live="polite">${escapeHtml(status)}</p>
       ${rec.state === "done" ? `<div class="ls-chips ls-chips-start"><button type="button" data-act="play">원문</button><button type="button" data-act="mine">내 목소리</button></div>` : ""}
-      ${sessionRecognizedMarkup()}
+      ${rec.state === "done" ? `<div id="sessionRecognition" aria-live="polite">${sessionRecognizedMarkup()}</div>` : ""}
     </div>
     <span class="ls-label" id="sessionSelfLabel">원문과 비교하면 어땠나요?</span>
     <div class="ls-choices" role="group" aria-labelledby="sessionSelfLabel">
@@ -3623,7 +3603,7 @@ function advanceLearningSession() {
   focusSessionStage();
 }
 
-// ---- 말하기 단계의 녹음: 기존 getMicrophone/startRecognition/alignWords를 쓰되 세션 화면에만 결과를 낸다 ----
+// ---- 말하기 단계의 녹음과 음성 인식 ----
 function sessionMicMessage(error) {
   const tail = "소리 내어 따라 말한 뒤 아래에서 스스로 골라 주세요.";
   if (location.protocol === "file:") return `파일 모드에서는 마이크 권한이 불안정해요. start-app.cmd로 실행하거나, ${tail}`;
@@ -3639,14 +3619,64 @@ function redrawSessionSpeak(focusId) {
   if (focusId) $(`#${focusId}`)?.focus({ preventScroll: true });
 }
 
+function stopSessionRecording() {
+  clearTimeout(sessionRecTimer);
+  if (sessionRecorder?.state === "recording") {
+    try { sessionRecorder.stop(); } catch { /* 이미 멈춘 녹음기 */ }
+  }
+  releaseMicrophone();
+}
+
+function cancelSessionTranscription() {
+  sessionRec.request?.abort();
+  sessionRec.request = null;
+}
+
+function redrawSessionRecognition() {
+  const region = $("#sessionRecognition");
+  if (region) region.innerHTML = sessionRecognizedMarkup();
+}
+
+async function recognizeSessionRecording(blob) {
+  const rec = sessionRec;
+  const expected = normalizeWords(lessons()[learningSession.idx]?.sentence || "");
+  const request = new AbortController();
+  rec.request = request;
+  try {
+    const { response, payload } = await transcribeLessonRecording(blob, request);
+    if (rec.request !== request) return;
+    if (response.status === 429 && payload.error) {
+      rec.note = `${payload.error} 녹음은 그대로 들을 수 있어요.`;
+    } else if (!response.ok) {
+      rec.note = "음성 인식 서비스를 지금 쓸 수 없어요. 녹음은 그대로 들을 수 있어요.";
+    } else {
+      const spoken = normalizeWords(payload.text);
+      if (spoken.length) {
+        rec.note = "";
+        rec.transcript = payload.text;
+        rec.items = alignWords(expected, spoken).items;
+      } else {
+        rec.note = "말소리를 인식하지 못했어요. ‘내 목소리’에서 녹음이 잘 들리는지 확인해 보세요.";
+      }
+    }
+  } catch {
+    if (rec.request !== request) return;
+    rec.note = "음성 인식 결과를 받지 못했어요. 인터넷 연결을 확인해 주세요. 녹음은 그대로 들을 수 있어요.";
+  } finally {
+    if (rec.request === request) {
+      rec.request = null;
+      redrawSessionRecognition();
+    }
+  }
+}
+
 async function toggleSessionRecording() {
   const rec = sessionRec;
   if (sessionRecorder?.state === "recording") {
-    clearTimeout(sessionRecTimer);
-    sessionRecorder.stop();
-    stopRecognition();
+    stopSessionRecording();
     return;
   }
+  if (sessionRecorder || rec.pending || document.hidden) return;
   stopSpeech();
   try { sessionAudio?.pause(); } catch { /* 재생 중이 아님 */ }
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
@@ -3656,70 +3686,85 @@ async function toggleSessionRecording() {
     return;
   }
   const token = ++rec.token;
+  cancelSessionTranscription();
   rec.interrupted = false;
   rec.pending = true;
+  rec.note = "";
+  redrawSessionSpeak();
   try {
-    const stream = await getMicrophone();
-    if (token === rec.token) rec.pending = false;
-    if (token !== rec.token || document.hidden) {
-      // 허락을 기다리는 사이 화면을 옮겼다. 이 요청의 마이크만 끈다(새로 시작한 녹음은 건드리지 않는다).
-      stream.getTracks().forEach((track) => track.stop());
-      if (microphoneStream === stream) releaseMicrophone();
+    const stream = await getMicrophone(() => token === rec.token);
+    if (token !== rec.token) return;
+    rec.pending = false;
+    if (!stream) {
+      releaseMicrophone();
+      redrawSessionSpeak();
       return;
     }
     const mimeType = preferredMimeType();
     const recorder = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 128000 });
     const chunks = [];
+    const started = performance.now();
     sessionRecorder = recorder;
     recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
     recorder.onstop = () => {
-      stream.getTracks().forEach((track) => track.stop());
-      if (microphoneStream === stream || !microphoneStream) releaseMicrophone();
+      releaseMicrophone(stream);
       if (token !== rec.token) return;
-      const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
-      if (rec.url) URL.revokeObjectURL(rec.url);
-      rec.url = URL.createObjectURL(blob);
-      rec.state = "done";
-      if (blob.size) { bumpStudyStat("speaks"); renderMotivation(); }
+      clearTimeout(sessionRecTimer);
       sessionRecorder = null;
-      rec.note = "";
+      const blob = recordedAudioBlob(recorder, chunks);
+      if (rec.url) URL.revokeObjectURL(rec.url);
+      rec.url = "";
       rec.transcript = "";
       rec.items = null;
+      if (!blob.size) {
+        rec.state = "error";
+        rec.note = "녹음된 소리가 없어요. 다시 녹음해 주세요.";
+        redrawSessionSpeak("sessionRecBtn");
+        return;
+      }
+      rec.url = URL.createObjectURL(blob);
+      rec.state = "done";
+      bumpStudyStat("speaks");
+      renderMotivation();
+      const finishedHere = !rec.interrupted && !document.hidden;
+      const longEnough = performance.now() - started >= 500;
+      rec.note = finishedHere ? (longEnough ? "말한 내용을 확인하고 있어요…" : "녹음이 짧아요. 문장을 끝까지 말한 뒤 녹음을 끝내 주세요.") : "";
       redrawSessionSpeak("sessionRecBtn");
-      // 음성 인식 결과는 마지막 조각이 도착할 시간을 조금 준 뒤 참고 정보로만 붙인다.
-      setTimeout(() => {
-        if (token !== rec.token || rec.state !== "done") return;
-        const lesson = lessons()[learningSession.idx];
-        const spoken = normalizeWords(recognitionTranscript);
-        if (spoken.length && lesson) {
-          rec.transcript = recognitionTranscript.trim();
-          rec.items = alignWords(normalizeWords(lesson.sentence), spoken).items;
-        } else {
-          rec.note = (window.SpeechRecognition || window.webkitSpeechRecognition)
-            ? "말한 내용을 인식하지 못했어요. 녹음은 그대로 비교해 볼 수 있어요."
-            : "이 브라우저는 음성 인식을 지원하지 않아 인식 결과는 보여 드리지 않아요. 녹음은 그대로 비교해 볼 수 있어요.";
-        }
-        const active = document.activeElement?.id;
-        redrawSessionSpeak(active === "sessionRecBtn" ? "sessionRecBtn" : "");
-      }, 500);
+      if (finishedHere && longEnough) recognizeSessionRecording(blob);
     };
-    recognitionTranscript = "";
     recorder.start(250);
-    startRecognition((text) => {
-      const status = $("#sessionRecStatus");
-      if (status && rec.state === "rec") status.textContent = text ? `인식 중: ${text}` : "듣고 있어요…";
-    });
     rec.state = "rec";
     rec.note = "";
-    sessionRecTimer = setTimeout(() => { if (sessionRecorder === recorder && recorder.state === "recording") { recorder.stop(); stopRecognition(); } }, 25000);
+    sessionRecTimer = setTimeout(() => { if (sessionRecorder === recorder) stopSessionRecording(); }, 25000);
     redrawSessionSpeak("sessionRecBtn");
   } catch (error) {
-    releaseMicrophone();
     if (token !== rec.token) return;
+    releaseMicrophone();
+    sessionRecorder = null;
     rec.pending = false;
     rec.state = "error";
     rec.note = sessionMicMessage(error);
     redrawSessionSpeak("sessionRecBtn");
+  }
+}
+
+// 두 화면 모두 한 번 녹음한 파일을 같은 무료 인식 한도 안에서 사용한다.
+async function transcribeLessonRecording(blob, request = new AbortController()) {
+  const level = levels[currentLevel] || {};
+  const hint = level.local ? "" : String(level.title || "");
+  const timeout = setTimeout(() => request.abort(), 30000);
+  try {
+    const response = await fetch("/api/transcribe", {
+      method: "POST",
+      headers: { "Content-Type": blob.type.split(";", 1)[0] || "audio/mp4", "X-Hint": encodeURIComponent(hint) },
+      body: blob,
+      signal: request.signal
+    });
+    const payload = await response.json().catch(() => null);
+    if (response.ok && typeof payload?.text !== "string") throw new Error("Invalid transcription response");
+    return { response, payload: payload || {} };
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
@@ -3767,38 +3812,38 @@ async function toggleTypedDictation() {
   d.state = "pending";
   d.note = "마이크를 켜는 중이에요…";
   syncTypedDictation();
-  let stream;
   try {
-    stream = await getMicrophone();
+    const stream = await getMicrophone(() => token === d.token);
+    if (token !== d.token) return;
+    if (!stream) { cancelTypedDictation(); return; }
+    const mimeType = preferredMimeType();
+    const recorder = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 32000 });
+    const chunks = [];
+    const started = Date.now();
+    recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+    recorder.onstop = () => {
+      releaseMicrophone(stream);
+      if (token !== d.token) return;
+      clearTimeout(d.timer);
+      d.recorder = null;
+      const blob = recordedAudioBlob(recorder, chunks);
+      if (!blob.size || Date.now() - started < 500) { d.state = "idle"; d.note = "너무 짧아요. 버튼을 누르고 말한 뒤 다시 눌러 주세요."; syncTypedDictation(); return; }
+      sendTypedDictation(blob, token);
+    };
+    d.recorder = recorder;
+    recorder.start(250);
+    d.state = "rec";
+    d.note = "영어로 말해 주세요. 다 말하면 버튼을 다시 눌러요 (최대 30초).";
+    d.timer = setTimeout(() => { if (d.recorder === recorder && recorder.state === "recording") recorder.stop(); }, TYPED_DICTATION_MAX_MS);
+    syncTypedDictation();
   } catch (error) {
     if (token !== d.token) return;
     releaseMicrophone();
+    d.recorder = null;
     d.state = "idle";
     d.note = sessionMicMessage(error);
     syncTypedDictation();
-    return;
   }
-  if (token !== d.token || document.hidden) { if (microphoneStream === stream) releaseMicrophone(); return; }
-  const mimeType = preferredMimeType();
-  const recorder = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 32000 });
-  const chunks = [];
-  const started = Date.now();
-  recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
-  recorder.onstop = () => {
-    stream.getTracks().forEach((track) => track.stop());
-    if (microphoneStream === stream || !microphoneStream) releaseMicrophone();
-    if (token !== d.token) return; // 취소됨
-    d.recorder = null;
-    const blob = new Blob(chunks, { type: recorder.mimeType || mimeType || "audio/mp4" });
-    if (!blob.size || Date.now() - started < 500) { d.state = "idle"; d.note = "너무 짧아요. 버튼을 누르고 말한 뒤 다시 눌러 주세요."; syncTypedDictation(); return; }
-    sendTypedDictation(blob, token);
-  };
-  d.recorder = recorder;
-  recorder.start(250);
-  d.state = "rec";
-  d.note = "영어로 말해 주세요. 다 말하면 버튼을 다시 눌러요 (최대 30초).";
-  d.timer = setTimeout(() => { if (d.recorder === recorder && recorder.state === "recording") recorder.stop(); }, TYPED_DICTATION_MAX_MS);
-  syncTypedDictation();
 }
 
 async function sendTypedDictation(blob, token) {
@@ -3806,12 +3851,9 @@ async function sendTypedDictation(blob, token) {
   d.state = "busy";
   d.note = "받아 적는 중이에요…";
   syncTypedDictation();
-  const level = levels[currentLevel] || {};
-  const hint = level.local ? "" : String(level.title || "");
   let note = "";
   try {
-    const response = await withTimeout(fetch("/api/transcribe", { method: "POST", headers: { "Content-Type": blob.type.split(";")[0] || "audio/mp4", "X-Hint": encodeURIComponent(hint) }, body: blob }), 30000);
-    const payload = await response.json().catch(() => ({}));
+    const { response, payload } = await transcribeLessonRecording(blob);
     if (!response.ok) note = payload.error || "받아쓰기에 실패했어요. 키보드로 적어 주세요.";
     else if (!payload.text) note = "말소리를 알아듣지 못했어요. 조금 더 크게 다시 말해 주세요.";
     else if (token === d.token) {
@@ -3896,7 +3938,7 @@ function showPracticeTool(tool) {
 function openPracticeTool(tool = practiceTool || "dictation") {
   const tools = $("#practiceTools");
   if (!tools) return;
-  stopSpeech();
+  stopSessionSound();
   resetSessionRec();
   $("#learningSession").hidden = true;
   $("#sessionBelow").hidden = true;
@@ -4704,15 +4746,19 @@ document.addEventListener("click", (event) => {
 // 다른 앱·탭으로 넘어가거나 화면이 꺼지면 바로 마이크를 끈다. 돌아와도 저절로 다시 켜지 않는다(녹음 버튼을 눌러야 켜진다).
 function turnOffMicrophoneInBackground() {
   cancelTypedDictation("다른 화면으로 넘어가서 마이크를 껐어요. 다시 하려면 ‘말해서 적기’를 눌러 주세요.");
-  if (sessionRecorder?.state === "recording") {
+  if (sessionRecorder) {
     sessionRec.interrupted = true; // 지금까지 녹음한 부분은 남기고, 돌아왔을 때 이유를 알려 준다
-    clearTimeout(sessionRecTimer);
-    try { sessionRecorder.stop(); } catch { /* 이미 멈춘 녹음기 */ }
+    stopSessionRecording();
   } else if (sessionRec.pending) {
     sessionRec.token += 1; // 마이크 허락을 기다리던 중이면 나중에 허락돼도 켜지 않는다
     sessionRec.pending = false;
+    redrawSessionSpeak();
   }
-  abortRecognition();
+  if (sessionRec.request) {
+    cancelSessionTranscription();
+    sessionRec.note = "다른 화면으로 넘어가서 인식을 멈췄어요. 녹음은 그대로 들을 수 있어요.";
+    redrawSessionRecognition();
+  }
   releaseMicrophone();
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden) turnOffMicrophoneInBackground(); });

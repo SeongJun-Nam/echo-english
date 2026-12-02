@@ -4,7 +4,7 @@
 
 새 공유 링크에서 기존 운영 주소로 이동해 같은 브라우저의 초대 로그인과 학습 기록을 이어 쓸 수 있다. [듣고 한마디 공유 링크](https://listenandsay.pages.dev/)
 
-이 배포는 별도 Python 서버 없이 정적 파일로 동작한다. 영어 레슨, 일상 회화, TTS(Kokoro Heart 미리 만든 음성), 로그인 프로필, 주간 목표·XP·연속 학습 기록은 브라우저에서 동작한다. Cloudflare Pages Functions는 콘텐츠 생성용 AI 엔드포인트(`functions/api/enrich.js`) 하나만 있다.
+이 배포는 별도 Python 서버 없이 정적 파일로 동작한다. 영어 레슨, 일상 회화, TTS(Kokoro Heart 미리 만든 음성), 로그인 프로필, 주간 목표·XP·연속 학습 기록은 브라우저에서 동작한다. Cloudflare Pages Functions는 초대 잠금, 뉴스 콘텐츠 생성, 영어 음성 인식을 처리한다.
 
 ## 매일 뉴스 콘텐츠 (2026-11-21부터)
 
@@ -90,10 +90,10 @@ npx.cmd --yes wrangler@4.166.0 --cwd tools/share pages deploy public --project-n
 - 확인: `GATE_URL=https://echo-english-db6.pages.dev node tools/qa/access-flow.mjs`.
 - 잠금이 없던 옛 배포 34개는 2026-11-22에 지웠다. 배포 목록은 25개까지만 보이므로 지운 뒤 다시 확인한다. 무료 요청 한도를 넘었을 때 정적 파일이 열리지 않게 Settings → Runtime → Fail open / closed를 Fail closed로 둔다.
 
-## 말해서 적기 (2026-12-02부터)
+## 레슨 영어 음성 인식
 
-- `POST /api/transcribe`(`functions/api/transcribe.js`): 녹음(audio/*, 1.5MB·30초 이하)을 Workers AI `@cf/openai/whisper-large-v3-turbo`로 영어로 받아 적는다. 초대 잠금 뒤에 있다.
-- 무료로만: 하루 100번(D1 `tries` 표의 `stt:<UTC 날짜>`), 1분에 약 47뉴런이라 최악이어도 약 2,300뉴런. 무료 한도를 넘으면 요금이 아니라 오류가 나고, 앱은 "오늘 무료 사용량을 다 썼어요"를 보여 준다.
+- 듣기 단계의 "말해서 적기"와 말하기 단계의 녹음은 같은 `POST /api/transcribe`를 쓴다. 초대 잠금 뒤에서 녹음(audio/*, 1.5MB·30초 이하)을 Workers AI `@cf/openai/whisper-large-v3-turbo`로 영어로 받아 적는다. 힌트는 기사 제목만 사용한다.
+- 두 단계는 하루 무료 100회 한도(D1 `tries` 표의 `stt:<UTC 날짜>`)를 공유한다. 1분에 약 47뉴런이므로 하루 30초씩 100회 요청하면 약 2,300뉴런이다. 한도 소진은 화면에 안내하고 말하기 녹음은 재생할 수 있다.
 - 확인: `node tools/qa/dictate-flow.mjs`(서버 흉내), 실제 받아쓰기는 `wrangler pages dev`로 m4a·webm을 보내 본다.
 
 ## 데이터 범위
