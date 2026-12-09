@@ -1,8 +1,10 @@
 # ListenAndSay (듣고 한마디)
 
-**A mobile-first web app that helps Korean learners of English master real spoken English one sentence at a time: listen → understand → train the sound → shadow.**
+**A mobile-first web app I built to practice real spoken English one sentence at a time: listen → understand → train the sound → shadow.**
 
 🔗 **Live app:** [listenandsay.pages.dev](https://listenandsay.pages.dev/) *(invite-only beta: an access code is required)*
+
+> **Note:** This is a personal, non-commercial project built to improve my own English skills. It is not a commercial product or service.
 
 ## Screenshots
 
@@ -26,6 +28,8 @@ Every lesson, from daily news or everyday conversation (Level 1–3), runs throu
 ---
 
 ## 소개 (한국어)
+
+> 이 프로젝트는 상업적 목적의 서비스가 아니라, 개인의 영어 실력 향상을 위해 만든 개인 프로젝트입니다.
 
 **듣고 한마디**는 영어 학습에서 가장 중요한 두 가지에 집중하는 모바일 우선 웹 앱입니다.
 
