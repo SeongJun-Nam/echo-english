@@ -292,6 +292,7 @@ let dailyContentDate = localStorage.getItem("echoDailyContentDate") || "";
 let selectedDailyDate = localStorage.getItem("echoSelectedDailyDate") || todayKey();
 let shadowIndex = 0;
 let microphoneStream;
+let pendingMicrophone;
 let sequenceRunning = false;
 let sequenceRunId = 0;
 let selectedArticleBase = localStorage.getItem("echoArticleBase") || "https://www.newsinlevels.com/products/biodegradable-tampons";
@@ -2490,8 +2491,22 @@ function releaseMicrophone(stream = microphoneStream) {
 
 async function getMicrophone(isCurrent) {
   useAudioSession("play-and-record");
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: { ideal: 1 }, sampleRate: { ideal: 48000 }, sampleSize: { ideal: 16 }, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-  // 허락이 늦게 오면 이 스트림만 끈다. 새로 시작한 녹음은 유지한다.
+  // 권한은 브라우저가 관리한다. 응답을 기다리는 중에 다시 누른 경우에만 요청을 이어받는다.
+  const request = pendingMicrophone ??= {
+    promise: navigator.mediaDevices.getUserMedia({ audio: {
+      channelCount: { ideal: 1 }, sampleRate: { ideal: 48000 }, sampleSize: { ideal: 16 },
+      echoCancellation: true, noiseSuppression: true, autoGainControl: true
+    } })
+  };
+  request.owner = isCurrent;
+  let stream;
+  try {
+    stream = await request.promise;
+  } finally {
+    if (request.owner === isCurrent) pendingMicrophone = undefined;
+  }
+  // 마지막으로 녹음을 누른 쪽만 스트림을 사용하거나 해제한다.
+  if (request.owner !== isCurrent) return null;
   if (!isCurrent() || document.hidden) {
     releaseMicrophone(stream);
     return null;
@@ -3127,6 +3142,7 @@ function resetSessionLesson() {
 }
 
 function restoreSessionState(id, total) {
+  cancelTypedDictation();
   const s = learningSession;
   const saved = readJsonObject(learningSessionStorageKey())[id];
   s.id = id;
@@ -3169,6 +3185,7 @@ function sessionExample(lesson) {
 // ---- 단계별 마크업 ----
 function sessionListenMarkup(lesson) {
   const s = learningSession;
+  const micHelp = typedDictationSupported() && iphoneMicHelp();
   const words = lesson.sentence.trim().split(/\s+/).filter(Boolean);
   const stage = s.subsShown
     ? `<p class="ls-sentence ls-sentence-shown">${interactiveSentenceMarkup(lesson.sentence, lesson.phrase, lesson.meaning)}</p>`
@@ -3189,7 +3206,8 @@ function sessionListenMarkup(lesson) {
       ${typedDictationSupported() ? `<button class="ls-dictate${typedDictation.state === "rec" ? " recording" : ""}" type="button" id="sessionDictate" data-act="dictate" aria-describedby="sessionDictateStatus">${typedDictationLabel()}</button>` : ""}
     </div>
     <p class="ls-dictate-status" id="sessionDictateStatus" aria-live="polite">${escapeHtml(typedDictation.note)}</p>
-    <textarea class="ls-typed" id="sessionTyped" rows="3" maxlength="600" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type what you hear…">${escapeHtml(s.typed)}</textarea>`;
+    <textarea class="ls-typed" id="sessionTyped" rows="3" maxlength="600" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type what you hear…">${escapeHtml(s.typed)}</textarea>
+    ${micHelp ? `<details class="ls-note"><summary>마이크 허용을 매번 묻나요?</summary>${escapeHtml(micHelp)}</details>` : ""}`;
 }
 
 const DICTATION_REASON_TEXT = {
@@ -3604,11 +3622,23 @@ function advanceLearningSession() {
 }
 
 // ---- 말하기 단계의 녹음과 음성 인식 ----
-function sessionMicMessage(error) {
-  const tail = "소리 내어 따라 말한 뒤 아래에서 스스로 골라 주세요.";
+function iphoneMicHelp() {
+  if (!/iPhone/.test(navigator.userAgent)) return "";
+  const setting = "페이지 메뉴 → 웹사이트 설정 → 마이크에서 ‘허용’을 선택하세요.";
+  if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) {
+    return `홈 화면 앱은 다시 열 때 권한을 또 물을 수 있어요. Safari에서 학습하려면 ${location.hostname}에 접속한 뒤 ${setting} 이 설정은 홈 화면 앱에는 적용되지 않을 수 있어요.`;
+  }
+  return /Version\/\S+.*Safari\//.test(navigator.userAgent) ? `Safari에서 이 사이트의 ${setting}` : "";
+}
+
+function sessionMicMessage(error, dictating = false) {
+  const tail = dictating ? "들린 내용을 직접 입력해도 돼요." : "소리 내어 따라 말한 뒤 아래에서 스스로 골라 주세요.";
   if (location.protocol === "file:") return `파일 모드에서는 마이크 권한이 불안정해요. start-app.cmd로 실행하거나, ${tail}`;
   const name = error?.name;
-  if (name === "NotAllowedError" || name === "SecurityError") return `마이크 권한이 꺼져 있어요. 주소창에서 허용하거나, ${tail}`;
+  if (name === "NotAllowedError" || name === "SecurityError") {
+    const help = iphoneMicHelp() || "브라우저의 사이트 설정에서 마이크 권한을 확인해 주세요.";
+    return `마이크를 사용할 수 없어요. ${help} ${tail}`;
+  }
   if (name === "NotFoundError" || name === "OverconstrainedError") return `사용할 수 있는 마이크를 찾지 못했어요. ${tail}`;
   return `녹음을 시작하지 못했어요. ${tail}`;
 }
@@ -3676,7 +3706,7 @@ async function toggleSessionRecording() {
     stopSessionRecording();
     return;
   }
-  if (sessionRecorder || rec.pending || document.hidden) return;
+  if (sessionRecorder || rec.pending || document.hidden || appView !== "session" || practiceToolsOpen()) return;
   stopSpeech();
   try { sessionAudio?.pause(); } catch { /* 재생 중이 아님 */ }
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
@@ -3799,10 +3829,18 @@ function cancelTypedDictation(note = "") {
   syncTypedDictation();
 }
 
+function stopTypedRecording() {
+  const { recorder, timer } = typedDictation;
+  clearTimeout(timer);
+  if (recorder?.state !== "recording") return;
+  recorder.stop();
+  releaseMicrophone(recorder.stream);
+}
+
 async function toggleTypedDictation() {
   const d = typedDictation;
-  if (d.state === "rec") { clearTimeout(d.timer); if (d.recorder?.state === "recording") d.recorder.stop(); return; }
-  if (d.state !== "idle") return;
+  if (d.state === "rec") { stopTypedRecording(); return; }
+  if (d.state !== "idle" || document.hidden || appView !== "session" || practiceToolsOpen()) return;
   // 다른 소리와 세션 녹음은 멈춘다(마이크를 하나만 쓴다).
   soundPlayId += 1;
   speakSequenceRunId += 1;
@@ -3834,14 +3872,14 @@ async function toggleTypedDictation() {
     recorder.start(250);
     d.state = "rec";
     d.note = "영어로 말해 주세요. 다 말하면 버튼을 다시 눌러요 (최대 30초).";
-    d.timer = setTimeout(() => { if (d.recorder === recorder && recorder.state === "recording") recorder.stop(); }, TYPED_DICTATION_MAX_MS);
+    d.timer = setTimeout(() => { if (d.recorder === recorder) stopTypedRecording(); }, TYPED_DICTATION_MAX_MS);
     syncTypedDictation();
   } catch (error) {
     if (token !== d.token) return;
     releaseMicrophone();
     d.recorder = null;
     d.state = "idle";
-    d.note = sessionMicMessage(error);
+    d.note = sessionMicMessage(error, true);
     syncTypedDictation();
   }
 }
@@ -4363,6 +4401,7 @@ function syncSettingsSheet() {
 function openSettingsSheet(trigger) {
   const dialog = $("#settingsSheet");
   if (!dialog || dialog.open) return;
+  if (microphoneStream || pendingMicrophone) interruptMicrophone();
   renderTtsVoicePanel();
   syncSettingsSheet();
   openSheet(dialog, trigger);
@@ -4743,8 +4782,8 @@ document.addEventListener("click", (event) => {
   if (learningControl) recordStudyActivity(10);
 });
 
-// 다른 앱·탭으로 넘어가거나 화면이 꺼지면 바로 마이크를 끈다. 돌아와도 저절로 다시 켜지 않는다(녹음 버튼을 눌러야 켜진다).
-function turnOffMicrophoneInBackground() {
+// 다른 화면으로 넘어가거나 화면이 꺼지면 바로 마이크를 끈다. 돌아와도 저절로 다시 켜지 않는다.
+function interruptMicrophone() {
   cancelTypedDictation("다른 화면으로 넘어가서 마이크를 껐어요. 다시 하려면 ‘말해서 적기’를 눌러 주세요.");
   if (sessionRecorder) {
     sessionRec.interrupted = true; // 지금까지 녹음한 부분은 남기고, 돌아왔을 때 이유를 알려 준다
@@ -4761,9 +4800,9 @@ function turnOffMicrophoneInBackground() {
   }
   releaseMicrophone();
 }
-document.addEventListener("visibilitychange", () => { if (document.hidden) turnOffMicrophoneInBackground(); });
-document.addEventListener("freeze", turnOffMicrophoneInBackground);
-window.addEventListener("pagehide", turnOffMicrophoneInBackground);
+document.addEventListener("visibilitychange", () => { if (document.hidden) interruptMicrophone(); });
+document.addEventListener("freeze", interruptMicrophone);
+window.addEventListener("pagehide", interruptMicrophone);
 // ---- 휴대폰 홈: 아래 탭 [학습] [내 기록]. 내 기록에는 오늘 복습(위)과 연속 학습·누적 지표(아래)가 있다(사용자 지정 혼합 B, 2026-12-02).
 // 데스크톱은 연속 학습·복습이 이미 왼쪽 위에 보여서 탭을 쓰지 않는다(CSS로 숨김). 뒤로 가기는 내 기록 → 학습 순서다.
 let homeTab = "learn";
