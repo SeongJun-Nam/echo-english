@@ -1,11 +1,13 @@
 // Shared headless-Chrome helper (CDP over WebSocket).
 import { spawn } from 'node:child_process';
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-export async function launch({ width = 1280, height = 900, touch = false, fakeMic = false } = {}) {
+export async function launch({ width = 1280, height = 900, touch = false, fakeMic = false, autoGrantMic = true } = {}) {
   // Chrome 위치: CHROME_PATH 환경변수 → Windows 기본 위치 → Linux(GitHub Actions) 기본 위치 순서.
   const chrome = process.env.CHROME_PATH || (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome');
   const port = 9200 + Math.floor(Math.random() * 700);
-  const proc = spawn(chrome, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${process.env.TEMP || process.env.TMPDIR || '/tmp'}/echo-cdp-${Date.now()}-${port}`, '--no-first-run', ...(process.platform === 'win32' ? [] : ['--no-sandbox']), ...(fakeMic ? ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] : []), 'about:blank'], { stdio: 'ignore' });
+  const micFlags = fakeMic ? ['--use-fake-device-for-media-stream'] : [];
+  if (fakeMic && autoGrantMic) micFlags.push('--use-fake-ui-for-media-stream');
+  const proc = spawn(chrome, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${process.env.TEMP || process.env.TMPDIR || '/tmp'}/echo-cdp-${Date.now()}-${port}`, '--no-first-run', ...(process.platform === 'win32' ? [] : ['--no-sandbox']), ...micFlags, 'about:blank'], { stdio: 'ignore' });
   let targets = [];
   for (let i = 0; i < 80; i++) { try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); if (targets.some((t) => t.type === 'page')) break; } catch {} await sleep(250); }
   const ws = new WebSocket(targets.find((t) => t.type === 'page').webSocketDebuggerUrl);

@@ -1291,3 +1291,22 @@
 - 검사. `dictate-flow` 28/28, `session-flow` 237/237, `nav-flow` 67/67, `tts-flow` 26/26, `news-daily-flow` 24/24, `smoke` 4/4. 사진 속 문장의 합성 음성을 MP4·WebM으로 인코딩해 운영 Whisper로 보냈고 두 파일에서 문장을 정확히 받아 적었다.
 - 캐시 `20261203-speaking-1`. 실제 아이폰 마이크로 녹음하는 검증은 남아 있다.
 - 운영 배포 `2021860` → `https://32e431ac.echo-english-db6.pages.dev` (`npx.cmd --yes wrangler@4.166.0 pages deploy pages-dist --project-name echo-english --branch main`). 운영 `access-flow` 46/46. 390px 크롬에서 사진 속 레슨 2번째 문장을 Kokoro 음성으로 녹음하고, 마이크를 놓은 뒤 인식 요청 한 번으로 문장이 표시되고 내 녹음을 들을 수 있는 것을 확인했다.
+
+## 2026-12-17 — Medium · iPhone 말해서 적기 권한 요청 (1/3 조사 완료)
+
+- 목표와 순서. 마이크 요청 경로·iOS 정책 확인 → 중복 요청 방지·안내·캐시 변경 → 회귀 검사 및 PR. 시작 시 origin/main 678750e와 동일하고 작업 트리는 깨끗했다. 운영 https://echo-english-db6.pages.dev/ 는 비로그인 401, 공개 manifest는 standalone, 시작 주소는 /?source=pwa였다.
+- app.js의 실제 getUserMedia 호출은 한 곳이고 정상적인 첫 탭은 한 번만 요청했다. python -m http.server 18764 --bind 127.0.0.1 및 tools/qa/cdp.mjs에서 응답을 보류하니 듣기 → 말해서 적기 → 다음 → 뒤로 → 다시 탭 시 아직 끝나지 않은 요청이 1개에서 2개가 됐다. 숨김 상태에서 받아쓰기 시작을 막는 검사도 빠져 있었다.
+- [Apple iPhone 설명서](https://support.apple.com/ko-kr/guide/iphone/iphb01fc3c85/ios)에서 Safari 페이지 메뉴의 웹사이트 설정과 마이크 허용을 확인했다. [WebKit 327237](https://bugs.webkit.org/show_bug.cgi?id=327237)은 홈 화면 앱을 완전히 종료한 뒤 다시 물으며 Safari의 사이트별 설정이 적용되지 않는다는 공개 제보다. 모든 iOS 버전에서 같은 동작이 보장되진 않는다. iPhone 실기기는 확인하지 못했다.
+
+### 2/3 수정 완료
+
+- 듣기와 말하기가 아직 응답을 받지 못한 getUserMedia 요청만 공유하고 마지막 명시적 녹음 동작이 결과를 처리한다. 취소 후 새 동작이 없으면 늦은 스트림은 폐기한다. 허용·거부 시 대기 상태를 비우며 권한 캐시나 재접속 시 자동 녹음은 없다. 숨김·비학습 화면의 시작을 차단하고 레슨 교체 시 받아쓰기를 취소한다. 받아쓰기 종료와 시간제한 시 즉시 트랙을 해제한다.
+- iPhone Safari와 홈 화면 앱의 듣기 입력란 아래에 접이식 안내를 추가하고 거부 시 문맥에 맞는 안내와 직접 입력 방법을 표시한다. 캐시 20261217-mic-1로 index.html과 service-worker.js를 맞췄다.
+- node --check app.js, node --check service-worker.js, git diff --check 통과. 같은 CDP 재현에서 재탭 뒤에도 요청 1개, 가상 마이크 녹음 후 종료 클릭 직후 트랙 live → ended를 확인했다. 실제 iOS 요청 창은 모의 검사 범위 밖이다.
+
+### 3/3 회귀 검사 및 PR 준비
+
+- Chrome의 가상 마이크와 CDP로 검사했다. Browser.setPermission에 audioCapture를 쓰면 descriptor 오류가 나고, microphone으로 바꿔도 기존 가상 UI가 거부를 무시했다. cdp.mjs에 자동 허용을 끄는 선택지를 추가해 브라우저 거부 → 명시적 재시도 → 허용 및 새 문서의 기존 허용 사용을 확인했다. 추가 검사에서 설정 창 뒤로 녹음이 지속되는 것을 재현해 설정을 열 때도 중단하도록 고쳤다.
+- 서버 실행 후 PowerShell에서 `$env:ECHO_URL='http://127.0.0.1:18764/'`로 `node tools/qa/mic-permission-flow.mjs` 15/15, dictate-flow 28/28, session-flow 237/237, tts-flow 26/26, smoke 4/4 통과. nav-flow는 일일 뉴스가 빠져 기사 선택과 요약이 63/67이었다. 이 PC의 main 작업 폴더에서 생성된 content/news와 audio/tts/af_heart/news만 읽는 임시 로컬 서버(18765)를 연결해 67/67 통과. 임시 서버와 파일은 정리했다.
+- 추가로 390px 안내 표시, 시간제한 단축 모의 후 전송 전 트랙 종료, 새 문서에서 권한 철회 반영을 확인했다. iPhone UI는 사용자 에이전트와 standalone 상태 모의에 한정했다. 실기기 Safari와 홈 화면 앱 완전 종료 후 재실행은 미확인이다. SeongJun-Nam/iphone-mic-permission → main PR로만 제출하며 병합·배포하지 않는다.
+- 제출 결과. 수정 커밋 `1ccac2e`로 [PR #1](https://github.com/SeongJun-Nam/echo-english/pull/1)을 열었다. `gh pr view 1`에서 OPEN, MERGEABLE, CLEAN이며 확인 시점에 요청된 리뷰·댓글·등록된 PR 검사는 없었다. 기존 워크플로는 main 푸시 또는 수동 실행용이다.
