@@ -1488,3 +1488,22 @@
 - "재생 29번 모두 실제로 진행됐고"는 틀린 말이다. 재생 요청 29번 가운데 끝까지 받아들여진 것은 고정 주소 15번, 배포별 주소 20번이고, 나머지 14번과 9번은 `AbortError`로 끊겼다. 검사가 재생 도중 다음 버튼을 빠르게 누른 탓으로 보인다. 재생 시간을 재는 코드가 앞뒤 재생을 겹쳐 세서 29번으로 잘못 나왔다.
 - 재생 시간이 늘어난 것까지 확인한 것은 고정 주소의 미리 듣기, 첫 문장 자동 재생, 정답 음성, 다시 듣기다. 배포별 주소의 다시 듣기는 재생 요청 성공까지만 봤다.
 - GitHub 저장소 비밀값에 `CLOUDFLARE_API_TOKEN`과 `ECHO_PIPELINE_KEY`가 없어서, main에 병합해도 `deploy.yml`은 빌드·검사만 하고 배포를 건너뛴다. 운영 반영은 매일 배포 폴더에 origin/main을 합친 뒤에 된다.
+
+## 2026-12-31 — Medium · 말하기는 한국어 먼저, 마이크 허용 안내
+
+- 요청: 주인이 아이폰(카카오톡 안의 브라우저)에서 시험 주소를 써 보고 두 가지를 말했다. ① 말하기 단계에서 한국어를 먼저 보고 영어로 떠올리게, 막히면 바로 아래에 영어가 나오게. ② 마이크 허용을 자꾸 묻지 않게.
+- ① 말하기 단계(커밋 `5abc869`): 처음부터 한국어 뜻과 빈칸이 보인다. "영어 보기"(`#sessionReveal`, `learningSession.speakShown`)를 누르면 한국어는 남고 영어가 바로 아래에 펼쳐진다. "영어 가리기"로 다시 가린다. 문장이나 단계를 옮기면 한국어만 보이는 상태로 돌아간다. 순서는 1 녹음, 2 원문 듣기, 3 비교다. 들어올 때 저절로 재생하지 않는다. 한국어 뜻이 없는 문장은 영어를 바로 보여 준다. 받아 적기 비교, 복습 일정, 목소리, 속도는 그대로다.
+- ② 원인: 우리 코드는 단추를 누를 때만 녹음마다 한 번 요청한다. 페이지를 열 때 요청하거나 새로 고치는 곳은 없다. WebKit이 허용을 짧게만 기억한다.
+  - [WebKit 소스](https://github.com/WebKit/WebKit/blob/main/Source/WebKit/UIProcess/UserMediaPermissionRequestManagerProxy.cpp): 허용은 열려 있는 페이지에만 붙는다. 새 문서를 열면 지우고(`resetAccess`), 마이크를 끈 뒤 10분이 지나도 지운다(`InactiveMediaCaptureStreamRepromptIntervalInMinutes` 기본 10). `history.pushState` 같은 같은 문서 이동에서는 지우지 않는다. main 소스 기준이라 설치된 iOS와 다를 수 있다.
+  - Safari: [Apple 설명서](https://support.apple.com/ko-kr/guide/iphone/iphb01fc3c85/ios)의 페이지 메뉴 → 웹사이트 설정, 또는 설정 앱 → 앱 → Safari → 마이크에서 "허용"을 고르면 먼저 묻지 않는다.
+  - 홈 화면 앱: [WebKit 327237](https://bugs.webkit.org/show_bug.cgi?id=327237)에 다시 열 때마다 묻고 Safari의 사이트별 설정이 적용되지 않는다는 제보가 있다. 2026-12-28에도 iOS 27.0.1에서 마이크만 써도 같다는 댓글이 있고 상태는 NEW다.
+  - 다른 앱 안의 브라우저: 그 앱이 허용을 대신 답하지 않으면 매번 묻는다([Apple 문서](https://developer.apple.com/documentation/webkit/wkuidelegate/webview(_:requestmediacapturepermissionfor:initiatedbyframe:type:decisionhandler:))의 기본값이 prompt). 카카오톡이 어떻게 답하는지는 확인하지 못했다.
+- ② 수정: 아이폰에서 다른 앱 안의 브라우저(`inAppBrowser`)면 마이크를 처음 누를 때 안내(`#micHelp`)를 한 번 펼친다. 카카오톡이면 "Safari로 열기" 단추(`kakaotalk://web/openExternal`)도 보인다. 이 주소는 카카오 공식 문서에서 확인하지 못했고 개발자들이 쓰는 방식이라, 공유 단추로 여는 방법을 함께 적었다. 안내는 말하기 단계에도 넣었다. 마이크를 녹음하는 동안만 켜는 규칙은 그대로다.
+- 캐시 `20261230-flow-1` → `20261231-speak-1`.
+- 검사: session-flow 512개(묶음별 home 60, news·daily 170, mic 10, narrow 1, flow·plan 34, gist 93, hide 51, recall 93), review-flow 81/81, mic-permission-flow 21/21(새 검사 6개), dictate-flow 28/28, dictation-flow 8/8, profile-flow 42/42, news-flow 48/48, tts-flow 26/26, 뉴스 연결 조건 nav-flow 67/67·news-daily-flow 24/24, smoke 4/4씩. card-depth 통과. contrast-check·layout-check·dead-code는 예전부터 있던 항목만. control-audit은 말하기 상태 두 개만 돌렸고 예외 0. 줄바꿈 검사는 7개 폭, 영어를 가린 상태와 펼친 상태, 안내를 펼친 상태까지 294번에 0건.
+- 실패와 복구:
+  - 검사를 세 줄로 동시에 돌리니 녹음 시작과 페이지 열기가 늦어 마이크·복습·화면 이동 검사 일부가 실패했다. CPU가 90%를 넘는 상태였다. 하나씩 다시 돌려 모두 통과했다. 녹음 검사는 다른 묶음과 동시에 돌리지 않는다.
+  - 뉴스 묶음 2건은 말하기에서 영어 문장이 보이기를 기대하던 옛 기대값이라 새 동작으로 고쳤다.
+  - 360px에서 영어 문장의 마지막 줄에 단어 하나가 남아 글자를 18px로 줄였다.
+- 시험 배포: 같은 시험 주소에 다시 올렸다. 초대 없이는 모두 401/403, 초대로 들어가면 새 버전과 새 말하기 화면이 뜬다. 운영 배포는 그대로다. 틀린 코드를 넣는 검사는 주인까지 막을 수 있어 돌리지 않았다.
+- 남은 리스크: 실제 아이폰에서 "Safari로 열기" 단추와 Safari의 "허용" 고정을 확인하지 못했다. Safari에서는 초대 코드를 다시 넣어야 하고 학습 기록도 카카오톡과 따로 쌓인다.
