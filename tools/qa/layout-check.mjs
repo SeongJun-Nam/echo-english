@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { GIST_INTRO_OFF } from './cdp.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const outFile = process.argv[2] || path.join(process.env.TEMP || here, 'echo-layout.json');
@@ -33,6 +34,7 @@ const cases = [[1600], [1440], [1280], [1024], [768], [390, { touch: true, revie
 const results = {};
 await send('Page.enable');
 await send('Runtime.enable');
+await send('Page.addScriptToEvaluateOnNewDocument', { source: GIST_INTRO_OFF });
 for (const [width, opts = {}] of cases) {
   await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url: `http://127.0.0.1:8765/?audit=${Date.now()}` });
@@ -51,7 +53,7 @@ for (const [width, opts = {}] of cases) {
     if (o.sheet === 'lesson') { click('#homePick'); await wait(400); }
     if (o.sheet === 'settings') { click('#homeSettings'); await wait(400); }
     if (o.step) { for (let i = 0; i < o.step; i++) click('#sessionNext'); await wait(200); }
-    if (o.summary) { for (let n = 0; n < 5; n++) { for (let i = 0; i < 3; i++) click('#sessionNext'); click('[data-self=same]'); click('#sessionNext'); } await wait(200); }
+    if (o.summary) { for (let n = 0; n < 5; n++) { for (let i = 0; i < 3; i++) click('#sessionNext'); click('[data-self=same]'); click('#sessionNext'); } click('#sessionSecondary'); await wait(200); }
     if (o.tool) { click('#sessionTools'); click('[data-tool="' + o.tool + '"]'); await wait(400); }
     await new Promise(r => setTimeout(r, 150));
     const result = auditDoc(document, window, ${JSON.stringify(label)});

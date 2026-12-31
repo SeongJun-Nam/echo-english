@@ -55,7 +55,7 @@ async function guestRun(width, touch) {
   await b.ev('window.__spoken.length = 0; true');
   await b.click('#reviewPlay'); await b.click('[data-rv=sentence]');
   const sp = await b.ev('window.__spoken');
-  r.check(`${tag}: ▶ plays the item and 문장으로 듣기 plays the source sentence (${sp.map((x) => x.rate.toFixed(2))})`, sp.length === 2 && sp[0].text === 'wants' && sp[1].text === SENT.wants && Math.abs(sp[0].rate - 0.8 * 0.94) < 0.02);
+  r.check(`${tag}: ▶ plays the item and 문장으로 듣기 plays the source sentence (${sp.map((x) => x.rate.toFixed(2))})`, sp.length === 2 && sp[0].text === 'wants' && sp[1].text === SENT.wants && Math.abs(sp[0].rate - 1) < 0.02);
   await b.click('#reviewNext');
   r.check(`${tag}: 보기 reveals the word with the sentence, word highlighted`, (await text(b, '#reviewItemText')).trim() === 'wants' && await b.ev("document.querySelector('#reviewSentence mark')?.textContent.trim()") === 'wants' && /따라 말해/.test(await text(b, '#reviewBody')) && await b.ev("document.querySelector('#reviewNext').disabled") === true);
   await b.click('[data-rv-pick=known]');
@@ -74,8 +74,12 @@ async function guestRun(width, touch) {
   const vocab = await store(b, 'echoVocabulary:guest');
   const d1 = await b.ev('dateKeyAfter(1)');
   r.check(`${tag}: tampon: 다시 볼래요 -> interval 1, due tomorrow (${vocab.tampon.due} = ${d1}), not retired`, vocab.tampon.interval === 1 && vocab.tampon.due === d1 && !vocab.tampon.retired && vocab.tampon.repetitions === 0);
-  // --- item 3: chunk with meaning, interval 3 -> 7
-  await b.click('#reviewNext');
+  // --- item 3: chunk with meaning, interval 3 -> 7. 뜻을 보고 영어로 말해 보는 카드(2026-12-28)
+  const say = await b.ev("({ body: document.querySelector('#reviewBody').textContent, title: document.querySelector('#reviewStageTitle').textContent, next: document.querySelector('#reviewNext').textContent, blanks: document.querySelectorAll('#reviewBody .rv-blank i').length, cloze: document.querySelector('#reviewBody .rv-cloze')?.textContent.trim(), play: !!document.querySelector('#reviewPlay') })");
+  r.check(`${tag}: chunk with meaning asks to say it: meaning shown, answer hidden, cloze sentence, 정답 보기 (${say.cloze})`, say.title.replace(/\u00A0/g, ' ') === '영어로 말해 보세요' && /자세히 알아보다 \/ 검토하다/.test(say.body) && !/looking into/i.test(say.body) && say.next === '정답 보기' && say.blanks === 2 && /^They are\s+using biodegradable materials\.$/.test(say.cloze) && !say.play, JSON.stringify(say));
+  await b.ev('window.__spoken.length = 0; true');
+  await b.click('#reviewNext'); await sleep(150);
+  r.check(`${tag}: 정답 보기 reads the answer aloud once and asks 바로 말할 수 있었나요`, JSON.stringify((await b.ev('window.__spoken')).map((x) => x.text)) === '["looking into"]' && (await text(b, '#reviewPickLabel')).replace(/\u00A0/g, ' ') === '바로 말할 수 있었나요?' && (await text(b, '[data-rv-pick=known] b')) === '말했어요');
   const meaningShown = /자세히 알아보다 \/ 검토하다/.test(await text(b, '#reviewBody'));
   r.check(`${tag}: chunk shows its stored meaning and the sentence with the chunk highlighted`, meaningShown && (await text(b, '#reviewItemText')).trim() === 'looking into' && await b.ev("/looking into/i.test(document.querySelector('#reviewSentence mark')?.textContent || '')"));
   await b.click('[data-rv-pick=known]'); await b.click('#reviewNext');
@@ -153,6 +157,19 @@ async function meaningRun() {
   const item = await b.ev("loadReviewItems().find((x) => x.kind === 'chunk')");
   const meaning = await b.ev("lessons()[0].meaning");
   r.check(`${tag}: 조금 달라요 chunk is saved with its meaning (${item?.meaning})`, item && item.text === 'wants to find' && item.meaning === meaning && meaning.length > 2 && item.interval === 1);
+  // 거의 같아요로 끝낸 문장의 덩어리는 3일 뒤부터, 같은 덩어리를 나중에 조금 달라요로 고르면 내일로 당겨진다(2026-12-28).
+  for (let k = 0; k < 3; k++) await b.click('#sessionNext');
+  await b.click('[data-self=same]'); await b.click('#sessionNext');
+  const phrase2 = await b.ev("lessons()[1].phrase");
+  const keptItem = await b.ev(`loadReviewItems().find((x) => x.text === ${JSON.stringify(phrase2)})`);
+  r.check(`${tag}: 거의 같아요 chunk is kept with origin lesson, first review in 3 days (${keptItem?.due})`, keptItem && keptItem.origin === 'lesson' && keptItem.interval === 3 && keptItem.count === 0 && keptItem.due === (await b.ev('dateKeyAfter(3)')) && keptItem.meaning === (await b.ev("lessons()[1].meaning")));
+  r.check(`${tag}: kept chunk is not due today and shows its own reason later`, (await b.ev("dueReviewItems().length")) === 0 && (await b.ev(`(() => { const s = readJsonObject(reviewStorageKey()); Object.values(s).forEach((e) => { e.due = todayKey(); }); localStorage.setItem(reviewStorageKey(), JSON.stringify(s)); return dueReviewItems().find((x) => x.text === ${JSON.stringify(phrase2)}); })()`))?.reason === '레슨에서 익힌 핵심 덩어리');
+  await b.ev(`addReviewItems([{ text: ${JSON.stringify(phrase2)}, kind: 'chunk', meaning: 'x', kept: true }], 'news|bundled|L1', 'x')`);
+  const keptAgain = await b.ev(`loadReviewItems().find((x) => x.text === ${JSON.stringify(phrase2)})`);
+  r.check(`${tag}: keeping the same chunk again leaves its schedule alone`, keptAgain.interval === 3 && keptAgain.count === 0 && keptAgain.origin === 'lesson' && keptAgain.meaning === keptItem.meaning);
+  await b.ev(`addReviewItems([{ text: ${JSON.stringify(phrase2)}, kind: 'chunk', meaning: 'x' }], 'news|bundled|L1', 'x')`);
+  const moved = await b.ev(`loadReviewItems().find((x) => x.text === ${JSON.stringify(phrase2)})`);
+  r.check(`${tag}: 조금 달라요 on a kept chunk moves it to tomorrow at interval 1`, moved.interval === 1 && moved.due === (await b.ev('dateKeyAfter(1)')) && moved.count === 1 && moved.origin === undefined && moved.meaning === keptItem.meaning);
   r.check(`${tag}: no console exceptions`, b.errors.length === 0, b.errors.join(' | '));
   await b.close();
 }
