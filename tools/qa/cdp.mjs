@@ -1,7 +1,8 @@
 // Shared headless-Chrome helper (CDP over WebSocket).
 import { spawn } from 'node:child_process';
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-export async function launch({ width = 1280, height = 900, touch = false, fakeMic = false, autoGrantMic = true } = {}) {
+export const GIST_INTRO_OFF = "try { if (localStorage.getItem('echoGistIntro') === null) localStorage.setItem('echoGistIntro', 'false'); } catch {}";
+export async function launch({ width = 1280, height = 900, touch = false, fakeMic = false, autoGrantMic = true, gistIntro = false } = {}) {
   // Chrome 위치: CHROME_PATH 환경변수 → Windows 기본 위치 → Linux(GitHub Actions) 기본 위치 순서.
   const chrome = process.env.CHROME_PATH || (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome');
   const port = 9200 + Math.floor(Math.random() * 700);
@@ -26,6 +27,8 @@ export async function launch({ width = 1280, height = 900, touch = false, fakeMi
     return r.result?.result?.value;
   };
   await send('Runtime.enable'); await send('Page.enable');
+  // 검사 대부분은 첫 문장 듣기부터 본다. 설정에서 미리 듣기를 꺼 둔 사용자와 같은 상태로 시작한다(gistIntro: true면 앱 기본값 그대로).
+  if (!gistIntro) await send('Page.addScriptToEvaluateOnNewDocument', { source: GIST_INTRO_OFF });
   const api = {
     send, ev, errors, logs, touch,
     async viewport(w, h = height) { await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false }); },

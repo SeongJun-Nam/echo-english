@@ -952,10 +952,13 @@ body { word-break: keep-all; overflow-wrap: break-word; }
   left: 50%;
   bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   z-index: 1000;
+  /* left: 50% 때문에 폭이 화면 절반으로 줄어 짧은 문장도 두 줄이 됐다. 내용 폭만큼 쓰고 화면 폭에서만 꺾는다. */
+  width: max-content;
   max-width: calc(100vw - 32px);
   padding: 12px 18px;
   border-radius: 999px;
   background: #1f2d29;
+  text-wrap: balance;
   color: #fff;
   font-size: 13px;
   font-weight: 700;
@@ -1086,9 +1089,6 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .touch-mobile .learning-session { scroll-margin-top: 88px; }
 .ls-panel { display: grid; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
 .ls-muted { color: var(--muted); font-size: 12px; }
-.ls-notation { color: var(--ink); font-size: 22px; line-height: 1.5; letter-spacing: .01em; overflow-wrap: anywhere; }
-.ls-note-group.key { color: var(--green); background: var(--mint); border-radius: 8px; padding: 0 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.ls-note-break { color: var(--muted); font-weight: 500; }
 .ls-key-sound b { color: var(--green); margin-right: 4px; }
 .ls-beats { display: flex; align-items: flex-end; gap: 6px; height: 34px; }
 .ls-beats i { flex: 1; height: 10px; border-radius: 6px; background: var(--line); }
@@ -1534,7 +1534,7 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .quick-chip small { color: var(--muted); font-size: 12px; }
 .quick-ico { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--mint); color: var(--muted); }
 .quick-ico svg { width: 20px; height: 20px; }
-.quick-chip:last-child .quick-ico svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#quickReview .quick-ico svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .quick-chip.lit .quick-ico { background: var(--flame-soft); color: var(--flame); }
 .quick-chip.go { border-color: var(--green); }
 .quick-chip.go b, .quick-chip.go .quick-ico { color: var(--green); }
@@ -1549,7 +1549,7 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .records-head p { margin: 0; color: var(--muted); font-size: 14px; }
 .records-empty { margin: 0; padding: 18px 16px; border: 1px dashed var(--line); border-radius: 18px; color: var(--muted); font-size: 14px; line-height: 1.55; word-break: keep-all; }
 @media (max-width: 760px) {
-.home-quick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px; order: -2; }
+.home-quick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; order: -2; padding: 14px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); }
 .home-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(2, 1fr); padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--card) 92%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .home-tabbar[hidden] { display: none; }
 body[data-view="home"] { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
@@ -1561,7 +1561,7 @@ body[data-home-screen="records"] .records-empty:not([hidden]) { display: block; 
 body[data-home-screen="records"] .home-overview .home-panel { order: 1; }
 }
 
-.touch-mobile .home-quick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px; order: -2; }
+.touch-mobile .home-quick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; order: -2; padding: 14px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); }
 .touch-mobile .home-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(2, 1fr); padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--card) 92%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .touch-mobile .home-tabbar[hidden] { display: none; }
 .touch-mobile body[data-view="home"] { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
@@ -1592,3 +1592,85 @@ body[data-home-screen="records"] .home-overview .home-panel { order: 1; }
 /* 4) 내 기록 탭: 앱 이름 아래 문구를 숨겨 제목이 겹쳐 보이지 않게 */
 @media (max-width: 760px) { body[data-home-screen="records"] .app-bar-brand span { display: none; } }
 .touch-mobile body[data-home-screen="records"] .app-bar-brand span { display: none; }
+
+/* ===== 학습 고리 개선 (2026-12-28) ===== */
+/* ① 복습: 뜻을 보고 영어로 말해 보는 카드 */
+.rv-say { gap: 12px; padding: 26px 18px; }
+.rv-prompt { margin: 0; color: var(--ink); font-size: 24px; font-weight: 700; line-height: 1.35; letter-spacing: -.01em; text-wrap: balance; }
+.rv-cloze { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.9; overflow-wrap: anywhere; }
+.rv-blank { display: inline-flex; gap: 6px; margin: 0 2px; vertical-align: baseline; }
+.rv-blank i { display: inline-block; height: 1.1em; border-bottom: 2px solid var(--green); border-radius: 2px 2px 0 0; background: color-mix(in srgb, var(--green) 10%, transparent); vertical-align: -0.2em; }
+
+/* ② 말하기: 말하기 → 원문 듣기 → 비교를 번호로 보여 주고, 녹음을 주 버튼으로 둔다 */
+.ls-speak-step { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 10px; }
+.ls-step-no { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--mint); color: var(--green); font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ls-speak-step .ls-ghost { width: 100%; }
+@media (min-width: 761px) { .ls-speak-step { max-width: 460px; } }
+.ls-rec-btn { width: 100%; min-height: 58px; padding: 8px 14px; border: 1.5px solid var(--green); border-radius: 16px; background: var(--green); color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; transition: transform .2s cubic-bezier(.16, 1, .3, 1); }
+.ls-rec-btn:active { transform: scale(.98); }
+.ls-rec-btn.recording { border-color: var(--bad); background: var(--bad); }
+.ls-rec-btn.recording::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: #fff; animation: blink 1s ease-in-out infinite; }
+.ls-rec-btn.again { min-height: 46px; background: var(--card); color: var(--green); font-size: 14px; }
+.ls-rec-btn:disabled { opacity: .6; cursor: default; }
+.ls-rec-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.ls-choice.suggested { border-color: color-mix(in srgb, var(--green) 55%, var(--line)); }
+.ls-choice-tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--green); color: #fff; font-size: 11px; font-style: normal; font-weight: 800; vertical-align: 2px; }
+.ls-recog-verdict { margin: 0; color: var(--ink); font-size: 14px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .ls-rec-btn { transition: none; } .ls-rec-btn.recording::before { animation: none; } }
+
+/* ③ 레슨 흐름: 레슨 전체 진행 막대, 마무리 듣기 */
+#learningSession .ls-top { border-bottom: 0; }
+.ls-lesson-bar { height: 4px; background: var(--line); overflow: hidden; }
+.ls-lesson-bar i { display: block; width: 0; height: 100%; border-radius: 0 99px 99px 0; background: var(--green); transition: width .25s ease; }
+.ls-replay .ls-ghost { justify-self: start; min-width: 180px; }
+.ls-replay .ls-ghost.speaking { border-color: var(--green); background: var(--mint); color: var(--green); }
+@media (prefers-reduced-motion: reduce) { .ls-lesson-bar i { transition: none; } }
+
+/* ④ 홈 "오늘 할 일"(휴대폰): 연속 일수, 하루 목표, 복습, 새 레슨을 한 카드에 순서대로 */
+.home-plan { --flame: #ef6b3a; --flame-soft: #fff0e8; }
+.plan-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.plan-head h2 { margin: 0; font-size: 17px; letter-spacing: -.01em; }
+.plan-streak { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px 4px 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; transition: transform .2s cubic-bezier(.16, 1, .3, 1); }
+.plan-streak:active { transform: scale(.98); }
+.plan-streak:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.plan-streak b { font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.plan-streak .quick-ico { width: 28px; height: 28px; border-radius: 50%; }
+.plan-streak .quick-ico svg { width: 17px; height: 17px; }
+.plan-streak.lit .quick-ico { background: var(--flame-soft); color: var(--flame); }
+.plan-goal { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.plan-goal-bar { display: block; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.plan-goal-bar i { display: block; width: 0; height: 100%; border-radius: 99px; background: var(--green); transition: width .25s ease; }
+.plan-goal b { color: var(--muted); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.plan-goal.done b { color: var(--green); }
+.home-plan .quick-chip { width: 100%; }
+.home-plan .quick-chip[hidden] { display: none; }
+.home-plan .quick-chip small { display: block; white-space: normal; overflow-wrap: anywhere; text-wrap: pretty; }
+#planNew .quick-ico svg { fill: currentColor; }
+@media (prefers-reduced-motion: reduce) { .plan-streak, .plan-goal-bar i { transition: none; } }
+
+/* 본문 마지막 줄에 어절 하나만 남지 않게 한다(줄바꿈 규칙). 제목·영어 문장처럼 따로 정한 곳은 그 규칙이 우선한다. */
+p, li, dd, dt, figcaption, td { text-wrap: pretty; }
+
+/* 레슨 흐름 (2026-12-29): 미리 듣기와 레슨 완료 화면의 비교 */
+.ls-gist-compare { color: var(--ink); font-size: 14px; }
+.ls-gist-compare b { display: inline-block; color: var(--green); }
+.ls-gist-compare > span { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
+/* 문장이 두 개인 안내: 자리가 모자라면 문장 사이에서만 줄을 나눈다 */
+.ls-by-sentence > span { display: inline-block; }
+/* 말하기 단계: 한국어 뜻 먼저, 영어는 단추로 바로 아래에 */
+#sessionRecStatus { white-space: pre-line; }
+.ls-reveal { justify-self: start; }
+.ls-reveal[aria-expanded="false"] { border-color: var(--green); color: var(--green); }
+.ls-mic-help { scroll-margin-bottom: 104px; }
+.ls-mic-help > p { margin: 8px 0 0; }
+.ls-mic-help > summary { padding: 10px 0; cursor: pointer; }
+.ls-mic-help > .ls-ghost { display: inline-flex; align-items: center; margin-top: 10px; text-decoration: none; }
+.ls-hide-nudge { display: block; margin-top: 2px; color: var(--green); font-weight: 700; }
+/* 꺼내 말하기: 관문 화면의 순서 안내, 다시 나온 카드 표시, 요약의 결과 한 줄 */
+.ls-recall-steps { margin: 0; list-style: none; gap: 12px; font-size: 15px; }
+.rv-again-tag { display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 999px; background: var(--mint); color: var(--green); font-size: 12px; font-style: normal; font-weight: 800; letter-spacing: 0; vertical-align: 2px; }
+.ls-recall-note > span { display: block; }
+/* 좁은 화면에서도 한 줄에 한글 12자는 들어가게 글자를 줄인다(문장 번역은 복습 카드의 뜻보다 길다) */
+@media (max-width: 760px) { #sessionKoPrompt { font-size: 20px; } }
+@media (max-width: 380px) { #sessionKoPrompt + .ls-sentence-small { font-size: 18px; } }
+@media (max-width: 380px) { .ls-sentence:not(.ls-sentence-small, .ls-sentence-shown) { font-size: 23px; } }
