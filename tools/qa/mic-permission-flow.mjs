@@ -121,6 +121,24 @@ try {
   r.check("마이크를 처음 누르면 안내가 펼쳐지고 녹음은 그대로 된다", await b.ev("micHelp.open && calls === 1 && live()"));
   await clickMic();
   await waitFor("typedDictation.state === 'idle'");
+  // 카카오톡 안에서 실제로 보이는 높이(656px)에서 안내와 마이크 단추가 아래 막대에 가려지지 않는다.
+  const seen = async (mic) => {
+    await b.ev("micHelpState.open = micHelpState.shown = false; drawLearningSession(); scrollTo(0, 0); true");
+    await b.click(mic);
+    await waitFor("live()");
+    await sleep(300);
+    const v = await b.ev(`(() => { const box = (s) => document.querySelector(s).getBoundingClientRect(); return { mic: box("${mic}").top, help: box("#micHelp").bottom, link: box("#openSafari").bottom, foot: box(".ls-foot").top }; })()`);
+    await b.click(mic);
+    await waitFor("!live() && typedDictation.state === 'idle' && !sessionRec.pending");
+    return { ...v, ok: v.mic >= 0 && v.link <= v.foot && v.help <= v.foot };
+  };
+  await b.viewport(390, 656);
+  const atListen = await seen("#sessionDictate");
+  for (let i = 0; i < 3; i++) await b.click("#sessionNext");
+  const atSpeak = await seen("#sessionRecBtn");
+  for (let i = 0; i < 3; i++) await b.click("#sessionBack");
+  await b.viewport(390);
+  r.check("작은 화면에서도 처음 펼친 안내와 마이크 단추가 함께 보인다", atListen.ok && atSpeak.ok, JSON.stringify([atListen, atSpeak]));
   await b.ev("document.querySelector('#micHelp').open = false; true"); await sleep(100);
   for (let i = 0; i < 3; i++) await b.click("#sessionNext");
   await b.click("#sessionRecBtn");

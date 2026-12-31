@@ -1661,6 +1661,7 @@ p, li, dd, dt, figcaption, td { text-wrap: pretty; }
 #sessionRecStatus { white-space: pre-line; }
 .ls-reveal { justify-self: start; }
 .ls-reveal[aria-expanded="false"] { border-color: var(--green); color: var(--green); }
+.ls-mic-help { scroll-margin-bottom: 104px; }
 .ls-mic-help > p { margin: 8px 0 0; }
 .ls-mic-help > summary { padding: 10px 0; cursor: pointer; }
 .ls-mic-help > .ls-ghost { display: inline-flex; align-items: center; margin-top: 10px; text-decoration: none; }

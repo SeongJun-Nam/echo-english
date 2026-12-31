@@ -3959,6 +3959,8 @@ function showMicHelpOnce() {
   if (micHelpState.shown || !inAppBrowser()) return;
   micHelpState.shown = micHelpState.open = true;
   $("#micHelp")?.setAttribute("open", "");
+  // 작은 화면에서는 안내가 아래 막대에 가려진다. 화면을 다시 그린 뒤 보이는 곳까지만 옮긴다.
+  requestAnimationFrame(() => $("#micHelp")?.scrollIntoView({ block: "nearest", behavior: "instant" }));
 }
 
 function sessionMicMessage(error, dictating = false) {
