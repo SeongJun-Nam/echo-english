@@ -18,7 +18,7 @@ export const STATES = [
   ['session summary', `click('#homeStart'); await wait(200); for (let n = 0; n < 5; n++) { for (let i = 0; i < 3; i++) click('#sessionNext'); click('[data-self=diff]'); click('#sessionNext'); } click('#sessionSecondary'); await wait(200);`],
   ['session 꺼내 말하기 관문', `click('#homeStart'); await wait(200); for (let n = 0; n < 5; n++) { for (let i = 0; i < 3; i++) click('#sessionNext'); click('[data-self=same]'); click('#sessionNext'); } await wait(200);`],
   ['session 꺼내 말하기 카드 (한 번 더, 정답)', `click('#homeStart'); await wait(200); for (let n = 0; n < 5; n++) { for (let i = 0; i < 3; i++) click('#sessionNext'); click('[data-self=same]'); click('#sessionNext'); } click('#sessionNext'); for (let n = 0; n < 5; n++) { click('#reviewNext'); click('[data-rv-pick=again]'); click('#reviewNext'); } click('#reviewNext'); click('[data-rv-pick=known]'); await wait(200);`],
-  ['session 말하기 (글자 가림)', `click('#homeStart'); await wait(200); for (let i = 0; i < 3; i++) click('#sessionNext'); click('#sessionHide'); await wait(200);`],
+  ['session 말하기 (영어 보기)', `click('#homeStart'); await wait(200); for (let i = 0; i < 3; i++) click('#sessionNext'); click('#sessionReveal'); await wait(200);`],
   // 검사 도구는 미리 듣기를 꺼 둔 채 시작하므로 설정 스위치로 켠다.
   ['session 미리 듣기', `click('#gistIntroSwitch'); click('#homeStart'); await wait(200); click('[data-gist=mid]'); await wait(200);`],
   ['session summary (비교)', `click('#gistIntroSwitch'); click('#homeStart'); await wait(200); click('[data-gist=mid]'); click('#sessionNext'); for (let n = 0; n < 5; n++) { for (let i = 0; i < 3; i++) click('#sessionNext'); click('[data-self=same]'); click('#sessionNext'); } click('#sessionSecondary'); click('[data-gist=high]'); await wait(200);`],

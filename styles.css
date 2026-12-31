@@ -1601,7 +1601,7 @@ body[data-home-screen="records"] .home-overview .home-panel { order: 1; }
 .rv-blank { display: inline-flex; gap: 6px; margin: 0 2px; vertical-align: baseline; }
 .rv-blank i { display: inline-block; height: 1.1em; border-bottom: 2px solid var(--green); border-radius: 2px 2px 0 0; background: color-mix(in srgb, var(--green) 10%, transparent); vertical-align: -0.2em; }
 
-/* ② 말하기: 듣기 → 말하기 → 비교를 번호로 보여 주고, 녹음을 주 버튼으로 둔다 */
+/* ② 말하기: 말하기 → 원문 듣기 → 비교를 번호로 보여 주고, 녹음을 주 버튼으로 둔다 */
 .ls-speak-step { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 10px; }
 .ls-step-no { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--mint); color: var(--green); font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .ls-speak-step .ls-ghost { width: 100%; }
@@ -1657,9 +1657,13 @@ p, li, dd, dt, figcaption, td { text-wrap: pretty; }
 .ls-gist-compare > span { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
 /* 문장이 두 개인 안내: 자리가 모자라면 문장 사이에서만 줄을 나눈다 */
 .ls-by-sentence > span { display: inline-block; }
-/* 말하기 단계: 글자 가리고 말하기 */
-.ls-hide-text { justify-self: start; }
-.ls-hide-text[aria-pressed="true"] { border-color: var(--green); color: var(--green); }
+/* 말하기 단계: 한국어 뜻 먼저, 영어는 단추로 바로 아래에 */
+#sessionRecStatus { white-space: pre-line; }
+.ls-reveal { justify-self: start; }
+.ls-reveal[aria-expanded="false"] { border-color: var(--green); color: var(--green); }
+.ls-mic-help > p { margin: 8px 0 0; }
+.ls-mic-help > summary { padding: 10px 0; cursor: pointer; }
+.ls-mic-help > .ls-ghost { display: inline-flex; align-items: center; margin-top: 10px; text-decoration: none; }
 .ls-hide-nudge { display: block; margin-top: 2px; color: var(--green); font-weight: 700; }
 /* 꺼내 말하기: 관문 화면의 순서 안내, 다시 나온 카드 표시, 요약의 결과 한 줄 */
 .ls-recall-steps { margin: 0; list-style: none; gap: 12px; font-size: 15px; }
@@ -1667,4 +1671,5 @@ p, li, dd, dt, figcaption, td { text-wrap: pretty; }
 .ls-recall-note > span { display: block; }
 /* 좁은 화면에서도 한 줄에 한글 12자는 들어가게 글자를 줄인다(문장 번역은 복습 카드의 뜻보다 길다) */
 @media (max-width: 760px) { #sessionKoPrompt { font-size: 20px; } }
+@media (max-width: 380px) { #sessionKoPrompt + .ls-sentence-small { font-size: 18px; } }
 @media (max-width: 380px) { .ls-sentence:not(.ls-sentence-small, .ls-sentence-shown) { font-size: 23px; } }

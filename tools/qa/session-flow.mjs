@@ -95,7 +95,7 @@ async function newsRun(width, touch) {
   r.check(`${tag}: 덩어리만 듣기 (phrase) and 문장 느리게 speak (${sp3.map((x) => x.rate.toFixed(2))})`, sp3.length === 2 && sp3[0].text === phrase && sp3[1].text === sentence1 && sp3[1].rate < 0.62);
   await b.click('#sessionNext');
   s = await state(b);
-  r.check(`${tag}: 말하기 step shows sentence, primary disabled until self-check`, s.now === '말하기' && s.body.includes(sentence1) && await b.ev("document.querySelector('#sessionNext').disabled") === true && s.next === '다음 문장 →');
+  r.check(`${tag}: 말하기 step shows the Korean meaning first, primary disabled until self-check`, s.now === '말하기' && !s.body.includes(sentence1) && await b.ev("document.querySelector('#sessionKoPrompt').textContent === lessons()[learningSession.idx].korean") && await b.ev("document.querySelector('#sessionNext').disabled") === true && s.next === '다음 문장 →');
   await b.click('#sessionRecBtn'); await sleep(600);
   const recMsg = await b.ev("({ text: document.querySelector('#sessionRecStatus').textContent, role: document.querySelector('#sessionRecStatus').getAttribute('role') })");
   r.check(`${tag}: no microphone -> inline message (${recMsg.text.slice(0, 24)}...), still can continue`, /스스로 골라 주세요/.test(recMsg.text) && recMsg.role === 'status' && await b.ev("document.querySelector('#sessionNext').disabled") === true);
@@ -680,66 +680,76 @@ async function gistRun(width, touch) {
 }
 
 // 글자 가리고 말하기(2026-12-29): 말하기 단계에서 문장을 가리고 한국어 뜻만 보며 말한다.
+
+// 말하기 단계(2026-12-31): 한국어 뜻이 먼저, 영어는 "영어 보기"로 바로 아래에 펼친다. 녹음이 1번, 원문 듣기가 2번이다.
 async function hideRun(width, touch) {
   const tag = `hide@${width}${touch ? '-touch' : ''}`;
   const b = await launch({ width, height: 900, touch, fakeMic: true });
   await b.open(); await b.ev('localStorage.clear(); true'); await b.open(); await b.ev(STUB);
-  const view = () => b.ev(`(() => { const q = (s) => document.querySelector(s); const hide = q('#sessionHide'); const lesson = lessons()[learningSession.idx]; return {
-    step: q('#sessionBody').dataset.step, idx: learningSession.idx, pressed: hide?.getAttribute('aria-pressed'), label: hide?.textContent, height: hide?.getBoundingClientRect().height, toggles: document.querySelectorAll('[data-act=hide-text]').length,
-    sentence: q('#sessionSentence')?.textContent === lesson.sentence, leak: q('#sessionBody').textContent.includes(lesson.sentence), words: lesson.sentence.trim().split(/\\s+/).length,
-    slots: document.querySelectorAll('#sessionHiddenSlots i').length, aria: q('#sessionHiddenSlots')?.getAttribute('aria-label'), ko: q('#sessionKoPrompt')?.textContent === lesson.korean, nudge: q('#sessionHideNudge')?.textContent.replace(/\u00A0/g, ' ') || '',
+  await b.ev("window.__said = []; { const real = speak; speak = (text, ...rest) => { __said.push(text); return real(text, ...rest); }; } true");
+  const view = () => b.ev(`(() => { const q = (s) => document.querySelector(s); const btn = q('#sessionReveal'); const lesson = lessons()[learningSession.idx]; const ko = q('#sessionKoPrompt'); const en = q('#sessionSentence'); const box = (e) => e?.getBoundingClientRect(); return {
+    step: q('#sessionBody').dataset.step, idx: learningSession.idx, open: btn?.getAttribute('aria-expanded'), label: btn?.textContent, height: box(btn)?.height, toggles: document.querySelectorAll('[data-act=reveal]').length,
+    sentence: en?.textContent === lesson.sentence, leak: q('#sessionBody').textContent.includes(lesson.sentence), words: lesson.sentence.trim().split(/\\s+/).length,
+    below: !!en && !!ko && box(en).top >= box(ko).bottom && box(en).top - box(ko).bottom < 40 && box(en).bottom <= box(btn).top, visible: !!ko && ko.offsetHeight > 0,
+    slots: document.querySelectorAll('#sessionHiddenSlots i').length, aria: q('#sessionHiddenSlots')?.getAttribute('aria-label'), ko: ko?.textContent === lesson.korean, nudge: q('#sessionHideNudge')?.textContent.replace(/\u00A0/g, ' ') || '',
+    order: [...document.querySelectorAll('#sessionBody .ls-speak-step')].map((x) => x.querySelector('.ls-step-no').textContent + (x.querySelector('#sessionRecBtn') ? '녹음' : x.querySelector('[data-act=mine]') ? '비교' : x.querySelector('[data-act=play]') ? '원문' : '?')).join(' '),
     rec: sessionRec.state, live: sessionRecorder?.state || '', btn: q('#sessionRecBtn')?.textContent, self: learningSession.self, focus: document.activeElement?.id, wide: document.documentElement.scrollWidth > innerWidth }; })()`);
+  const closed = (v) => v.step === '3' && v.open === 'false' && v.label === '영어 보기' && v.ko && v.visible && !v.sentence && !v.leak && v.slots === v.words;
+  const opened = (v) => v.open === 'true' && v.label === '영어 가리기' && v.ko && v.visible && v.sentence && v.below && v.slots === 0;
   const waitRec = async (want) => { for (let i = 0; i < 60; i++) { if (await b.ev(`sessionRec.state === '${want}' && !sessionRec.pending`)) return; await sleep(100); } };
   const toSpeak = async () => { for (let k = 0; k < 3; k++) await b.click('#sessionNext'); };
-  await b.click('#homeStart'); await sleep(200); await toSpeak();
+  await b.click('#homeStart'); await sleep(200); await b.click('#sessionNext'); await b.click('#sessionNext'); await b.click('[data-act=groups]'); await sleep(100);
+  await b.ev('__said.length = 0; true'); await b.click('#sessionNext');
   let v = await view();
-  r.check(`${tag}: 말하기 starts with the text shown and the toggle off`, v.step === '3' && v.pressed === 'false' && v.label === '글자 가리고 말하기' && v.sentence && v.slots === 0 && v.toggles === 1 && v.height >= 44 && v.nudge === '', JSON.stringify(v));
-  await b.ev("document.querySelector('#sessionHide').focus(); true"); await b.click('#sessionHide');
+  r.check(`${tag}: 말하기 starts with the Korean meaning and ${v.slots} blanks, English hidden`, closed(v) && v.aria === `${v.words}단어` && v.toggles === 1 && v.height >= 44 && v.nudge === '', JSON.stringify(v));
+  r.check(`${tag}: recording is step 1 and 원문 듣기 is step 2 (${v.order})`, v.order === '1녹음 2원문');
+  await sleep(1500);
+  r.check(`${tag}: entering 말하기 plays nothing by itself`, await b.ev('__said.length === 0'), JSON.stringify(await b.ev('__said')));
+  await b.click('#sessionBody .ls-speak-step [data-act=play]');
+  r.check(`${tag}: 원문 듣기 works before recording and keeps the text hidden`, await b.ev('__said.length === 1 && __said[0] === lessons()[learningSession.idx].sentence') && closed(await view()));
+  await b.ev("document.querySelector('#sessionReveal').focus(); true"); await b.click('#sessionReveal');
   v = await view();
-  r.check(`${tag}: hiding shows ${v.slots} blanks and the Korean meaning instead of the text`, v.pressed === 'true' && v.label === '글자 다시 보기' && !v.sentence && !v.leak && v.slots === v.words && v.aria === `${v.words}단어` && v.ko && v.focus === 'sessionHide', JSON.stringify(v));
-  r.check(`${tag}: the intro line follows the toggle`, (await text(b, '#sessionSpeakIntro')) === '뜻을 보고 떠올려 말한 뒤, 원문과 비교해요.');
-  r.check(`${tag}: the hidden screen fits the width`, !v.wide && await b.ev("[...document.querySelectorAll('#sessionBody *')].every((e) => { const x = e.getBoundingClientRect(); return !x.width || (x.left >= 0 && x.right <= innerWidth + 1); })"));
-  await b.click('#sessionHide');
-  v = await view();
+  r.check(`${tag}: 영어 보기 shows the English right under the Korean, which stays`, opened(v) && v.focus === 'sessionReveal', JSON.stringify(v));
+  r.check(`${tag}: the opened screen fits the width`, !v.wide && await b.ev("[...document.querySelectorAll('#sessionBody *')].every((e) => { const x = e.getBoundingClientRect(); return !x.width || (x.left >= 0 && x.right <= innerWidth + 1); })"));
   await b.click('#sessionSentence .word-token'); await sleep(300);
-  const dict = await b.ev("document.querySelector('#dictionaryDialog').open");
+  r.check(`${tag}: words in the opened sentence open the dictionary`, await b.ev("document.querySelector('#dictionaryDialog').open"));
   await b.ev("document.querySelector('#dictionaryDialog').close(); true");
-  r.check(`${tag}: showing again brings the sentence back and words open the dictionary`, (await text(b, '#sessionSpeakIntro')) === '듣고, 말하고, 두 소리를 비교해요.' && v.sentence && v.pressed === 'false' && v.slots === 0 && dict, JSON.stringify(v));
+  await b.click('#sessionReveal');
+  r.check(`${tag}: 영어 가리기 hides only the English`, closed(await view()));
 
-  await b.click('#sessionHide'); await b.click('#sessionBack'); await b.click('#sessionNext');
-  v = await view();
-  r.check(`${tag}: leaving to 소리 and coming back starts with the text shown`, v.step === '3' && v.pressed === 'false' && v.sentence);
+  await b.click('#sessionReveal'); await b.click('#sessionBack'); await b.click('#sessionNext');
+  r.check(`${tag}: leaving to 소리 and coming back hides the English again`, closed(await view()));
 
-  await b.click('#sessionHide'); await b.click('[data-self=same]');
+  await b.click('#sessionReveal'); await b.click('[data-self=same]');
   v = await view();
-  const kept = v.self === 'same' && v.pressed === 'true' && v.slots === v.words;
-  await b.click('#sessionHide'); const self = (await view()).self; await b.click('#sessionHide');
+  const kept = v.self === 'same' && opened(v);
+  await b.click('#sessionReveal'); const self = (await view()).self; await b.click('#sessionReveal');
   await b.click('#sessionNext'); await sleep(100); await toSpeak();
   v = await view();
-  r.check(`${tag}: the rating and the toggle do not disturb each other; the next sentence starts shown`, kept && self === 'same' && v.idx === 1 && v.step === '3' && v.pressed === 'false' && v.sentence, JSON.stringify(v));
+  r.check(`${tag}: the rating and the toggle do not disturb each other; the next sentence starts with Korean only`, kept && self === 'same' && v.idx === 1 && closed(v), JSON.stringify(v));
 
-  // 보이는 채 녹음
+  // 영어를 펼친 채 녹음
+  await b.click('#sessionReveal');
   await b.click('#sessionRecBtn'); await waitRec('rec'); await sleep(700); await b.click('#sessionRecBtn'); await waitRec('done'); await sleep(300);
   v = await view();
-  r.check(`${tag}: a recording made with the text shown suggests hiding it, with one toggle`, v.rec === 'done' && v.nudge === '이번에는 글자를 가리고 한 번 더 말해 보세요.' && v.toggles === 1, JSON.stringify(v));
-  await b.click('#sessionHide');
+  r.check(`${tag}: a recording made with the English open suggests hiding it, with one toggle`, v.rec === 'done' && opened(v) && v.nudge === '이번에는 영어를 가리고 한 번 더 말해 보세요.' && v.toggles === 1 && v.order === '1녹음 2원문 3비교', JSON.stringify(v));
+  await b.click('#sessionReveal');
   v = await view();
   const gone = v.nudge === '' && v.rec === 'done' && await b.ev("!!document.querySelector('#sessionRecognition [id]')");
-  await b.click('#sessionHide'); const again = (await view()).nudge; await b.click('#sessionHide');
+  await b.click('#sessionReveal'); const again = (await view()).nudge; await b.click('#sessionReveal');
   r.check(`${tag}: hiding removes the suggestion, keeps the recording and its result`, gone && again === '');
   // 녹음 중에 바꾸고, 가린 채 끝내기
   await b.click('#sessionRecBtn'); await waitRec('rec'); await sleep(300);
-  await b.click('#sessionHide'); const mid1 = await view(); await b.click('#sessionHide'); const mid2 = await view(); await sleep(400);
-  r.check(`${tag}: toggling while recording keeps recording`, mid1.pressed === 'false' && mid2.pressed === 'true' && [mid1, mid2].every((x) => x.rec === 'rec' && x.live === 'recording' && x.btn === '녹음 끝내기'), JSON.stringify([mid1, mid2]));
+  await b.click('#sessionReveal'); const mid1 = await view(); await b.click('#sessionReveal'); const mid2 = await view(); await sleep(400);
+  r.check(`${tag}: toggling while recording keeps recording`, opened(mid1) && closed(mid2) && [mid1, mid2].every((x) => x.rec === 'rec' && x.live === 'recording' && x.btn === '녹음 끝내기'), JSON.stringify([mid1, mid2]));
   await b.click('#sessionRecBtn'); await waitRec('done'); await sleep(300);
   v = await view();
-  r.check(`${tag}: a recording finished while hidden is done, stays hidden, no suggestion`, v.rec === 'done' && v.pressed === 'true' && v.slots === v.words && v.nudge === '' && await b.ev("sessionRec.url.startsWith('blob:') && !microphoneStream"), JSON.stringify(v));
-  await b.click('#sessionHome'); await sleep(200); await b.click('#homeStart'); await sleep(200);
-  v = await view();
-  r.check(`${tag}: going home and resuming starts with the text shown`, v.step === '3' && v.pressed === 'false' && v.sentence);
-  // 번역이 없으면 토글이 없다
-  const none = await b.ev("(() => { const l = lessons()[learningSession.idx]; const old = l.korean; const out = ['', '선택한 News in Levels 원문의 정확한 문장입니다.'].map((ko) => { l.korean = ko; drawLearningSession(); return !document.querySelector('#sessionHide') && !!document.querySelector('#sessionSentence'); }); l.korean = old; drawLearningSession(); return out; })()");
-  r.check(`${tag}: no toggle without a real translation`, none.every(Boolean), JSON.stringify(none));
+  r.check(`${tag}: a recording finished while hidden is done, stays hidden, no suggestion`, v.rec === 'done' && v.open === 'false' && v.slots === v.words && v.nudge === '' && await b.ev("sessionRec.url.startsWith('blob:') && !microphoneStream"), JSON.stringify(v));
+  await b.click('#sessionReveal'); await b.click('#sessionHome'); await sleep(200); await b.click('#homeStart'); await sleep(200);
+  r.check(`${tag}: going home and resuming starts with Korean only`, closed(await view()));
+  // 번역이 없으면 영어를 바로 보여 주고 단추가 없다
+  const none = await b.ev("(() => { const l = lessons()[learningSession.idx]; const old = l.korean; const out = ['', '선택한 News in Levels 원문의 정확한 문장입니다.'].map((ko) => { l.korean = ko; drawLearningSession(); return !document.querySelector('#sessionReveal') && document.querySelector('#sessionSentence')?.textContent === l.sentence && !document.querySelector('#sessionSpeakIntro').textContent.includes('영어 보기'); }); l.korean = old; drawLearningSession(); return out; })()");
+  r.check(`${tag}: without a real translation the English shows at once, no toggle`, none.every(Boolean), JSON.stringify(none));
   r.check(`${tag}: no console exceptions`, b.errors.length === 0, b.errors.join(' | '));
   await b.close();
 }

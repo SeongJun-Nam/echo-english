@@ -104,6 +104,34 @@ try {
   await b.click("#closeSettingsSheet");
   r.check("설정을 닫아도 자동으로 재개하지 않는다",
     await b.ev("!live() && calls === 4 && typedDictation.state === 'idle'"));
+  // 다른 앱 안의 브라우저(2026-12-31): 마이크를 처음 누를 때 Safari로 여는 안내를 한 번 펼친다.
+  const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)";
+  const inApp = async (agent) => {
+    await b.send("Emulation.setUserAgentOverride", { userAgent: agent });
+    await b.open(url); await b.click("#homeStart");
+    if (await b.ev("learningSession.step") > 0) for (let i = 0; i < 3; i++) await b.click("#sessionBack");
+    return b.ev("({ app: inAppBrowser(), help: document.querySelector('#micHelp')?.textContent.replace(/\\s+/g, ' ') || '', open: document.querySelector('#micHelp')?.open, link: document.querySelector('#openSafari')?.getAttribute('href') || '' })");
+  };
+  let app = await inApp(`${UA} Mobile/15E148 KAKAOTALK 26.1.0`);
+  r.check("카카오톡 안에서는 Safari로 여는 안내와 단추가 있고 처음에는 접혀 있다",
+    app.app === "kakao" && app.open === false && /카카오톡 안에서 연 화면/.test(app.help) && /공유 단추.*Safari/.test(app.help) && /페이지 메뉴.*웹사이트 설정.*마이크.*허용/.test(app.help) && /초대 코드를 다시/.test(app.help), JSON.stringify(app));
+  r.check("Safari로 열기 주소에는 사이트 첫 주소만 들어간다", app.link === `kakaotalk://web/openExternal?url=${encodeURIComponent(new URL(url).origin + "/")}`, app.link);
+  await clickMic();
+  await waitFor("typedDictation.state === 'rec'");
+  r.check("마이크를 처음 누르면 안내가 펼쳐지고 녹음은 그대로 된다", await b.ev("micHelp.open && calls === 1 && live()"));
+  await clickMic();
+  await waitFor("typedDictation.state === 'idle'");
+  await b.ev("document.querySelector('#micHelp').open = false; true"); await sleep(100);
+  for (let i = 0; i < 3; i++) await b.click("#sessionNext");
+  await b.click("#sessionRecBtn");
+  await waitFor("sessionRec.state === 'rec'");
+  r.check("접은 안내는 말하기 단계에서 다시 저절로 펼치지 않는다", await b.ev("!!document.querySelector('#micHelp') && !document.querySelector('#micHelp').open && live()"));
+  await b.click("#sessionBack");
+  app = await inApp(`${UA} Mobile/15E148 Instagram 400.0`);
+  r.check("이름을 모르는 다른 앱에서는 공유 단추 안내만 한다", app.app === "app" && !app.link && /다른 앱 안에서/.test(app.help), JSON.stringify(app));
+  const plain = [];
+  for (const tail of ["Version/26.0 Mobile/15E148 Safari/604.1", "CriOS/140.0 Mobile/15E148 Safari/604.1"]) plain.push((await inApp(`${UA} ${tail}`)).app);
+  r.check("Safari와 Chrome 앱은 다른 앱 안의 브라우저로 보지 않는다", plain.every((x) => x === ""), JSON.stringify(plain));
   r.check("브라우저 예외가 없다", !b.errors.length, b.errors.join("\n"));
 } finally {
   await b.close();

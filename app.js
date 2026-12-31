@@ -2953,7 +2953,7 @@ const SESSION_STEP_NAMES = ["듣기", "확인", "소리", "말하기"];
 const SESSION_STORE_LIMIT = 40;
 const SESSION_LIST_LIMIT = 200;
 const SESSION_SELF_CHOICES = [["same", "거의 같아요", "이 덩어리는 3일 뒤 복습에 나와요"], ["diff", "조금 달라요", "이 덩어리를 내일 복습에 넣어요"], ["again", "다시 해 볼래요", "듣기부터 이 문장을 한 번 더 해요"]];
-const learningSession = { id: "", profileKey: "", total: 0, idx: 0, step: 0, done: [], typed: "", subsUsed: false, subsShown: false, self: null, missedCur: [], missedWords: [], diffChunks: [], keptChunks: [], gist: { seen: false, before: "", after: "" }, recall: { status: "", total: 0, first: 0, missed: [] }, speakHidden: false, hideTriedUrl: "", drafts: {}, renderKey: "" };
+const learningSession = { id: "", profileKey: "", total: 0, idx: 0, step: 0, done: [], typed: "", subsUsed: false, subsShown: false, self: null, missedCur: [], missedWords: [], diffChunks: [], keptChunks: [], gist: { seen: false, before: "", after: "" }, recall: { status: "", total: 0, first: 0, missed: [] }, speakShown: false, hideTriedUrl: "", drafts: {}, renderKey: "" };
 // 미리 듣기와 레슨 완료 화면에서 고르는 "얼마나 들렸나요?" 선택지(낮은 것부터).
 const SESSION_GIST_CHOICES = [["low", "거의 안 들려요", "괜찮아요, 문장마다 천천히 익혀요"], ["mid", "절반쯤 들려요", "놓친 부분을 문장 연습에서 채워요"], ["high", "대부분 들려요", "세부 표현과 발음에 집중해요"]];
 let sessionWholePlay = null; // 전체 이어 듣기 중이면 { button, label }
@@ -3200,7 +3200,7 @@ function resetSessionRec() {
 function resetSessionSentence() {
   const s = learningSession;
   s.typed = ""; s.subsUsed = false; s.subsShown = !hideSubsByDefault; s.self = null; s.missedCur = [];
-  s.speakHidden = false; s.hideTriedUrl = "";
+  s.speakShown = false; s.hideTriedUrl = "";
   resetSessionRec();
 }
 
@@ -3308,7 +3308,6 @@ function lessonKorean(lesson) {
 
 function sessionListenMarkup(lesson) {
   const s = learningSession;
-  const micHelp = typedDictationSupported() && iphoneMicHelp();
   const words = lesson.sentence.trim().split(/\s+/).filter(Boolean);
   const stage = s.subsShown
     ? `<p class="ls-sentence ls-sentence-shown">${interactiveSentenceMarkup(lesson.sentence, lesson.phrase, lesson.meaning)}</p>`
@@ -3330,7 +3329,7 @@ function sessionListenMarkup(lesson) {
     </div>
     <p class="ls-dictate-status" id="sessionDictateStatus" aria-live="polite">${escapeHtml(typedDictation.note)}</p>
     <textarea class="ls-typed" id="sessionTyped" rows="3" maxlength="600" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type what you hear…">${escapeHtml(s.typed)}</textarea>
-    ${micHelp ? `<details class="ls-note"><summary>마이크 허용을 매번 묻나요?</summary>${escapeHtml(micHelp)}</details>` : ""}`;
+    ${micHelpMarkup()}`;
 }
 
 const DICTATION_REASON_TEXT = {
@@ -3503,36 +3502,37 @@ function sessionRecognizedMarkup() {
     </div>`;
 }
 
-// 말하기 단계의 문장 자리: 글자를 가리면 한국어 뜻과 빈칸만 보여 준다.
+// 말하기 단계의 문장 자리(사용자 지정, 2026-12-31): 한국어 뜻이 먼저 보이고, 막히면 단추로 영어를 바로 아래에 펼친다. 한국어는 그대로 남는다.
+// 한국어 뜻이 없는 문장은 영어를 바로 보여 준다.
 function sessionSpeakTextMarkup(lesson) {
-  if (!learningSession.speakHidden || !lessonKorean(lesson)) return `<p class="ls-sentence ls-sentence-small" id="sessionSentence">${interactiveSentenceMarkup(lesson.sentence, lesson.phrase, lesson.meaning)}</p>`;
+  const korean = lessonKorean(lesson);
+  const english = `<p class="ls-sentence ls-sentence-small" id="sessionSentence">${interactiveSentenceMarkup(lesson.sentence, lesson.phrase, lesson.meaning)}</p>`;
+  if (!korean) return english;
   return `<div class="ls-listen rv-say">
-      <span class="ls-label">뜻을 보고 말해\u00A0보세요</span>
-      <p class="rv-prompt" id="sessionKoPrompt">${escapeHtml(lessonKorean(lesson))}</p>
-      ${sessionSlotsMarkup(lesson, "sessionHiddenSlots")}
+      <span class="ls-label">이 뜻을 영어로 말해\u00A0보세요</span>
+      <p class="rv-prompt" id="sessionKoPrompt">${escapeHtml(korean)}</p>
+      ${learningSession.speakShown ? english : sessionSlotsMarkup(lesson, "sessionHiddenSlots")}
     </div>`;
 }
 
-const sessionSpeakIntro = (lesson) => learningSession.speakHidden && lessonKorean(lesson) ? "뜻을 보고 떠올려 말한 뒤, 원문과 비교해요." : "듣고, 말하고, 두 소리를 비교해요.";
-const sessionHideLabel = () => learningSession.speakHidden ? "글자 다시 보기" : "글자 가리고 말하기";
+const sessionRevealLabel = () => learningSession.speakShown ? "영어 가리기" : "영어 보기";
 
-// 글자를 보고 녹음을 마쳤으면 가리고 한 번 더 해 보자고 권한다. 이 녹음 뒤에 이미 가려 봤으면 다시 권하지 않는다.
+// 영어를 펼쳐 놓고 녹음을 마쳤으면 가리고 한 번 더 해 보자고 권한다. 이 녹음 뒤에 이미 가려 봤으면 다시 권하지 않는다.
 function sessionHideNudgeMarkup(lesson) {
   const s = learningSession;
   const rec = sessionRec;
-  if (rec.state !== "done" || rec.pending || rec.interrupted || s.speakHidden || s.hideTriedUrl === rec.url || !lessonKorean(lesson)) return "";
-  return '<span class="ls-hide-nudge" id="sessionHideNudge">이번에는 글자를 가리고 한\u00A0번\u00A0더 말해\u00A0보세요.</span>';
+  if (rec.state !== "done" || rec.pending || rec.interrupted || !s.speakShown || s.hideTriedUrl === rec.url || !lessonKorean(lesson)) return "";
+  return '<span class="ls-hide-nudge" id="sessionHideNudge">이번에는 영어를 가리고 한\u00A0번\u00A0더 말해\u00A0보세요.</span>';
 }
 
 // 문장 자리와 권유 문구만 바꾼다. 녹음 중이거나 평가를 고른 뒤에 눌러도 나머지는 그대로 둔다.
-function toggleSessionHidden(button, lesson) {
+function toggleSessionEnglish(button, lesson) {
   const s = learningSession;
-  if (s.speakHidden && sessionRec.state === "done") s.hideTriedUrl = sessionRec.url;
-  s.speakHidden = !s.speakHidden;
-  $("#sessionSpeakIntro").textContent = sessionSpeakIntro(lesson);
+  if (s.speakShown && sessionRec.state === "done") s.hideTriedUrl = sessionRec.url;
+  s.speakShown = !s.speakShown;
   $("#sessionSpeakText").innerHTML = sessionSpeakTextMarkup(lesson);
-  button.textContent = sessionHideLabel();
-  button.setAttribute("aria-pressed", String(s.speakHidden));
+  button.textContent = sessionRevealLabel();
+  button.setAttribute("aria-expanded", String(s.speakShown));
   $("#sessionHideNudge")?.remove();
   $("#sessionRecStatus").insertAdjacentHTML("beforeend", sessionHideNudgeMarkup(lesson));
 }
@@ -3545,17 +3545,18 @@ function sessionSpeakMarkup(lesson) {
     : rec.state === "error" ? rec.note
     : rec.state === "done" && rec.interrupted ? "다른 화면으로 넘어가서 마이크를 껐어요. 그때까지 녹음한 부분은 들을 수 있고, 다시 하려면 ‘다시 녹음’을 눌러 주세요."
     : rec.state === "done" ? "녹음했어요. 원문과 내 목소리를 번갈아 들어 보세요."
-    : "녹음하면 받아 적은 글과 원문을 비교해\u00A0볼\u00A0수\u00A0있어요. 녹음 없이 소리 내어 말하고 아래에서 골라도\u00A0돼요.";
+    : "녹음하면 받아 적은 글과 원문을 비교해\u00A0볼\u00A0수\u00A0있어요.\n녹음 없이 소리 내어 말하고 아래에서 골라도\u00A0돼요.";
   return `
-    <div class="ls-stage-title"><h3 id="sessionStageTitle" tabindex="-1">따라 말해요</h3><p id="sessionSpeakIntro">${sessionSpeakIntro(lesson)}</p></div>
+    <div class="ls-stage-title"><h3 id="sessionStageTitle" tabindex="-1">영어로 말해요</h3><p class="ls-by-sentence" id="sessionSpeakIntro">${lessonKorean(lesson) ? "<span>먼저 떠올려 말하고, 원문과 비교해요.</span> <span>막히면 ‘영어 보기’를 누르세요.</span>" : "<span>문장을 소리 내어 말하고, 원문과 비교해요.</span>"}</p></div>
     <div id="sessionSpeakText">${sessionSpeakTextMarkup(lesson)}</div>
-    ${lessonKorean(lesson) ? `<button class="ls-ghost ls-hide-text" type="button" id="sessionHide" data-act="hide-text" aria-pressed="${learningSession.speakHidden}">${sessionHideLabel()}</button>` : ""}
+    ${lessonKorean(lesson) ? `<button class="ls-ghost ls-reveal" type="button" id="sessionReveal" data-act="reveal" aria-expanded="${learningSession.speakShown}" aria-controls="sessionSpeakText">${sessionRevealLabel()}</button>` : ""}
     <div class="ls-panel ls-rec">
-      <div class="ls-speak-step"><span class="ls-step-no" aria-hidden="true">1</span><button class="ls-ghost" type="button" data-act="play">원문 듣기</button></div>
-      <div class="ls-speak-step"><span class="ls-step-no" aria-hidden="true">2</span><button class="ls-rec-btn${rec.state === "rec" ? " recording" : ""}${rec.state === "done" ? " again" : ""}" type="button" id="sessionRecBtn" data-act="rec"${rec.pending ? " disabled" : ""}>${recLabel}</button></div>
+      <div class="ls-speak-step"><span class="ls-step-no" aria-hidden="true">1</span><button class="ls-rec-btn${rec.state === "rec" ? " recording" : ""}${rec.state === "done" ? " again" : ""}" type="button" id="sessionRecBtn" data-act="rec"${rec.pending ? " disabled" : ""}>${recLabel}</button></div>
       <p class="${rec.state === "error" ? "ls-note warn" : "ls-note"}" id="sessionRecStatus" role="status" aria-live="polite">${escapeHtml(status)}${sessionHideNudgeMarkup(lesson)}</p>
+      <div class="ls-speak-step"><span class="ls-step-no" aria-hidden="true">2</span><button class="ls-ghost" type="button" data-act="play">원문 듣기</button></div>
       ${rec.state === "done" ? `<div class="ls-speak-step"><span class="ls-step-no" aria-hidden="true">3</span><div class="ls-chips ls-chips-start"><button type="button" data-act="play">원문</button><button type="button" data-act="mine">내 목소리</button></div></div>` : ""}
       ${rec.state === "done" ? `<div id="sessionRecognition" aria-live="polite">${sessionRecognizedMarkup()}</div>` : ""}
+      ${micHelpMarkup()}
     </div>
     <span class="ls-label" id="sessionSelfLabel">원문과 비교하면 어땠나요?</span>
     <div class="ls-choices" id="sessionChoices" role="group" aria-labelledby="sessionSelfLabel">${sessionChoicesMarkup(lesson)}</div>`;
@@ -3780,7 +3781,7 @@ function goBackInSession() {
   keepSessionDraft();
   if (s.step > 0) {
     s.step -= 1;
-    s.speakHidden = false;
+    s.speakShown = false;
     resetSessionRec();
   } else {
     s.idx -= 1;
@@ -3925,7 +3926,39 @@ function iphoneMicHelp() {
   if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) {
     return `홈 화면 앱은 다시 열 때 권한을 또 물을 수 있어요. Safari에서 학습하려면 ${location.hostname}에 접속한 뒤 ${setting} 이 설정은 홈 화면 앱에는 적용되지 않을 수 있어요.`;
   }
+  if (inAppBrowser()) return "아래 ‘마이크 허용을 매번 묻나요?’를 보고 Safari에서 열어\u00A0주세요.";
   return /Version\/\S+.*Safari\//.test(navigator.userAgent) ? `Safari에서 이 사이트의 ${setting}` : "";
+}
+
+// 아이폰에서 다른 앱(카카오톡·인스타그램 등) 안의 브라우저로 열렸는지. 앱 안의 웹 화면은 보통 이름에 "Safari/"가 없다.
+function inAppBrowser() {
+  const agent = navigator.userAgent;
+  if (!/iPhone/.test(agent) || navigator.standalone || matchMedia("(display-mode: standalone)").matches) return "";
+  if (/KAKAOTALK/i.test(agent)) return "kakao";
+  return /NAVER\(inapp|Instagram|FBAN|FBAV|\bLine\//.test(agent) || !/Safari\//.test(agent) ? "app" : "";
+}
+
+// 아이폰은 허용을 이 페이지가 열려 있는 동안만 기억하고, Safari의 사이트별 설정으로만 고정할 수 있다(WORK_LOG 2026-12-31).
+// 다른 앱 안의 브라우저에서는 처음 마이크를 누를 때 한 번 저절로 펼친다.
+const micHelpState = { open: false, shown: false };
+function micHelpMarkup() {
+  if (!typedDictationSupported()) return "";
+  const app = inAppBrowser();
+  const help = app ? "" : iphoneMicHelp();
+  if (!app && !help) return "";
+  const body = app ? `
+      <p>${app === "kakao" ? "카카오톡" : "다른 앱"} 안에서 연 화면은 마이크 허용을 다시 물을\u00A0수\u00A0있어요. Safari에서 열면 ‘허용’으로 고정할\u00A0수\u00A0있어요.</p>
+      ${app === "kakao" ? `<a class="ls-ghost" id="openSafari" href="kakaotalk://web/openExternal?url=${encodeURIComponent(`${location.origin}/`)}">Safari로 열기</a>` : ""}
+      <p>${app === "kakao" ? "단추가 안 되면 화면" : "화면"}의 공유 단추에서 Safari를 골라\u00A0주세요.</p>
+      <p>Safari에서 연 뒤 주소창의 페이지 메뉴 → 웹사이트 설정 → 마이크에서 ‘허용’을 고르세요.</p>
+      <p>Safari에서는 초대 코드를 다시 넣어야\u00A0하고, 학습 기록도 따로 쌓여요.</p>` : `<p>${escapeHtml(help)}</p>`;
+  return `<details class="ls-note ls-mic-help" id="micHelp"${micHelpState.open ? " open" : ""}><summary>마이크 허용을 매번 묻나요?</summary>${body}</details>`;
+}
+
+function showMicHelpOnce() {
+  if (micHelpState.shown || !inAppBrowser()) return;
+  micHelpState.shown = micHelpState.open = true;
+  $("#micHelp")?.setAttribute("open", "");
 }
 
 function sessionMicMessage(error, dictating = false) {
@@ -4019,6 +4052,7 @@ async function toggleSessionRecording() {
     return;
   }
   const token = ++rec.token;
+  showMicHelpOnce();
   cancelSessionTranscription();
   rec.interrupted = false;
   rec.pending = true;
@@ -4150,6 +4184,7 @@ async function toggleTypedDictation() {
   stopSpeech();
   if (sessionRecorder?.state === "recording") return;
   const token = ++d.token;
+  showMicHelpOnce();
   d.state = "pending";
   d.note = "마이크를 켜는 중이에요…";
   syncTypedDictation();
@@ -4353,8 +4388,8 @@ function setupLearningSession() {
       writeSessionState();
       drawLearningSession();
       $("#sessionSubs")?.focus({ preventScroll: true });
-    } else if (act === "hide-text") {
-      toggleSessionHidden(button, lesson);
+    } else if (act === "reveal") {
+      toggleSessionEnglish(button, lesson);
     } else if (act === "rec") {
       toggleSessionRecording();
     } else if (act === "mine") {
@@ -4366,6 +4401,7 @@ function setupLearningSession() {
       $(`#learningSession [data-self="${s.self}"]`)?.focus({ preventScroll: true });
     }
   });
+  root.addEventListener("toggle", (event) => { if (event.target.id === "micHelp") micHelpState.open = event.target.open; }, true);
   root.addEventListener("input", (event) => {
     if (event.target.id !== "sessionTyped") return;
     learningSession.typed = event.target.value;
@@ -4478,7 +4514,7 @@ function startLesson() {
   // 끝난 레슨은 처음부터 다시 한다. 꺼내 말하기를 아직 안 했으면 그 관문으로 돌아간다.
   if (sessionFinished() && !sessionRecallOpen()) { resetSessionLesson(); writeSessionState(); }
   applySubsDefault();
-  learningSession.speakHidden = false;
+  learningSession.speakShown = false;
   drawLearningSession();
   setAppView("session");
   window.scrollTo({ top: 0, behavior: "instant" });
